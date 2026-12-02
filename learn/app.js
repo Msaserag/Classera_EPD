@@ -320,6 +320,33 @@
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'text/csv;charset=utf-8' })); a.download = name + '-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
   }
   function exportBtn(dataset) { return h('button', { class: 'btn', onclick: function () { api('export', { dataset: dataset }).then(function (r) { csv(r, dataset); }).catch(function (e) { toast(e.message, true); }); } }, t('export')); }
+
+  // ---------- v2.1: show/hide columns (remembered per table in this browser) and column-aware CSV export
+  function colStore(key) { try { var v = JSON.parse(localStorage.getItem('psh.cols.' + key) || 'null'); if (Array.isArray(v)) return v; } catch (e) { /* storage unavailable */ } return null; }
+  function colSave(key, v) { try { localStorage.setItem('psh.cols.' + key, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+  function visibleCols(key, cols) { var s = colStore(key); return cols.filter(function (c) { return s ? s.indexOf(c.id) >= 0 : c.def !== false; }); }
+  function exportCols(rows, key, cols) { var vc = visibleCols(key, cols); return rows.map(function (r) { var o = {}; vc.forEach(function (c) { o[c.h] = r[c.k]; }); return o; }); }
+  function colChooser(key, cols, redraw) {
+    var wrap = h('div', { style: 'position:relative;display:inline-block' }), panel = h('div', { class: 'card', style: 'display:none;position:absolute;right:0;top:110%;z-index:30;min-width:240px;padding:12px;max-height:60vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)' });
+    function cur() { return visibleCols(key, cols).map(function (c) { return c.id; }); }
+    function build() {
+      var on = cur();
+      panel.replaceChildren(h('div', { style: 'display:flex;gap:6px;margin-bottom:8px' },
+        h('button', { class: 'btn', onclick: function () { colSave(key, cols.map(function (c) { return c.id; })); build(); redraw(); } }, 'Select all'),
+        h('button', { class: 'btn', onclick: function () { colSave(key, null); build(); redraw(); } }, 'Reset')),
+        cols.map(function (c) {
+          var cb = h('input', { type: 'checkbox', style: 'width:auto', onchange: function () { var now = cur(); var i = now.indexOf(c.id); if (cb.checked && i < 0) now.push(c.id); else if (!cb.checked && i >= 0) { if (now.length === 1) { cb.checked = true; return; } now.splice(i, 1); } colSave(key, cols.filter(function (x) { return now.indexOf(x.id) >= 0; }).map(function (x) { return x.id; })); redraw(); } });
+          cb.checked = on.indexOf(c.id) >= 0;
+          return h('label', { style: 'display:flex;align-items:center;gap:8px;margin:4px 0;font-weight:400;cursor:pointer' }, cb, c.h);
+        }));
+    }
+    build();
+    var btn = h('button', { class: 'btn', title: 'Choose which columns to show and export', onclick: function (e) { e.stopPropagation(); build(); panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; } }, 'Columns ▾');
+    document.addEventListener('click', function (e) { if (wrap.isConnected && !panel.contains(e.target)) panel.style.display = 'none'; });
+    wrap.appendChild(btn); wrap.appendChild(panel); return wrap;
+  }
+  var CERT_COLS = [{ id: 'name', h: 'Name', k: 'name' }, { id: 'userId', h: 'User ID', k: 'userId', def: false }, { id: 'path', h: 'Path', k: 'path' }, { id: 'role', h: 'Role', k: 'role', def: false }, { id: 'school', h: 'School', k: 'school' }, { id: 'schoolId', h: 'School ID', k: 'schoolId' }, { id: 'group', h: 'Group', k: 'groupName' }, { id: 'groupId', h: 'Group ID', k: 'groupId' }, { id: 'country', h: 'Country', k: 'country', def: false }, { id: 'course', h: 'Course', k: 'course' }, { id: 'issued', h: 'Issued', k: 'issueDate' }, { id: 'expires', h: 'Expires', k: 'expiresOn' }, { id: 'rank', h: 'Certificate', k: 'rank' }, { id: 'status', h: 'Status', k: 'status', f: function (r) { return h('span', { class: 'tag ' + (r.status === 'Valid' ? 'ok' : 'bad') }, r.status); } }, { id: 'supervisor', h: 'Supervisor', k: 'supervisor' }];
+  var ENR_COLS = [{ id: 'name', h: 'Name', k: 'name' }, { id: 'path', h: 'Path', k: 'path' }, { id: 'role', h: 'Role', k: 'role', def: false }, { id: 'school', h: 'School', k: 'school' }, { id: 'schoolId', h: 'School ID', k: 'schoolId' }, { id: 'group', h: 'Group', k: 'groupName' }, { id: 'groupId', h: 'Group ID', k: 'groupId' }, { id: 'country', h: 'Country', k: 'country', def: false }, { id: 'course', h: 'Course', k: 'course' }, { id: 'enrolled', h: 'Enrolled', k: 'enrollDate' }, { id: 'last', h: 'Last progress', k: 'lastProgress' }, { id: 'state', h: 'Status', k: 'state', f: function (r) { return h('span', { class: 'tag ' + (r.state === 'Certified' ? 'ok' : r.state === 'Enrolled' ? 'bad' : 'warn') }, r.state); } }, { id: 'certDate', h: 'Certificate date', k: 'certDate', def: false }, { id: 'supervisor', h: 'Supervisor', k: 'supervisor' }];
   function pager(state, total, per, redraw) {
     var pages = Math.max(1, Math.ceil(total / per)); return h('div', { class: 'pager' }, h('button', { class: 'btn', disabled: state.page <= 1, onclick: function () { state.page--; redraw(); } }, '‹'), 'Page ' + state.page + ' of ' + pages + ' · ' + num(total) + ' rows', h('button', { class: 'btn', disabled: state.page >= pages, onclick: function () { state.page++; redraw(); } }, '›'));
   }
@@ -412,7 +439,7 @@
     var tab = S.accTab || 'enrollments';
     var tabsBar = h('div', { class: 'tabs' }, [['enrollments', 'All enrollments'], ['certificates', 'Certificates and validity']].map(function (x) { return h('button', { class: tab === x[0] ? 'on' : '', onclick: function () { S.accTab = x[0]; render(); } }, x[1]); }));
     if (tab === 'enrollments') return enrollView(box, tabsBar);
-    box.appendChild(head(t('academies') + ' · Accreditation', 'Newest certificate per person per path. Valid for 3 years. Counts and filters cover every certificate.', [h('button', { class: 'btn', onclick: function () { api('export', { dataset: 'certs', filter: cleanF(st.f) }).then(function (r) { csv(r, 'certificates'); }).catch(function (e) { toast(e.message, true); }); } }, t('export') + ' (filtered)')]));
+    box.appendChild(head(t('academies') + ' · Accreditation', 'The newest certificate of each person in each path (School, Teacher, Admin) decides validity for 3 years. While it is valid, that person\'s older certificates count as valid too. Use Certificate = Newest achievement for one row per person and path.', [h('button', { class: 'btn', onclick: function () { api('export', { dataset: 'certs', filter: cleanF(st.f) }).then(function (r) { csv(exportCols(r, 'certs', CERT_COLS), 'certificates'); }).catch(function (e) { toast(e.message, true); }); } }, t('export') + ' (filtered)')]));
     var st = S.certState = S.certState || { page: 1, f: {}, period: '' };
     if (S.search) { st.f.q = S.search; S.search = null; st.page = 1; }
     function cleanF(f) { return cleanFilters(f); }
@@ -456,6 +483,8 @@
         multiSel(st, 'status', 'Status', ['Valid', 'Expired'], 'All statuses', change),
         multiSel(st, 'role', 'Role', fc.roles || [], 'All roles', change),
         txt('school', 'School', 'School name contains...'),
+        txt('group', 'Group', 'Group name or ID'),
+        multiSel(st, 'rank', 'Certificate', ['Newest achievement', 'Older certificate'], 'All certificates', change),
         multiSel(st, 'country', 'Country', fc.countries || [], 'All countries', change),
         multiSel(st, 'supervisor', 'Supervisor', fc.supervisors || [], 'All supervisors', change),
         multiSel(st, 'course', 'Course', fc.courses || [], 'All courses', change),
@@ -467,14 +496,14 @@
     }
     function drawSummary(sm) {
       var bp = sm.byPath || {}, n = Object.keys(st.f).filter(function (k) { return fActive(st.f[k]); }).length;
-      var tiles = [kpi('Matching certificates', num(sm.total), n ? n + ' filter' + (n > 1 ? 's' : '') + ' active' : 'no filters'), kpi('Valid', num(sm.valid), sm.total ? pct(sm.valid / sm.total) : '-'), kpi('Expired', num(sm.expired), sm.total ? pct(sm.expired / sm.total) : '-')];
+      var tiles = [kpi('Matching certificates', num(sm.total), n ? n + ' filter' + (n > 1 ? 's' : '') + ' active' : 'no filters'), kpi('Valid', num(sm.valid), sm.total ? pct(sm.valid / sm.total) : '-'), kpi('Expired', num(sm.expired), sm.total ? pct(sm.expired / sm.total) : '-'), kpi('People (newest per path)', num((sm.people || {}).total || 0), num((sm.people || {}).valid || 0) + ' valid')];
       var chips = PATHS.filter(function (p) { return bp[p]; }).map(function (p) { var b = bp[p]; return h('button', { class: 'chipb' + (st.f.path === p ? ' on' : ''), title: 'Filter to ' + p + ' path', onclick: function () { st.f.path = st.f.path === p ? '' : p; buildFilters(); change(); } }, h('b', {}, p), h('span', {}, num(b.valid) + ' valid'), h('small', {}, 'of ' + num(b.total) + ' · ' + num(b.expired) + ' expired')); });
       var lv = sm.schoolLevels || {}, lvNames = ['Silver', 'Gold', 'Diamond', 'Unclassified'].filter(function (k) { return lv[k]; });
       var school = bp.School ? h('div', { class: 'card schoolbar' }, h('b', {}, 'School path'), h('span', {}, num(bp.School.valid) + ' valid certificates'), h('span', { class: 'sub' }, num(sm.validSchools) + ' schools with a valid certificate'), lvNames.map(function (k) { return h('span', { class: 'lvl' }, k + ': ', h('b', {}, num(lv[k].valid)), ' valid / ' + num(lv[k].total)); })) : null;
       sumBox.replaceChildren.apply(sumBox, [h('div', { class: 'grid g4 strip' }, tiles), h('div', { class: 'chiprow' }, chips), emptyHint(sm, n), school].filter(Boolean));
     }
     function drawTable(d) {
-      tbl.replaceChildren(h('div', { class: 'card' }, table([{ h: 'Name', k: 'name' }, { h: 'Path', k: 'path' }, { h: 'Role', k: 'role' }, { h: 'School', k: 'school' }, { h: 'Country', k: 'country' }, { h: 'Course', k: 'course' }, { h: 'Issued', k: 'issueDate' }, { h: 'Expires', k: 'expiresOn' }, { h: 'Status', f: function (r) { return h('span', { class: 'tag ' + (r.status === 'Valid' ? 'ok' : 'bad') }, r.status); } }, { h: 'Supervisor', k: 'supervisor' }], d.rows, null, { sortable: false })));
+      S.lastCertD = d; tbl.replaceChildren(h('div', { style: 'display:flex;justify-content:flex-end;margin-bottom:8px' }, colChooser('certs', CERT_COLS, function () { drawTable(S.lastCertD); })), h('div', { class: 'card' }, table(visibleCols('certs', CERT_COLS), d.rows, null, { sortable: false })));
       var pages = Math.max(1, Math.ceil(d.total / d.per));
       pg.replaceChildren(h('div', { class: 'pager' }, h('button', { class: 'btn', disabled: st.page <= 1, onclick: function () { st.page--; fetchRows(false); } }, '‹'), 'Page ' + st.page + ' of ' + pages + ' · ' + num(d.total) + ' rows', h('button', { class: 'btn', disabled: st.page >= pages, onclick: function () { st.page++; fetchRows(false); } }, '›')));
     }
@@ -489,7 +518,7 @@
   var ENR_STATES = ['Certified', 'Passed, no certificate', 'In progress', 'Enrolled'];
   /** Accreditation: every enrollment (transaction), certified or not. */
   function enrollView(box, tabsBar) {
-    box.appendChild(head(t('academies') + ' · Accreditation', 'Every enrollment on the Accreditation platform, whether or not the person is certified. Use the status filter to see who is certified.', [h('button', { class: 'btn', onclick: function () { api('export', { dataset: 'enrollments', filter: cleanF(st.f) }).then(function (r) { csv(r, 'accreditation-enrollments'); }).catch(function (e) { toast(e.message, true); }); } }, t('export') + ' (filtered)')]));
+    box.appendChild(head(t('academies') + ' · Accreditation', 'Every enrollment on the Accreditation platform, whether or not the person is certified. Use the status filter to see who is certified.', [h('button', { class: 'btn', onclick: function () { api('export', { dataset: 'enrollments', filter: cleanF(st.f) }).then(function (r) { csv(exportCols(r, 'enr', ENR_COLS), 'accreditation-enrollments'); }).catch(function (e) { toast(e.message, true); }); } }, t('export') + ' (filtered)')]));
     var st = S.enrState = S.enrState || { page: 1, f: {}, period: '' };
     if (S.search) { st.f.q = S.search; S.search = null; st.page = 1; }
     function cleanF(f) { return cleanFilters(f); }
@@ -534,6 +563,7 @@
         multiSel(st, 'state', 'Status', ENR_STATES, 'All statuses', change),
         multiSel(st, 'role', 'Role', fc.roles || [], 'All roles', change),
         txt('school', 'School', 'School name contains...'),
+        txt('group', 'Group', 'Group name or ID'),
         multiSel(st, 'country', 'Country', fc.countries || [], 'All countries', change),
         multiSel(st, 'supervisor', 'Supervisor', fc.supervisors || [], 'All supervisors', change),
         multiSel(st, 'course', 'Course', fc.courses || [], 'All courses', change),
@@ -550,7 +580,7 @@
       sumBox.replaceChildren.apply(sumBox, [h('div', { class: 'grid g5 strip' }, tiles), h('div', { class: 'chiprow' }, chips), h('div', { class: 'chiprow' }, chipsRow), emptyHint(sm, n)].filter(Boolean));
     }
     function drawTable(d) {
-      tbl.replaceChildren(h('div', { class: 'card' }, table([{ h: 'Name', k: 'name' }, { h: 'Path', k: 'path' }, { h: 'Role', k: 'role' }, { h: 'School', k: 'school' }, { h: 'Country', k: 'country' }, { h: 'Course', k: 'course' }, { h: 'Enrolled', k: 'enrollDate' }, { h: 'Last progress', k: 'lastProgress' }, { h: 'Status', f: function (r) { return h('span', { class: 'tag ' + (r.state === 'Certified' ? 'ok' : r.state === 'Enrolled' ? 'bad' : 'warn') }, r.state); } }, { h: 'Supervisor', k: 'supervisor' }], d.rows, null, { sortable: false })));
+      S.lastEnrD = d; tbl.replaceChildren(h('div', { style: 'display:flex;justify-content:flex-end;margin-bottom:8px' }, colChooser('enr', ENR_COLS, function () { drawTable(S.lastEnrD); })), h('div', { class: 'card' }, table(visibleCols('enr', ENR_COLS), d.rows, null, { sortable: false })));
       var pages = Math.max(1, Math.ceil(d.total / d.per));
       pg.replaceChildren(h('div', { class: 'pager' }, h('button', { class: 'btn', disabled: st.page <= 1, onclick: function () { st.page--; fetchRows(false); } }, '‹'), 'Page ' + st.page + ' of ' + pages + ' · ' + num(d.total) + ' rows', h('button', { class: 'btn', disabled: st.page >= pages, onclick: function () { st.page++; fetchRows(false); } }, '›')));
     }
