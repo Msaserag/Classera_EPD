@@ -616,25 +616,51 @@
     load('requests', 'requests', null, true).then(function (rows) {
       ph.remove(); var statuses = Object.keys(FLOW);
       box.appendChild(h('div', { class: 'flow', role: 'list' }, statuses.map(function (s) { var n = rows.filter(function (r) { return r.status === s; }).length; return h('div', { class: 'st' + (n ? ' has' : ''), role: 'listitem' }, h('b', {}, n), h('span', {}, s)); })));
-      box.appendChild(h('div', { class: 'card' }, table([{ h: 'ID', k: 'id' }, { h: 'Client', k: 'client' }, { h: 'Platform', k: 'platform' }, { h: 'Audience', k: 'audience' }, { h: 'Start', k: 'preferredStart' }, { h: '72h', f: function (r) { return h('span', { class: 'tag ' + (r.noticeOk === 'Yes' ? 'ok' : 'warn') }, r.noticeOk || ''); } }, { h: 'Supervisor', k: 'supervisor' }, { h: 'Status', f: function (r) { return h('span', { class: 'tag blue' }, r.status); } }], rows.slice().reverse(), requestDetail)));
+      box.appendChild(h('div', { class: 'card' }, table([{ h: 'ID', k: 'id' }, { h: 'Client', k: 'client' }, { h: 'Audience', k: 'audience' }, { h: 'Start', k: 'preferredStart' }, { h: '72h', f: function (r) { return h('span', { class: 'tag ' + (r.noticeOk === 'Yes' ? 'ok' : 'warn') }, r.noticeOk || ''); } }, { h: 'Supervisor', k: 'supervisor' }, { h: 'Status', f: function (r) { return h('span', { class: 'tag blue' }, r.status); } }], rows.slice().reverse(), requestDetail)));
     }).catch(fail(box, ph));
   };
+  var REQ_COUNTRIES = ['Saudi Arabia', 'Egypt', 'United Arab Emirates', 'Kuwait', 'Qatar', 'Bahrain', 'Oman', 'Jordan', 'Lebanon', 'Iraq', 'Palestine', 'Syria', 'Yemen', 'Sudan', 'Libya', 'Tunisia', 'Algeria', 'Morocco', 'Turkey', 'Pakistan', 'India', 'Other'];
+  var REQ_ROLES = ['Teacher', 'Student', 'Parent', 'Principal / School Leader', 'School Admin', 'Academic Supervisor / Coordinator', 'Head of Department', 'Counselor', 'IT Admin', 'Group Admin'];
   function requestForm() {
-    var f = {}; function inp(k, label, type, opts) { var el = opts ? h('select', {}, opts.map(function (o) { return h('option', { value: o }, o); })) : h('input', { type: type || 'text' }); f[k] = el; return [h('label', {}, label), el]; }
+    var f = {}, OTHER = '__other__';
+    function inp(k, label, type, opts) { var el = opts ? h('select', {}, opts.map(function (o) { return h('option', { value: o }, o); })) : h('input', { type: type || 'text' }); f[k] = el; return [h('label', {}, label), el]; }
     var warn = h('div', { class: 'warnbox', style: 'display:none' }, 'Less than 72 hours notice. An exception reason is required.'), err = h('div', { class: 'err', style: 'color:var(--bad)' });
-    var body = h('div', { class: 'f' }, h('h3', {}, 'New training request'), inp('client', 'Client / school group'), h('div', { class: 'two' }, h('div', {}, inp('country', 'Country')), h('div', {}, inp('platform', 'Platform', null, ['eLearning', 'Enrichment', 'Accreditation', 'Other']))),
-      h('div', { class: 'two' }, h('div', {}, inp('audience', 'Audience')), h('div', {}, inp('attendees', 'Expected attendees', 'number'))), h('div', { class: 'two' }, h('div', {}, inp('mode', 'Delivery mode', null, ['Online', 'On site'])), h('div', {}, inp('language', 'Language', null, ['Arabic', 'English']))),
+    var clientBox = h('div', {}, h('div', { class: 'sub' }, 'Loading clients...')), otherName = h('input', { placeholder: 'Type the client or school name', style: 'display:none;margin-top:8px' });
+    var countryBox = h('div', {}), roleBoxes = REQ_ROLES.map(function (r) { return h('input', { type: 'checkbox', value: r, style: 'width:auto' }); });
+    var roleGrid = h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:4px' }, roleBoxes.map(function (c) { return h('label', { style: 'display:flex;align-items:center;gap:8px;font-weight:400;margin:0;cursor:pointer' }, c, c.value); }));
+    function countrySelect(list) { var el = h('select', {}, [h('option', { value: '' }, 'Select country')].concat(list.map(function (c) { return h('option', { value: c }, c); }))); f.country = el; countryBox.replaceChildren(h('label', {}, 'Country'), el); }
+    countrySelect(REQ_COUNTRIES);
+    load('clients', 'clients').then(function (all) {
+      var names = {}, seen = {}; all.forEach(function (r) { if (r['Project Name']) names[r['Project Name']] = r.Country || ''; if (r.Country) seen[r.Country] = 1; });
+      var list = Object.keys(names).sort(function (x, y) { return x.localeCompare(y); });
+      var cl = h('select', {}, [h('option', { value: '' }, 'Select client / school group')].concat(list.map(function (n) { return h('option', { value: n }, n); }), [h('option', { value: OTHER }, 'Other (not in the list)')])); f.clientSel = cl;
+      var q = h('input', { placeholder: 'Search clients...', style: 'margin-bottom:6px' });
+      q.addEventListener('input', function () { var v = q.value.toLowerCase(); Array.prototype.forEach.call(cl.options, function (o) { o.hidden = !!v && o.value !== OTHER && o.value !== '' && o.text.toLowerCase().indexOf(v) < 0; }); });
+      var merged = REQ_COUNTRIES.slice(0, -1).concat(Object.keys(seen).filter(function (c) { return REQ_COUNTRIES.indexOf(c) < 0; })).sort(function (x, y) { return x.localeCompare(y); }).concat(['Other']); countrySelect(merged);
+      cl.addEventListener('change', function () { var isO = cl.value === OTHER; otherName.style.display = isO ? '' : 'none'; if (!isO && names[cl.value]) { var c = names[cl.value]; if (merged.indexOf(c) >= 0) f.country.value = c; } });
+      clientBox.replaceChildren(h('label', {}, 'Client / school group'), q, cl, otherName);
+    }).catch(function (e) { clientBox.replaceChildren(h('label', {}, 'Client / school group'), h('div', { class: 'sub' }, 'Client list unavailable: type the name'), otherName); otherName.style.display = ''; f.clientSel = { value: OTHER }; });
+    var body = h('div', { class: 'f' }, h('h3', {}, 'New training request'), clientBox,
+      h('div', { class: 'two' }, countryBox, h('div', {}, inp('attendees', 'Expected attendees', 'number'))),
+      h('label', {}, 'Audience (select all that apply)'), roleGrid,
+      h('div', { class: 'two' }, h('div', {}, inp('mode', 'Delivery mode', null, ['Online', 'On site'])), h('div', {}, inp('language', 'Language', null, ['Arabic', 'English']))),
       h('div', { class: 'two' }, h('div', {}, inp('preferredStart', 'Preferred start', 'datetime-local')), h('div', {}, inp('hours', 'Duration (hours)', 'number'))), warn, inp('exceptionReason', 'Exception reason (only if less than 72 hours)'), err);
     f.preferredStart.addEventListener('input', function () { var d = new Date(f.preferredStart.value); warn.style.display = (d - Date.now()) / 36e5 < 72 ? 'block' : 'none'; });
     var m = modal(h('div', {}, body, h('div', { style: 'margin-top:14px;display:flex;gap:8px;justify-content:flex-end' }, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Cancel'), h('button', { class: 'btn p', onclick: function () {
-      var rec = {}; Object.keys(f).forEach(function (k) { rec[k] = f[k].value; }); if (!rec.client || !rec.preferredStart) { err.textContent = 'Client and preferred start are required'; return; }
+      var rec = {}; ['attendees', 'mode', 'language', 'preferredStart', 'hours', 'exceptionReason', 'country'].forEach(function (k) { rec[k] = f[k].value; });
+      var cs = f.clientSel ? f.clientSel.value : ''; rec.client = cs === OTHER ? otherName.value.trim() : cs;
+      rec.audience = roleBoxes.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }).join(', ');
+      if (!rec.client) { err.textContent = cs === OTHER ? 'Type the client or school name' : 'Select a client or choose Other'; return; }
+      if (!rec.country) { err.textContent = 'Select a country'; return; }
+      if (!rec.audience) { err.textContent = 'Select at least one audience role'; return; }
+      if (!rec.preferredStart) { err.textContent = 'Preferred start is required'; return; }
       api('saveRequest', { record: rec }).then(function () { m.remove(); toast('Request created'); S.cache.requests = null; render(); }).catch(function (e) { err.textContent = e.message; });
     } }, 'Submit'))));
   }
   function requestDetail(r) {
     var note = h('input', { placeholder: 'Note (optional)' }), err = h('div', { class: 'err', style: 'color:var(--bad)' });
     var next = FLOW[r.status] || [];
-    var m = modal(h('div', { class: 'f' }, h('h3', {}, r.id + ' · ' + r.client), h('p', { class: 'sub' }, r.status + ' · ' + (r.platform || '') + ' · ' + (r.preferredStart || '')),
+    var m = modal(h('div', { class: 'f' }, h('h3', {}, r.id + ' · ' + r.client), h('p', { class: 'sub' }, r.status + ' · ' + (r.preferredStart || '')),
       h('div', { class: 'tw', style: 'max-height:40vh' }, h('table', {}, Object.keys(r).filter(function (k) { return r[k] !== '' && r[k] != null; }).map(function (k) { return h('tr', {}, h('th', {}, k), h('td', {}, String(r[k]))); }))),
       next.length ? [h('label', {}, 'Move to'), note, err, h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' }, next.map(function (s) { var ok = lvl() >= (NEEDS[s] || 40); return h('button', { class: 'btn ' + (s === 'Rejected' ? 'd' : 'p'), disabled: !ok, title: ok ? '' : 'Manager or above', onclick: function () { api('setRequestStatus', { id: r.id, status: s, note: note.value }).then(function () { m.remove(); toast('Status: ' + s); S.cache.requests = null; render(); }).catch(function (e) { err.textContent = e.message; }); } }, s); }))] : h('p', { class: 'sub' }, 'No further steps.')));
   }
