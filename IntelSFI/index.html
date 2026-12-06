@@ -666,10 +666,14 @@ function header(){
   $('period').textContent=`Enrollment period ${dayLabel(X.minE)} to ${dayLabel(X.maxE)} · ${fmt(D.count)} enrollment records across ${fmt(D.countries.length)} countries.`;
   const up=D.updated?new Date(D.updated):null;
   $('stamp').innerHTML=`<span>Data refreshed <b>${up?up.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'–'}</b></span><span>Source: ${esc(D.source||'Classera enrollment export')}</span>`;
-  $('foot').textContent=`Intel® Skills for Innovation program delivered on the Classera platform. Figures computed from ${D.source||'the enrollment export'}.`;
+  /* the shared footer script (classera-footer-v1.js) moves the original footer content, so #foot may no longer exist by the time the data arrives */
+  const ftxt=`Intel® Skills for Innovation program delivered on the Classera platform. Figures computed from ${D.source||'the enrollment export'}.`;
+  const ft=$('foot');
+  if(ft)ft.textContent=ftxt;
+  else{const st=document.querySelector('footer .cl-strip');if(st){let p=st.querySelector('.sfi-note');if(!p){p=document.createElement('p');p.className='sfi-note';st.appendChild(p);}p.textContent=ftxt;}}
   setLogo('sfi',D.logos&&D.logos.sfi,'SFI');setLogo('intel',D.logos&&D.logos.intel,'Intel');
 }
-function setLogo(k,src,alt){const el=$('logo-'+k);if(!src){el.innerHTML=`<span class="ph">${alt} logo</span>`;return;}
+function setLogo(k,src,alt){const el=$('logo-'+k);if(!el)return;if(!src){el.innerHTML=`<span class="ph">${alt} logo</span>`;return;}
   const img=new Image();img.alt=alt;img.onerror=()=>{el.innerHTML=`<span class="ph">${alt} logo</span>`;};img.src=src;el.innerHTML='';el.appendChild(img);}
 
 /* ---------- update flow ---------- */
