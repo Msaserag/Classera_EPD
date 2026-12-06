@@ -145,7 +145,7 @@
     if (mode === 'white') return h('span', { class: 'brandlogo' }, im('classera-logo-white-v1.png', 'lg-dark'));
     return h('span', { class: 'brandlogo' }, im('classera-logo-color-v1.png', 'lg-light'), im('classera-logo-white-v1.png', 'lg-dark'));
   }
-  function doLogout(silent) { if (S.token && !silent) api('logout').catch(function () { }); S.token = null; S.user = null; S.real = null; S.viewAs = null; S.lastTrack = null; S.online = null; S.onlineOpen = false; S.lastPing = 0; S.cache = {}; S.memo = {}; ls('pshub.token', null); ss('pshub.token', null); render(); }
+  function doLogout(silent) { if (S.token && !silent) api('logout').catch(function () { }); S.token = null; S.user = null; S.real = null; S.viewAs = null; S.lastTrack = null; S.online = null; S.onlineOpen = false; S.lastPing = 0; S.cache = {}; S.memo = {}; S.trainerList = null; ls('pshub.token', null); ss('pshub.token', null); render(); }
 
   var recaptchaId = null;
   function loginView() {
@@ -744,11 +744,17 @@
   };
 
   // ---------- v2.4: Training Requests page (session record, enforced steps, history, notifications)
-  var REQ_REQUIRES = { 'Rejected': ['_note'], 'Scheduled': ['trainer', 'meetingLink', 'calendarLink', 'inviteSent'], 'Delivered': ['recordingLink', 'actualAttendees'], 'Closed': ['surveyDone'] };
-  var SESSION_UI = [['trainer', 'Trainer', 'text'], ['meetingLink', 'Meeting link', 'url'], ['calendarLink', 'Calendar event link', 'url'], ['inviteSent', 'Invite sent to Mahmoud Serag and Dr. Reham', 'check'], ['recordingLink', 'Recording link', 'url'], ['actualAttendees', 'Actual attendees', 'number'], ['surveyDone', 'Survey shared and filled in', 'check'], ['attendanceFormLink', 'Attendance form link (optional)', 'url'], ['surveyLink', 'Survey link (optional)', 'url']];
+  var REQ_REQUIRES = { 'Rejected': ['_note'], 'Under review': ['trainer'], 'Scheduled': ['trainer', 'meetingLink', 'calendarLink', 'inviteSent'], 'Delivered': ['recordingLink', 'actualAttendees'], 'Closed': ['surveyDone'] };
+  var SESSION_UI = [['meetingLink', 'Meeting link', 'url'], ['calendarLink', 'Calendar event link', 'url'], ['inviteSent', 'Invite sent to Mahmoud Serag and Dr. Reham', 'check'], ['recordingLink', 'Recording link', 'url'], ['actualAttendees', 'Actual attendees', 'number'], ['surveyDone', 'Survey shared and filled in', 'check'], ['attendanceFormLink', 'Attendance form link (optional)', 'url'], ['surveyLink', 'Survey link (optional)', 'url']];
   var REQ_LABELS = [['client', 'Client'], ['country', 'Country'], ['audience', 'Audience'], ['attendees', 'Expected attendees'], ['mode', 'Delivery mode'], ['language', 'Language'], ['preferredStart', 'Preferred start'], ['hours', 'Duration (hours)'], ['requestedBy', 'Requested by'], ['supervisor', 'Supervisor'], ['noticeOk', '72h and 3 working days notice met'], ['exceptionReason', 'Exception reason'], ['approver', 'Approver'], ['approvalNote', 'Approval note'], ['createdAt', 'Created'], ['updatedAt', 'Last update']];
-  var ACT_LABEL = { request_created: 'Request created', request_updated: 'Request edited', session_updated: 'Session details updated' };
+  var ACT_LABEL = { trainer_set: 'Trainer chosen', request_created: 'Request created', request_updated: 'Request edited', session_updated: 'Session details updated' };
   function linkOrText(v) { v = v == null ? '' : String(v); return /^https:\/\//i.test(v) ? h('a', { href: v, target: '_blank', rel: 'noopener noreferrer' }, v.length > 48 ? v.slice(0, 45) + '...' : v) : v; }
+  /** Trainers to choose from (Config key trainers, or the active Admins). Loaded once per sign in; managers and above only. */
+  function loadTrainers() {
+    if (lvl() < 60) return Promise.resolve([]);
+    if (S.trainerList) return Promise.resolve(S.trainerList);
+    return api('trainers').then(function (l) { S.trainerList = l || []; return S.trainerList; }).catch(function () { return []; });
+  }
   function formsPanel() {
     var sv = CFG.SURVEY_URL, at = CFG.ATTENDANCE_URL;
     function row(label, url, note) {
@@ -761,11 +767,12 @@
     box.appendChild(head(t('requests'), 'Request, 72-hour notice, approval, session, attendance, survey and certificate.', [h('button', { class: 'btn p', onclick: function () { requestForm(); } }, '+ New request'), exportBtn('requests'), h('a', { class: 'btn', href: 'guides/training-requests.html', target: '_blank', rel: 'noopener' }, 'Guide')]));
     box.appendChild(formsPanel());
     var ph = skeleton(); box.appendChild(ph);
+    loadTrainers();
     load('requests', 'requests', null, true).then(function (rows) {
       ph.remove(); var statuses = Object.keys(FLOW);
       box.appendChild(h('div', { class: 'flow', role: 'list' }, statuses.map(function (s) { var n = rows.filter(function (r) { return r.status === s; }).length; return h('div', { class: 'st' + (n ? ' has' : ''), role: 'listitem' }, h('b', {}, n), h('span', {}, s)); })));
       box.appendChild(h('div', { class: 'card' }, table([{ h: 'ID', k: 'id' }, { h: 'Client', k: 'client' }, { h: 'Audience', k: 'audience' }, { h: 'Start', f: function (r) { return String(r.preferredStart || '').replace('T', ' '); } }, { h: '72h', f: function (r) { return h('span', { class: 'tag ' + (r.noticeOk === 'Yes' ? 'ok' : 'warn') }, r.noticeOk || ''); } },
-        { h: 'Attendees (actual / expected)', f: function (r) { return (r.actualAttendees !== '' && r.actualAttendees != null ? r.actualAttendees : '-') + ' / ' + (r.attendees || '-'); } }, { h: 'Supervisor', k: 'supervisor' }, { h: 'Status', f: function (r) { return h('span', { class: 'tag blue' }, r.status); } },
+        { h: 'Attendees (actual / expected)', f: function (r) { return (r.actualAttendees !== '' && r.actualAttendees != null ? r.actualAttendees : '-') + ' / ' + (r.attendees || '-'); } }, { h: 'Trainer', f: function (r) { return r.trainer || h('span', { class: 'sub' }, '-'); } }, { h: 'Supervisor', k: 'supervisor' }, { h: 'Status', f: function (r) { return h('span', { class: 'tag blue' }, r.status); } },
         { h: 'Attention', f: function (r) { return r.flag ? h('span', { class: 'tag warn' }, r.flag) : ''; } }], rows.slice().reverse(), requestDetail)));
       if (S.openReq) { var id = S.openReq; S.openReq = null; var hit = rows.filter(function (r) { return r.id === id; })[0]; if (hit) requestDetail(hit); }
     }).catch(fail(box, ph));
@@ -819,7 +826,19 @@
       if (x[2] === 'check') { el = h('input', { type: 'checkbox', style: 'width:auto', checked: v === 'Yes' }); inputs[k] = el; return h('label', { class: 'dk chk' }, el, x[1]); }
       el = h('input', { type: x[2] === 'number' ? 'number' : 'text', value: v, min: x[2] === 'number' ? '0' : null, placeholder: x[2] === 'url' ? 'https://...' : '' }); inputs[k] = el; return h('div', { class: 'dk' }, h('small', {}, x[1]), el);
     }));
-    function collect() { var o = {}; Object.keys(inputs).forEach(function (k) { var e = inputs[k]; o[k] = e.type === 'checkbox' ? (e.checked ? 'Yes' : '') : e.value; }); return o; }
+    var openStep = ['Requested', 'Under review', 'Approved'].indexOf(r.status) >= 0, canPick = lvl() >= 80 ? next.length > 0 : (lvl() >= 60 && openStep);
+    var trSel = null, trBox = h('div', { class: 'dk' }, h('small', {}, 'Trainer'), h('span', {}, r.trainer || '-'));
+    if (canPick) {
+      trSel = h('select', {}, h('option', { value: '' }, 'Select trainer'));
+      trBox = h('div', { class: 'dk' }, h('small', {}, 'Trainer (needed before Under review)'), trSel);
+      loadTrainers().then(function (list) {
+        var names = list.slice(); if (r.trainer && names.indexOf(r.trainer) < 0) names.push(r.trainer);
+        names.forEach(function (n) { trSel.appendChild(h('option', { value: n, selected: n === r.trainer }, n)); });
+        if (!names.length) trBox.appendChild(h('small', {}, 'No trainers set up yet. Ask the Super Admin to add them in Config (key: trainers).'));
+      });
+    }
+    function collect() { var o = {}; Object.keys(inputs).forEach(function (k) { var e = inputs[k]; o[k] = e.type === 'checkbox' ? (e.checked ? 'Yes' : '') : e.value; }); if (trSel && lvl() >= 80) o.trainer = trSel.value; return o; }
+    function moveFields() { return canEdit ? collect() : (trSel ? { trainer: trSel.value } : undefined); }
     var need = next.filter(function (st) { return REQ_REQUIRES[st]; }).map(function (st) { return st + ': ' + REQ_REQUIRES[st].map(function (k) { return k === '_note' ? 'a reason in the note' : (SESSION_UI.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }).join(', '); });
     var hist = h('div', { class: 'tl' }, h('div', { class: 'sub' }, 'Loading history...'));
     api('requestHistory', { id: r.id }).then(function (rows) {
@@ -827,9 +846,9 @@
     }).catch(function () { hist.replaceChildren(h('div', { class: 'sub' }, 'History is not available.')); });
     function done(msg) { S.cache.requests = null; S.cache.notif = null; S.openReq = r.id; m.remove(); toast(msg); render(); }
     var m = modal(h('div', { class: 'f dtl' }, h('h3', {}, r.id + ' · ' + r.client), h('p', { class: 'sub' }, h('span', { class: 'tag blue' }, r.status), ' ', r.flag ? h('span', { class: 'tag warn' }, r.flag) : null),
-      sum, h('h4', {}, 'Session record'), canEdit ? null : h('p', { class: 'sub' }, 'The Training Unit fills in these details.'), sess,
-      canEdit ? h('div', { style: 'margin:8px 0' }, h('button', { class: 'btn', onclick: function () { err.textContent = ''; api('saveSession', { id: r.id, fields: collect() }).then(function () { done('Session details saved'); }).catch(function (e) { err.textContent = e.message; }); } }, 'Save session details')) : null,
-      next.length ? [h('h4', {}, 'Move to'), note, err, h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' }, next.map(function (s2) { var ok = lvl() >= (NEEDS[s2] || 80); return h('button', { class: 'btn ' + (s2 === 'Rejected' ? 'd' : 'p'), disabled: !ok, title: ok ? '' : (NEEDS[s2] >= 80 ? 'Training Unit (Admin) only' : 'Manager or above'), onclick: function () { err.textContent = ''; api('setRequestStatus', { id: r.id, status: s2, note: note.value, fields: canEdit ? collect() : undefined }).then(function () { done('Status: ' + s2); }).catch(function (e) { err.textContent = e.message; }); } }, s2); })),
+      sum, h('h4', {}, 'Trainer and session record'), canEdit ? null : h('p', { class: 'sub' }, 'The Training Unit fills in the session details. Managers choose the trainer.'), h('div', { class: 'dgrid', style: 'margin-bottom:10px' }, trBox), sess,
+      canEdit ? h('div', { style: 'margin:8px 0' }, h('button', { class: 'btn', onclick: function () { err.textContent = ''; api('saveSession', { id: r.id, fields: collect() }).then(function () { done('Session details saved'); }).catch(function (e) { err.textContent = e.message; }); } }, 'Save session details')) : (trSel ? h('div', { style: 'margin:8px 0' }, h('button', { class: 'btn', onclick: function () { err.textContent = ''; if (!trSel.value) { err.textContent = 'Select a trainer first'; return; } api('setTrainer', { id: r.id, trainer: trSel.value }).then(function () { done('Trainer saved'); }).catch(function (e) { err.textContent = e.message; }); } }, 'Save trainer')) : null),
+      next.length ? [h('h4', {}, 'Move to'), note, err, h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' }, next.map(function (s2) { var ok = lvl() >= (NEEDS[s2] || 80); return h('button', { class: 'btn ' + (s2 === 'Rejected' ? 'd' : 'p'), disabled: !ok, title: ok ? '' : (NEEDS[s2] >= 80 ? 'Training Unit (Admin) only' : 'Manager or above'), onclick: function () { err.textContent = ''; api('setRequestStatus', { id: r.id, status: s2, note: note.value, fields: moveFields() }).then(function () { done('Status: ' + s2); }).catch(function (e) { err.textContent = e.message; }); } }, s2); })),
         need.length ? h('p', { class: 'sub', style: 'margin-top:8px' }, 'Needed first: ' + need.join('. ')) : null] : h('p', { class: 'sub' }, 'No further steps.'),
       h('h4', {}, 'History'), hist,
       h('div', { style: 'margin-top:12px;display:flex;justify-content:flex-end' }, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Close'))));
