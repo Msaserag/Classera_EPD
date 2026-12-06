@@ -4,7 +4,7 @@
   var CFG = window.PSHUB || {};
   var MOCK = !CFG.API_URL || CFG.API_URL === 'mock';
   var FLOW = { 'Requested': ['Under review', 'Rejected'], 'Under review': ['Approved', 'Rejected', 'Requested'], 'Approved': ['Scheduled', 'Rejected'], 'Scheduled': ['Delivered', 'Rejected'], 'Delivered': ['Closed'], 'Closed': ['Certified'], 'Certified': [], 'Rejected': [] };
-  var NEEDS = { 'Approved': 60, 'Rejected': 60, 'Scheduled': 60, 'Certified': 60 };
+  var NEEDS = { 'Requested': 60, 'Under review': 60, 'Approved': 60, 'Rejected': 60, 'Scheduled': 80, 'Delivered': 80, 'Closed': 80, 'Certified': 80 };
   var LEVEL = { 'Super Admin': 100, 'Admin': 80, 'Manager': 60, 'PS Supervisor': 40 };
   var PATHS = ['Teacher', 'Admin', 'School', 'Other'];
   var PATH_NOTE = { Teacher: 'Teacher accreditation program', Admin: 'System administrator program', School: 'School program: Silver, Gold, Diamond Tech School', Other: 'Activation supervisor and trainer' };
@@ -210,6 +210,7 @@
     events: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
     academies: '<path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/><path d="M22 9v6"/>',
     clients: '<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/>',
+    bell: '<path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
     requests: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/>',
     actions: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
     reports: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -250,10 +251,10 @@
       h('button', { class: 'pill', 'aria-label': 'Menu', onclick: function () { if (window.innerWidth <= 800) { var sh = document.querySelector('.shell'); if (sh) sh.classList.toggle('navopen'); } else { S.collapsed = !S.collapsed; render(true); } } }, svgIcon('menu')),
       h('div', { class: 'brand' }, logoImg()),
       h('div', { class: 'title' }, 'PS Training HUB'), h('label', { class: 'sbox' }, q, h('kbd', {}, '/')),
-      onlineChip(),
+      bellChip(), onlineChip(),
       h('button', { class: 'pill', onclick: toggleLang }, S.lang === 'en' ? 'AR' : 'EN'),
       h('button', { class: 'pill', title: 'Theme', 'aria-label': 'Theme', onclick: function () { toggleTheme(); render(true); } }, svgIcon(S.theme === 'dark' ? 'sun' : 'moon')), chip);
-    var main = h('main', { class: 'main', id: 'main' });
+    var main = h('main', { class: 'main', id: 'main' }); if (!S.cache.notif) setTimeout(loadNotif, 0);
     side.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) { var sh = document.querySelector('.shell'); if (sh) sh.classList.remove('navopen'); } });
     if (S.real && (LEVEL[S.real.role] || 0) >= 80) top.insertBefore(viewAsControl(), chip);
     if (S.viewAs) main.appendChild(h('div', { class: 'vbar' }, h('span', {}, 'Viewing as ' + S.viewAs.role + (S.viewAs.name ? ' · ' + S.viewAs.name : '') + '. Read-only preview of what this role sees.'), h('button', { class: 'btn', onclick: function () { setView(null); } }, 'Exit preview')));
@@ -742,15 +743,34 @@
     box.appendChild(h('div', { class: 'card' }, ph, tbl));
   };
 
+  // ---------- v2.4: Training Requests page (session record, enforced steps, history, notifications)
+  var REQ_REQUIRES = { 'Rejected': ['_note'], 'Scheduled': ['trainer', 'meetingLink', 'calendarLink', 'inviteSent'], 'Delivered': ['recordingLink', 'actualAttendees'], 'Closed': ['surveyDone'] };
+  var SESSION_UI = [['trainer', 'Trainer', 'text'], ['meetingLink', 'Meeting link', 'url'], ['calendarLink', 'Calendar event link', 'url'], ['inviteSent', 'Invite sent to Mahmoud Serag and Dr. Reham', 'check'], ['recordingLink', 'Recording link', 'url'], ['actualAttendees', 'Actual attendees', 'number'], ['surveyDone', 'Survey shared and filled in', 'check'], ['attendanceFormLink', 'Attendance form link (optional)', 'url'], ['surveyLink', 'Survey link (optional)', 'url']];
+  var REQ_LABELS = [['client', 'Client'], ['country', 'Country'], ['audience', 'Audience'], ['attendees', 'Expected attendees'], ['mode', 'Delivery mode'], ['language', 'Language'], ['preferredStart', 'Preferred start'], ['hours', 'Duration (hours)'], ['requestedBy', 'Requested by'], ['supervisor', 'Supervisor'], ['noticeOk', '72h and 3 working days notice met'], ['exceptionReason', 'Exception reason'], ['approver', 'Approver'], ['approvalNote', 'Approval note'], ['createdAt', 'Created'], ['updatedAt', 'Last update']];
+  var ACT_LABEL = { request_created: 'Request created', request_updated: 'Request edited', session_updated: 'Session details updated' };
+  function linkOrText(v) { v = v == null ? '' : String(v); return /^https:\/\//i.test(v) ? h('a', { href: v, target: '_blank', rel: 'noopener noreferrer' }, v.length > 48 ? v.slice(0, 45) + '...' : v) : v; }
+  function formsPanel() {
+    var sv = CFG.SURVEY_URL, at = CFG.ATTENDANCE_URL;
+    function row(label, url, note) {
+      return h('div', { class: 'frm' }, h('b', {}, label), url ? h('span', { style: 'display:inline-flex;gap:6px' }, h('a', { class: 'btn p', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Open'), h('button', { class: 'btn', onclick: function () { if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }); } }, 'Copy link')) : h('span', { class: 'tag warn' }, 'Coming soon'), h('small', {}, note));
+    }
+    return h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'Session forms'), h('p', { class: 'sub' }, 'Share both links with every session. The attendance form is filled in during the session and the survey before it is closed.'),
+      h('div', { class: 'frmgrid' }, row('Attendance form', at, at ? 'Fill in during the session' : 'Will be added here soon. Until then, enter the actual number of attendees on the request.'), row('Session survey', sv, 'Fill in before closing the session')));
+  }
   PAGES.requests = function (box) {
-    box.appendChild(head(t('requests'), 'Request, 72-hour notice, approval, session, attendance, survey and certificate.', [h('button', { class: 'btn p', onclick: function () { requestForm(); } }, '+ New request'), exportBtn('requests')]));
+    box.appendChild(head(t('requests'), 'Request, 72-hour notice, approval, session, attendance, survey and certificate.', [h('button', { class: 'btn p', onclick: function () { requestForm(); } }, '+ New request'), exportBtn('requests'), h('a', { class: 'btn', href: 'guides/training-requests.html', target: '_blank', rel: 'noopener' }, 'Guide')]));
+    box.appendChild(formsPanel());
     var ph = skeleton(); box.appendChild(ph);
     load('requests', 'requests', null, true).then(function (rows) {
       ph.remove(); var statuses = Object.keys(FLOW);
       box.appendChild(h('div', { class: 'flow', role: 'list' }, statuses.map(function (s) { var n = rows.filter(function (r) { return r.status === s; }).length; return h('div', { class: 'st' + (n ? ' has' : ''), role: 'listitem' }, h('b', {}, n), h('span', {}, s)); })));
-      box.appendChild(h('div', { class: 'card' }, table([{ h: 'ID', k: 'id' }, { h: 'Client', k: 'client' }, { h: 'Audience', k: 'audience' }, { h: 'Start', k: 'preferredStart' }, { h: '72h', f: function (r) { return h('span', { class: 'tag ' + (r.noticeOk === 'Yes' ? 'ok' : 'warn') }, r.noticeOk || ''); } }, { h: 'Supervisor', k: 'supervisor' }, { h: 'Status', f: function (r) { return h('span', { class: 'tag blue' }, r.status); } }], rows.slice().reverse(), requestDetail)));
+      box.appendChild(h('div', { class: 'card' }, table([{ h: 'ID', k: 'id' }, { h: 'Client', k: 'client' }, { h: 'Audience', k: 'audience' }, { h: 'Start', f: function (r) { return String(r.preferredStart || '').replace('T', ' '); } }, { h: '72h', f: function (r) { return h('span', { class: 'tag ' + (r.noticeOk === 'Yes' ? 'ok' : 'warn') }, r.noticeOk || ''); } },
+        { h: 'Attendees (actual / expected)', f: function (r) { return (r.actualAttendees !== '' && r.actualAttendees != null ? r.actualAttendees : '-') + ' / ' + (r.attendees || '-'); } }, { h: 'Supervisor', k: 'supervisor' }, { h: 'Status', f: function (r) { return h('span', { class: 'tag blue' }, r.status); } },
+        { h: 'Attention', f: function (r) { return r.flag ? h('span', { class: 'tag warn' }, r.flag) : ''; } }], rows.slice().reverse(), requestDetail)));
+      if (S.openReq) { var id = S.openReq; S.openReq = null; var hit = rows.filter(function (r) { return r.id === id; })[0]; if (hit) requestDetail(hit); }
     }).catch(fail(box, ph));
   };
+
   var REQ_COUNTRIES = ['Saudi Arabia', 'Egypt', 'United Arab Emirates', 'Kuwait', 'Qatar', 'Bahrain', 'Oman', 'Jordan', 'Lebanon', 'Iraq', 'Palestine', 'Syria', 'Yemen', 'Sudan', 'Libya', 'Tunisia', 'Algeria', 'Morocco', 'Turkey', 'Pakistan', 'India', 'Other'];
   var REQ_ROLES = ['Teacher', 'Student', 'Parent', 'Principal / School Leader', 'School Admin', 'Academic Supervisor / Coordinator', 'Head of Department', 'Counselor', 'IT Admin', 'Group Admin'];
   function requestForm() {
@@ -777,7 +797,8 @@
       h('label', {}, 'Audience (select all that apply)'), roleGrid,
       h('div', { class: 'two' }, h('div', {}, inp('mode', 'Delivery mode', null, ['Online', 'On site'])), h('div', {}, inp('language', 'Language', null, ['Arabic', 'English']))),
       h('div', { class: 'two' }, h('div', {}, inp('preferredStart', 'Preferred start', 'datetime-local')), h('div', {}, inp('hours', 'Duration (hours)', 'number'))), warn, inp('exceptionReason', 'Exception reason (only if less than 72 hours)'), err);
-    f.preferredStart.addEventListener('input', function () { var d = new Date(f.preferredStart.value); warn.style.display = (d - Date.now()) / 36e5 < 72 ? 'block' : 'none'; });
+    function noticeLocal(d) { var now = new Date(), hrs = (d - now) / 36e5, wd = 0, t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), end = new Date(d.getFullYear(), d.getMonth(), d.getDate()); for (t0.setDate(t0.getDate() + 1); t0 <= end; t0.setDate(t0.getDate() + 1)) { var g = t0.getDay(); if (g !== 5 && g !== 6) wd++; } return { ok: hrs >= 72 && wd >= 3, hrs: hrs, wd: wd }; }
+    f.preferredStart.addEventListener('input', function () { var d = new Date(f.preferredStart.value); if (isNaN(d)) { warn.style.display = 'none'; return; } var n = noticeLocal(d); warn.textContent = 'Less than 72 hours and 3 working days notice (' + Math.max(0, Math.round(n.hrs)) + ' hours, ' + n.wd + ' working days; Friday and Saturday are the weekend). An exception reason is required.'; warn.style.display = n.ok ? 'none' : 'block'; });
     var m = modal(h('div', {}, body, h('div', { style: 'margin-top:14px;display:flex;gap:8px;justify-content:flex-end' }, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Cancel'), h('button', { class: 'btn p', onclick: function () {
       var rec = {}; ['attendees', 'mode', 'language', 'preferredStart', 'hours', 'exceptionReason', 'country'].forEach(function (k) { rec[k] = f[k].value; });
       var cs = f.clientSel ? f.clientSel.value : ''; rec.client = cs === OTHER ? otherName.value.trim() : cs;
@@ -790,11 +811,28 @@
     } }, 'Submit'))));
   }
   function requestDetail(r) {
-    var note = h('input', { placeholder: 'Note (optional)' }), err = h('div', { class: 'err', style: 'color:var(--bad)' });
-    var next = FLOW[r.status] || [];
-    var m = modal(h('div', { class: 'f' }, h('h3', {}, r.id + ' · ' + r.client), h('p', { class: 'sub' }, r.status + ' · ' + (r.preferredStart || '')),
-      h('div', { class: 'tw', style: 'max-height:40vh' }, h('table', {}, Object.keys(r).filter(function (k) { return r[k] !== '' && r[k] != null; }).map(function (k) { return h('tr', {}, h('th', {}, k), h('td', {}, String(r[k]))); }))),
-      next.length ? [h('label', {}, 'Move to'), note, err, h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' }, next.map(function (s) { var ok = lvl() >= (NEEDS[s] || 40); return h('button', { class: 'btn ' + (s === 'Rejected' ? 'd' : 'p'), disabled: !ok, title: ok ? '' : 'Manager or above', onclick: function () { api('setRequestStatus', { id: r.id, status: s, note: note.value }).then(function () { m.remove(); toast('Status: ' + s); S.cache.requests = null; render(); }).catch(function (e) { err.textContent = e.message; }); } }, s); }))] : h('p', { class: 'sub' }, 'No further steps.')));
+    var note = h('input', { placeholder: 'Note (needed to reject, optional otherwise)' }), err = h('div', { class: 'err', style: 'color:var(--bad)' }), canEdit = lvl() >= 80, next = FLOW[r.status] || [], inputs = {};
+    var sum = h('div', { class: 'dgrid' }, REQ_LABELS.filter(function (x) { return r[x[0]] !== '' && r[x[0]] != null; }).map(function (x) { return h('div', { class: 'dk' }, h('small', {}, x[1]), h('span', {}, x[0] === 'preferredStart' ? String(r[x[0]]).replace('T', ' ') : linkOrText(r[x[0]]))); }));
+    var sess = h('div', { class: 'dgrid' }, SESSION_UI.map(function (x) {
+      var k = x[0], v = r[k] == null ? '' : r[k], el;
+      if (!canEdit) return h('div', { class: 'dk' }, h('small', {}, x[1]), h('span', {}, v === '' ? '-' : linkOrText(v)));
+      if (x[2] === 'check') { el = h('input', { type: 'checkbox', style: 'width:auto', checked: v === 'Yes' }); inputs[k] = el; return h('label', { class: 'dk chk' }, el, x[1]); }
+      el = h('input', { type: x[2] === 'number' ? 'number' : 'text', value: v, min: x[2] === 'number' ? '0' : null, placeholder: x[2] === 'url' ? 'https://...' : '' }); inputs[k] = el; return h('div', { class: 'dk' }, h('small', {}, x[1]), el);
+    }));
+    function collect() { var o = {}; Object.keys(inputs).forEach(function (k) { var e = inputs[k]; o[k] = e.type === 'checkbox' ? (e.checked ? 'Yes' : '') : e.value; }); return o; }
+    var need = next.filter(function (st) { return REQ_REQUIRES[st]; }).map(function (st) { return st + ': ' + REQ_REQUIRES[st].map(function (k) { return k === '_note' ? 'a reason in the note' : (SESSION_UI.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }).join(', '); });
+    var hist = h('div', { class: 'tl' }, h('div', { class: 'sub' }, 'Loading history...'));
+    api('requestHistory', { id: r.id }).then(function (rows) {
+      hist.replaceChildren.apply(hist, rows.length ? rows.map(function (x) { var d = new Date(x.at), lab = /^status_/.test(x.action) ? 'Moved to ' + x.action.slice(7) : (ACT_LABEL[x.action] || x.action); return h('div', { class: 'tli' }, h('i', {}), h('div', {}, h('b', {}, lab), h('small', {}, ' ' + (isNaN(d) ? x.at : d.toLocaleString()) + ' · ' + x.user), x.note ? h('div', { class: 'sub', style: 'margin:2px 0 0' }, x.note) : null)); }) : [h('div', { class: 'sub' }, 'No history recorded yet.')]);
+    }).catch(function () { hist.replaceChildren(h('div', { class: 'sub' }, 'History is not available.')); });
+    function done(msg) { S.cache.requests = null; S.cache.notif = null; S.openReq = r.id; m.remove(); toast(msg); render(); }
+    var m = modal(h('div', { class: 'f dtl' }, h('h3', {}, r.id + ' · ' + r.client), h('p', { class: 'sub' }, h('span', { class: 'tag blue' }, r.status), ' ', r.flag ? h('span', { class: 'tag warn' }, r.flag) : null),
+      sum, h('h4', {}, 'Session record'), canEdit ? null : h('p', { class: 'sub' }, 'The Training Unit fills in these details.'), sess,
+      canEdit ? h('div', { style: 'margin:8px 0' }, h('button', { class: 'btn', onclick: function () { err.textContent = ''; api('saveSession', { id: r.id, fields: collect() }).then(function () { done('Session details saved'); }).catch(function (e) { err.textContent = e.message; }); } }, 'Save session details')) : null,
+      next.length ? [h('h4', {}, 'Move to'), note, err, h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' }, next.map(function (s2) { var ok = lvl() >= (NEEDS[s2] || 80); return h('button', { class: 'btn ' + (s2 === 'Rejected' ? 'd' : 'p'), disabled: !ok, title: ok ? '' : (NEEDS[s2] >= 80 ? 'Training Unit (Admin) only' : 'Manager or above'), onclick: function () { err.textContent = ''; api('setRequestStatus', { id: r.id, status: s2, note: note.value, fields: canEdit ? collect() : undefined }).then(function () { done('Status: ' + s2); }).catch(function (e) { err.textContent = e.message; }); } }, s2); })),
+        need.length ? h('p', { class: 'sub', style: 'margin-top:8px' }, 'Needed first: ' + need.join('. ')) : null] : h('p', { class: 'sub' }, 'No further steps.'),
+      h('h4', {}, 'History'), hist,
+      h('div', { style: 'margin-top:12px;display:flex;justify-content:flex-end' }, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Close'))));
   }
 
   PAGES.actions = function (box) {
@@ -904,6 +942,22 @@
     PAGES[S.route](sh.main); track(); startPresence();
   }
   /** v2.0: who is online. Shown to every signed in person. Hidden until the server answers, so an older backend never shows a wrong number. */
+  /** v2.4: notification bell (what needs this user's attention). Items come from the backend; "unseen" is remembered in this browser. */
+  function seenIds() { try { return JSON.parse(localStorage.getItem('psh.notif.seen') || '[]'); } catch (e) { return []; } }
+  function bellChip() {
+    var items = S.cache.notif || [], seen = seenIds(), unseen = items.filter(function (i) { return seen.indexOf(i.id) < 0; }).length;
+    var list = h('div', { class: 'menu nlist', hidden: true }, h('div', { class: 'ohead' }, 'Needs your attention (' + items.length + ')'),
+      items.length ? items.slice(0, 15).map(function (i) { return h('a', { class: 'nitem ' + i.level, href: '#/requests', onclick: function () { S.openReq = i.requestId; list.hidden = true; if (location.hash === '#/requests') render(true); } }, i.text); }) : h('div', { class: 'sub', style: 'padding:12px' }, 'Nothing needs your attention.'));
+    var badge = unseen ? h('b', { class: 'bn' }, String(unseen)) : null;
+    var btn = h('button', { class: 'pill bell', title: 'Notifications', 'aria-label': 'Notifications, ' + items.length, onclick: function (e) { e.stopPropagation(); list.hidden = !list.hidden; if (!list.hidden) { try { localStorage.setItem('psh.notif.seen', JSON.stringify(items.map(function (i) { return i.id; }))); } catch (x) { /* storage unavailable */ } if (badge) badge.remove(); } } }, svgIcon('bell'), badge);
+    return h('div', { id: 'bellwrap', class: 'onwrap' }, btn, list);
+  }
+  function loadNotif() {
+    if (!S.user || S._notifBusy) return; S._notifBusy = true;
+    api('notifications').then(function (d) { S.cache.notif = d; S._notifBusy = false; var w = document.getElementById('bellwrap'); if (w) w.replaceWith(bellChip()); }).catch(function () { S._notifBusy = false; });
+  }
+  document.addEventListener('click', function (e) { var w = document.getElementById('bellwrap'); if (w && !w.contains(e.target)) { var l = w.querySelector('.nlist'); if (l) l.hidden = true; } });
+  setInterval(function () { S.cache.notif = null; loadNotif(); }, 120000);
   function onlineChip() {
     var o = S.online; if (!o) return h('span', { id: 'onwrap', class: 'onwrap', hidden: true });
     var list = h('div', { class: 'menu olist' }, h('div', { class: 'ohead' }, t('onlinenow') + ' (' + o.count + ')'),
