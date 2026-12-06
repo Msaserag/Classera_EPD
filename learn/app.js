@@ -228,7 +228,7 @@
       var link = h('a', { href: '#/' + (n[0] === 'academies' ? 'academies/accreditation' : n[0]), class: (S.route === n[0] ? 'on' : '') + (isHidden(n[0]) ? ' devhidden' : ''), title: isHidden(n[0]) ? 'Hidden from the team (HIDE_TABS in config.js)' : null }, icon(n[0]), h('span', { class: 'l' }, t(n[0])), badge);
       if (n[0] !== 'academies') return link;
       var fly = h('div', { class: 'fly', role: 'menu' }, [['elearning', 'eLearning'], ['accreditation', 'Accreditation'], ['enrichment', 'Enrichment'], ['performance', t('platforms')]].map(function (x) {
-        var soon = x[0] === 'elearning' || x[0] === 'enrichment';
+        var soon = false;
         return h('a', { href: '#/academies/' + x[0], role: 'menuitem', class: (S.route === 'academies' && S.sub === x[0] ? 'on' : '') + (soon ? ' soon' : '') }, h('span', { class: 'l' }, x[1]), soon ? h('span', { class: 'soon-tag' }, 'Soon') : null);
       }));
       var grp = h('div', { class: 'navgrp' }, link, fly);
@@ -420,7 +420,7 @@
       area.appendChild(h('div', { class: 'grid g2' }, h('div', { class: 'card' }, h('h3', {}, cur + ': valid % by supervisor'), rankList(rows.map(function (x) { return { n: x.supervisor, v: Number(x.validPct) }; }), pct, 1, pickSup)),
         h('div', { class: 'card' }, h('h3', {}, cur + ': valid vs expired'), rows.length ? rows.map(function (x) { var tot = Number(x.valid) + Number(x.expired) || 1; return h('div', { style: 'margin-bottom:10px' }, h('div', { style: 'display:flex;justify-content:space-between' }, h('span', {}, x.supervisor), h('span', { class: 'sub', style: 'margin:0' }, num(x.valid) + ' / ' + num(x.expired))), h('div', { class: 'bar2' }, h('div', { class: 'ok', style: 'width:' + (Number(x.valid) / tot * 100) + '%' }), h('div', { class: 'bad', style: 'width:' + (Number(x.expired) / tot * 100) + '%' }))); }) : h('div', { class: 'empty' }, 'No data yet'))));
       if (cur === 'School') area.appendChild(kpiCard(sum.kpi));
-      box.appendChild(h('div', { class: 'grid g2' }, h('div', { class: 'card' }, h('h3', {}, 'eLearning platform'), h('div', { class: 'empty' }, 'Enrollment summary will appear here once the weekly export is loaded.')), h('div', { class: 'card' }, h('h3', {}, 'Enrichment platform'), h('div', { class: 'empty' }, 'Enrollment summary will appear here once the BigQuery summary is connected.'))));
+            box.appendChild(h('div', { class: 'grid g2' }, ['elearning', 'enrichment'].map(function (k) { return h('div', { class: 'card' }, h('h3', {}, PLAT[k] + ' platform'), h('p', { class: 'sub' }, 'Enrollments, certified share, months, supervisors and courses.'), h('a', { class: 'btn', href: '#/academies/' + k }, 'Open ' + PLAT[k])); })));
     }).catch(fail(box, ph));
   };
   function kpiCard(rows) {
@@ -428,14 +428,70 @@
       table([{ h: 'Supervisor', k: 'supervisor' }, { h: 'Schools', f: function (r) { return num(r.schools); } }, { h: 'L1 Silver', f: function (r) { return r.L1 + ' (' + pct(r.L1pct) + ')'; } }, { h: 'L2 Gold', f: function (r) { return r.L2 + ' (' + pct(r.L2pct) + ')'; } }, { h: 'L3 Diamond', f: function (r) { return r.L3 + ' (' + pct(r.L3pct) + ')'; } }, { h: 'KPI score', f: function (r) { var s = Number(r.score5pct) * 100; return h('span', { class: 'tag ' + (s >= 4.99 ? 'ok' : s > 0 ? 'warn' : 'bad') }, s.toFixed(2) + '% of 5%'); } }], rows.slice().sort(function (a, b) { return b.score5pct - a.score5pct; })));
   }
 
+  // ---------- v2.2: eLearning and Enrichment platform pages (built from the weekly summaries, no learner list)
+  var PLAT = { elearning: 'eLearning', enrichment: 'Enrichment' };
+  var STATES = [['certified', 'Certified', 'var(--ok)'], ['passed', 'Passed, no certificate yet', 'var(--primary)'], ['in_progress', 'In progress', 'var(--warn)'], ['inactive', 'Inactive 6+ months', 'var(--bad)'], ['not_started', 'Not started', 'var(--p-other)']];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function sum5(r) { return r.certified + r.passed + r.in_progress + r.inactive + r.not_started; }
+  function addTo(o, r) { STATES.forEach(function (s) { o[s[0]] = (o[s[0]] || 0) + r[s[0]]; }); return o; }
+  function platData(P, nm) {
+    var fact = (P.fact || []).filter(function (r) { return r[0] === nm && r[1] !== 'All'; }).map(function (r) { return { ay: r[1], ym: String(r[2]).slice(0, 7), supervisor: r[3], role: r[4], certified: +r[5], passed: +r[6], in_progress: +r[7], inactive: +r[8], not_started: +r[9] }; });
+    var groups = (P.groups || []).filter(function (r) { return r[0] === nm; }).map(function (r) { return { ay: String(r[1]), gid: r[2], gname: r[3], country: r[4], supervisor: r[5], users: +r[6], schools: +r[7] }; });
+    var courses = (P.courses || []).filter(function (r) { return r[0] === nm; }).map(function (r) { return { ay: String(r[1]), course: r[2], category: r[3], certified: +r[4], passed: +r[5], in_progress: +r[6], inactive: +r[7], not_started: +r[8], enrollments: +r[9], users: +r[10] }; });
+    var totals = (P.totals || []).filter(function (r) { return r.platform === nm; });
+    return { fact: fact, groups: groups, courses: courses, totals: totals };
+  }
+  function stackBar(o) {
+    var tot = sum5(o) || 1;
+    return h('div', {}, h('div', { class: 'stk' }, STATES.map(function (s) { return h('i', { style: 'width:' + (o[s[0]] / tot * 100) + '%;background:' + s[2], title: s[1] + ': ' + num(o[s[0]]) }); })),
+      h('div', { class: 'stkl' }, STATES.map(function (s) { return h('span', {}, h('i', { style: 'background:' + s[2] }), s[1] + ' ', h('b', {}, num(o[s[0]])), ' (' + pct(o[s[0]] / tot) + ')'); })));
+  }
+  function monthChart(rows) {
+    var by = {}; rows.forEach(function (r) { var m = by[r.ym] = by[r.ym] || { n: 0, c: 0 }; m.n += sum5(r); m.c += r.certified; });
+    var keys = Object.keys(by).sort(); if (!keys.length) return h('div', { class: 'empty' }, 'No enrollments for this selection.');
+    var max = Math.max.apply(null, keys.map(function (k) { return by[k].n; })) || 1;
+    return h('div', { class: 'mch' }, keys.map(function (k) {
+      var m = by[k], lab = MONTHS[Number(k.slice(5, 7)) - 1] || k;
+      return h('div', { class: 'mc', title: lab + ' ' + k.slice(0, 4) + ': ' + num(m.n) + ' enrollments, ' + num(m.c) + ' certified' }, h('span', { class: 'mv' }, num(m.n)), h('div', { class: 'mbar', style: 'height:' + Math.max(2, m.n / max * 100) + '%' }, h('b', { style: 'height:' + (m.n ? m.c / m.n * 100 : 0) + '%' })), h('span', { class: 'ml' }, lab));
+    }));
+  }
+  function groupBy(rows, key) {
+    var m = {}; rows.forEach(function (r) { var k = r[key] || 'Unmapped'; m[k] = addTo(m[k] || { name: k }, r); });
+    return Object.keys(m).map(function (k) { var o = m[k]; o.enrollments = sum5(o); o.rate = o.enrollments ? o.certified / o.enrollments : 0; return o; }).sort(function (a, b) { return b.enrollments - a.enrollments; });
+  }
+  function platformPage(box, key) {
+    var nm = PLAT[key]; S.plat = S.plat || {}; var ps = S.plat[key] = S.plat[key] || { ay: '' };
+    box.appendChild(head(t('academies') + ' · ' + nm, 'Enrollment summary for the ' + nm + ' platform. It comes from the weekly export, so it shows counts, not individual learners.', [h('button', { class: 'btn', onclick: function () { S.cache.perf = null; render(); } }, t('refresh'))]));
+    var ph = skeleton(); box.appendChild(ph);
+    load('perf', 'perf').then(function (P) {
+      ph.remove(); var D = platData(P, nm), isSup = !P.totals || !P.totals.length;
+      var years = Object.keys(D.fact.reduce(function (a, r) { a[r.ay] = 1; return a; }, {})).sort().reverse();
+      if (!years.length) { box.appendChild(h('div', { class: 'card' }, h('div', { class: 'empty' }, 'No ' + nm + ' data has been loaded into the hub yet. An admin needs to run the summary build first.'))); return; }
+      var ay = ps.ay && (ps.ay === 'All' || years.indexOf(ps.ay) >= 0) ? ps.ay : years[0];
+      var sel = h('select', { class: 'viewas', 'aria-label': 'Academic year', onchange: function () { ps.ay = sel.value; render(); } }, years.map(function (y) { return h('option', { value: y, selected: y === ay }, y + (y === years[0] ? ' (current)' : '')); }).concat([h('option', { value: 'All', selected: ay === 'All' }, 'All years')]));
+      var asOf = (P.aggTo && P.aggTo[nm]) || P.aggAsOf || '';
+      box.appendChild(h('div', { class: 'toolbar', style: 'display:flex;gap:12px;align-items:center;margin:0 0 14px;flex-wrap:wrap' }, h('label', { style: 'display:flex;gap:8px;align-items:center;font-weight:500' }, 'Academic year', sel), asOf ? h('span', { class: 'sub', style: 'margin:0' }, 'Data to ' + asOf) : null));
+      var fact = D.fact.filter(function (r) { return ay === 'All' || r.ay === ay; }), all = fact.reduce(addTo, {}), n = sum5(all);
+      var tot = D.totals.filter(function (r) { return String(r.ay) === ay; })[0], grp = D.groups.filter(function (r) { return r.ay === ay; }), crs = D.courses.filter(function (r) { return r.ay === ay; });
+      var users = tot ? Number(tot.users) : grp.reduce(function (a, r) { return a + r.users; }, 0), schools = tot ? Number(tot.schools) : null;
+      box.appendChild(h('div', { class: 'grid g4 strip' }, kpi('Enrollments', num(n), ay === 'All' ? 'all years' : ay), kpi(isSup ? 'Users in your groups' : 'Unique users', num(users), isSup ? 'summed across groups' : 'counted by email'),
+        kpi('Certified', num(all.certified || 0), pct(n ? (all.certified || 0) / n : 0) + ' of enrollments'), kpi(schools === null ? 'Groups' : 'Schools reached', schools === null ? num(grp.length) : num(schools), tot ? num(tot.groups) + ' school groups' : 'in your portfolio')));
+      box.appendChild(h('div', { class: 'grid g2' }, h('div', { class: 'card' }, h('h3', {}, 'Where enrollments stand'), stackBar(all), h('p', { class: 'sub', style: 'margin-top:12px' }, 'Certified means at least one certificate on that enrollment. Inactive means no progress for 6 months before the data date.')),
+        h('div', { class: 'card' }, h('h3', {}, 'Enrollments by month'), monthChart(fact), h('p', { class: 'sub', style: 'margin-top:8px' }, 'Darker part of each bar is certified.'))));
+      var sup = groupBy(fact, 'supervisor'), rol = groupBy(fact, 'role');
+      var cols = function (first) { return [{ h: first, k: 'name' }, { h: 'Enrollments', f: function (r) { return num(r.enrollments); } }, { h: 'Certified', f: function (r) { return num(r.certified); } }, { h: 'Certified %', f: function (r) { return pct(r.rate); } }, { h: 'Passed', f: function (r) { return num(r.passed); } }, { h: 'In progress', f: function (r) { return num(r.in_progress); } }, { h: 'Inactive', f: function (r) { return num(r.inactive); } }, { h: 'Not started', f: function (r) { return num(r.not_started); } }]; };
+      box.appendChild(h('div', { class: 'grid', style: 'grid-template-columns:1fr' }, h('div', { class: 'card' }, h('div', { class: 'hd', style: 'display:flex;justify-content:space-between;align-items:center' }, h('h3', {}, 'By supervisor'), h('button', { class: 'btn', onclick: function () { csv(sup.map(function (r) { return { Supervisor: r.name, Enrollments: r.enrollments, Certified: r.certified, Passed: r.passed, 'In progress': r.in_progress, Inactive: r.inactive, 'Not started': r.not_started }; }), key + '-by-supervisor'); } }, t('export'))), table(cols('Supervisor'), sup)),
+        h('div', { class: 'card' }, h('h3', {}, 'By role'), table(cols('Role'), rol))));
+      if (crs.length) box.appendChild(h('div', { class: 'card', style: 'margin-top:14px' }, h('div', { class: 'hd', style: 'display:flex;justify-content:space-between;align-items:center' }, h('h3', {}, 'Courses'), h('button', { class: 'btn', onclick: function () { csv(crs.map(function (r) { return { Course: r.course, Category: r.category, Enrollments: r.enrollments, Users: r.users, Certified: r.certified, Passed: r.passed, 'In progress': r.in_progress, Inactive: r.inactive, 'Not started': r.not_started }; }), key + '-courses'); } }, t('export'))),
+        table([{ h: 'Course', k: 'course' }, { h: 'Category', k: 'category' }, { h: 'Enrollments', f: function (r) { return num(r.enrollments); } }, { h: 'Users', f: function (r) { return num(r.users); } }, { h: 'Certified', f: function (r) { return num(r.certified); } }, { h: 'Certified %', f: function (r) { return pct(r.enrollments ? r.certified / r.enrollments : 0); } }, { h: 'In progress', f: function (r) { return num(r.in_progress); } }, { h: 'Not started', f: function (r) { return num(r.not_started); } }], crs.slice().sort(function (a, b) { return b.enrollments - a.enrollments; }))));
+      if (grp.length) box.appendChild(h('div', { class: 'card', style: 'margin-top:14px' }, h('div', { class: 'hd', style: 'display:flex;justify-content:space-between;align-items:center' }, h('h3', {}, 'School groups'), h('button', { class: 'btn', onclick: function () { csv(grp.map(function (r) { return { 'Group ID': r.gid, Group: r.gname, Country: r.country, Supervisor: r.supervisor, Users: r.users, Schools: r.schools }; }), key + '-groups'); } }, t('export'))),
+        table([{ h: 'Group', k: 'gname' }, { h: 'Country', k: 'country' }, { h: 'Supervisor', k: 'supervisor' }, { h: 'Users', f: function (r) { return num(r.users); } }, { h: 'Schools', f: function (r) { return num(r.schools); } }], grp.slice().sort(function (a, b) { return b.users - a.users; }))));
+    }).catch(fail(box, ph));
+  }
+
   PAGES.academies = function (box) {
     if (S.sub === 'performance') return PAGES.platforms(box);
-    if (S.sub === 'elearning' || S.sub === 'enrichment') {
-      var nm = S.sub === 'elearning' ? 'eLearning' : 'Enrichment';
-      box.appendChild(head(t('academies') + ' · ' + nm, 'Coming soon', []));
-      box.appendChild(h('div', { class: 'card soonbox' }, h('div', { class: 'big' }, '🚧'), h('h3', {}, nm + ' academy data is coming soon'), h('p', {}, 'This view will list enrollments, certificates and validity for the ' + nm + ' platform once its data is loaded into the hub.'), h('a', { class: 'btn p', href: '#/academies/accreditation' }, 'Open Accreditation academy')));
-      return;
-    }
+    if (S.sub === 'elearning' || S.sub === 'enrichment') return platformPage(box, S.sub);
     var tab = S.accTab || 'enrollments';
     var tabsBar = h('div', { class: 'tabs' }, [['enrollments', 'All enrollments'], ['certificates', 'Certificates and validity']].map(function (x) { return h('button', { class: tab === x[0] ? 'on' : '', onclick: function () { S.accTab = x[0]; render(); } }, x[1]); }));
     if (tab === 'enrollments') return enrollView(box, tabsBar);
