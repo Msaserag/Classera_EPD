@@ -656,7 +656,7 @@ function kpis(L){
    Source: a tab named "KPIs" in the events tracker Google Sheet, one row per program.
    Columns: Program | Audience | Population | Target % | Enrollments | Enrollment basis | Total enrollments | Progressing |
             New enrollments in period | Certified | Last week enrollments | Week label | Satisfaction | Satisfaction target | Renewal | Renewal target | As of
-            Optional: Unique users | Progress average (Accreditation has no population target, so leave Population empty)
+            Optional: Unique users (Accreditation has no population target, so leave Population empty)
    If the tab is missing the built-in figures below (weekly deck, 31 Oct 2026) are shown. */
 var PK_SHEET_ID = '1bFWi7YwE08F9AQbx1WfcEztUSB-UMi8YQx87ahRCMPY', PK = null, PK_SRC = 'built-in';
 var PK_DEFAULT = [
@@ -708,20 +708,19 @@ function programKpis(){
        +'<div><small>L2 Gold (target 7%)</small><b class="l2"></b></div><div><small>L3 Diamond (target 2%)</small><b class="l3"></b></div></div></div>'
        +'<div class="pk-bar" aria-hidden="true"><i style="width:'+(ach*100)+'%"></i></div>'
        +'<p class="pk-note" style="margin:0">Team school accreditation KPI: average of L1, L2 and L3 achievement against target.</p>'
-       +'<div class="pk-row"><div class="pk-m"><small>Enrollments</small><b class="en"></b><em class="eme"></em></div>'
+       +'<div class="pk-row pk-flex"><div class="pk-m"><small>Enrollments</small><b class="en"></b><em class="eme"></em></div>'
        +'<div class="pk-m"><small>Valid certificates</small><b class="vp"></b><em class="vpe"></em></div>'
-       +'<div class="pk-m"><small>Progress average</small><b class="av"></b><em></em></div></div>';
+       +'</div>';
       var qq=function(c,t){ d.querySelector(c).textContent=t };
       qq('h3',k.program+(k.audience?' · '+k.audience:'')); qq('.asof',A.asof?'Team KPI as of '+A.asof:'');
       qq('.pk-ring b',p1(ach,0)); qq('.sc',f1(A.schools));
       qq('.l1',f1(A.l1)+' ('+p1(A.l1pct,1)+')'); qq('.l2',f1(A.l2)+' ('+p1(A.l2pct,1)+')'); qq('.l3',f1(A.l3)+' ('+p1(A.l3pct,1)+')');
       qq('.en',f1(k.enr)); qq('.eme',k.uniq!=null?f1(k.uniq)+' unique users':'');
       qq('.vp',p1(A.validpct,0)); qq('.vpe',f1(A.valid)+' of '+f1(A.people)+' people');
-      qq('.av',f1(k.avg));
       box.appendChild(d); return;
     }
     if(k.pop==null){ /* program without a population target (Accreditation): only the figures that were entered */
-      var cells=[['Enrollments',f1(k.enr),''],['Unique users',f1(k.uniq),''],['Progress average',f1(k.avg),'']];
+      var cells=[['Enrollments',f1(k.enr),''],['Unique users',f1(k.uniq),'']];
       if(k.prog!=null) cells.push(['Progressing',f1(k.prog),k.enr?Math.round(k.prog/k.enr*100)+'% of enrollments':'']);
       if(k.last!=null) cells.push(['Last week','+'+f1(k.last),k.week||'']);
       d.innerHTML='<div class="pk-h"><h3></h3><span class="asof"></span></div><div class="pk-row pk-flex"></div>';
