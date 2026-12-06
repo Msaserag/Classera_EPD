@@ -6,6 +6,6 @@ window.PSHUB = {
   HIDE_TABS: ["clients", "actions"],
   // Links shown on the Training Requests page. Leave ATTENDANCE_URL empty to show "coming soon".
   SURVEY_URL: "https://forms.cloud.microsoft/r/K6zsTZMCJt",
-  ATTENDANCE_URL: "",
+  ATTENDANCE_URL: "https://forms.cloud.microsoft/r/3127LjagXZ",
   RECAPTCHA_SITE_KEY: "6LcdfSEuAAAAAEOTJmiZBRGIp_hVn2LIrVhK9ig3" // paste the reCAPTCHA v2 site key here to show the CAPTCHA on login
 };
