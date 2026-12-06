@@ -319,7 +319,7 @@
     var out = '﻿' + keys.map(esc).join(',') + '\n' + rows.map(function (r) { return keys.map(function (k) { return esc(r[k]); }).join(','); }).join('\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'text/csv;charset=utf-8' })); a.download = name + '-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
   }
-  function exportBtn(dataset) { return h('button', { class: 'btn', onclick: function () { api('export', { dataset: dataset }).then(function (r) { csv(r, dataset); }).catch(function (e) { toast(e.message, true); }); } }, t('export')); }
+  function exportBtn(dataset) { function go(fn) { return function () { api('export', { dataset: dataset }).then(function (r) { fn(r, dataset); }).catch(function (e) { toast(e.message, true); }); }; } return h('span', { style: 'display:inline-flex;gap:6px' }, h('button', { class: 'btn', onclick: go(csv) }, t('export')), h('button', { class: 'btn', onclick: go(function (r, d) { xlsx(r, d); }) }, 'Excel')); }
 
   // ---------- v2.1: show/hide columns (remembered per table in this browser) and column-aware CSV export
   function colStore(key) { try { var v = JSON.parse(localStorage.getItem('psh.cols.' + key) || 'null'); if (Array.isArray(v)) return v; } catch (e) { /* storage unavailable */ } return null; }
@@ -428,15 +428,60 @@
       table([{ h: 'Supervisor', k: 'supervisor' }, { h: 'Schools', f: function (r) { return num(r.schools); } }, { h: 'L1 Silver', f: function (r) { return r.L1 + ' (' + pct(r.L1pct) + ')'; } }, { h: 'L2 Gold', f: function (r) { return r.L2 + ' (' + pct(r.L2pct) + ')'; } }, { h: 'L3 Diamond', f: function (r) { return r.L3 + ' (' + pct(r.L3pct) + ')'; } }, { h: 'KPI score', f: function (r) { var s = Number(r.score5pct) * 100; return h('span', { class: 'tag ' + (s >= 4.99 ? 'ok' : s > 0 ? 'warn' : 'bad') }, s.toFixed(2) + '% of 5%'); } }], rows.slice().sort(function (a, b) { return b.score5pct - a.score5pct; })));
   }
 
-  // ---------- v2.2: eLearning and Enrichment platform pages (built from the weekly summaries, no learner list)
+  // ---------- v2.3: Excel export (small built-in .xlsx writer, no outside library)
+  var CRCT = null;
+  function crc32(b) { if (!CRCT) { CRCT = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRCT[n] = c >>> 0; } } var x = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) x = CRCT[(x ^ b[i]) & 255] ^ (x >>> 8); return (x ^ 0xFFFFFFFF) >>> 0; }
+  function u16(n) { return [n & 255, (n >> 8) & 255]; }
+  function u32(n) { return [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255]; }
+  function zipStore(files) {
+    var enc = new TextEncoder(), parts = [], cen = [], off = 0;
+    files.forEach(function (f) {
+      var nm = enc.encode(f.name), d = enc.encode(f.text), crc = crc32(d);
+      var lh = new Uint8Array([].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(d.length), u32(d.length), u16(nm.length), u16(0)));
+      var ch = new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(d.length), u32(d.length), u16(nm.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(off)));
+      parts.push(lh, nm, d); cen.push(ch, nm); off += lh.length + nm.length + d.length;
+    });
+    var cs = 0; cen.forEach(function (p) { cs += p.length; });
+    var end = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cs), u32(off), u16(0)));
+    return new Blob(parts.concat(cen, [end]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  function xmlEsc(v) { return String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function colName(i) { var s = ''; i++; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+  function xlsx(rows, name) {
+    if (!rows || !rows.length) { toast('Nothing to export', true); return; }
+    var keys = Object.keys(rows[0]), widths = keys.map(function (k) { var w = String(k).length; for (var i = 0; i < Math.min(rows.length, 200); i++) w = Math.max(w, String(rows[i][k] == null ? '' : rows[i][k]).length); return Math.min(Math.max(w + 2, 8), 45); });
+    function cell(r, c, v, head) {
+      var ref = colName(c) + r, st = head ? ' s="1"' : '';
+      if (typeof v === 'number' && isFinite(v)) return '<c r="' + ref + '"' + st + '><v>' + v + '</v></c>';
+      if (v == null || v === '') return '<c r="' + ref + '"' + st + '/>';
+      return '<c r="' + ref + '"' + st + ' t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(v) + '</t></is></c>';
+    }
+    var body = ['<row r="1">' + keys.map(function (k, c) { return cell(1, c, k, true); }).join('') + '</row>'];
+    rows.forEach(function (row, i) { body.push('<row r="' + (i + 2) + '">' + keys.map(function (k, c) { return cell(i + 2, c, row[k], false); }).join('') + '</row>'); });
+    var sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>' + body.join('') + '</sheetData></worksheet>';
+    var sn = xmlEsc(String(name).replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31) || 'Data');
+    var files = [
+      { name: '[Content_Types].xml', text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+      { name: '_rels/.rels', text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: 'xl/workbook.xml', text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + sn + '" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+      { name: 'xl/_rels/workbook.xml.rels', text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: 'xl/styles.xml', text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>' },
+      { name: 'xl/worksheets/sheet1.xml', text: sheet }
+    ];
+    var a = document.createElement('a'); a.href = URL.createObjectURL(zipStore(files)); a.download = name + '-' + new Date().toISOString().slice(0, 10) + '.xlsx'; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function dlButtons(getRows, name) { return h('span', { style: 'display:inline-flex;gap:6px' }, h('button', { class: 'btn', onclick: function () { csv(getRows(), name); } }, 'CSV'), h('button', { class: 'btn', onclick: function () { xlsx(getRows(), name); } }, 'Excel')); }
+
+  // ---------- v2.3: eLearning and Enrichment platform pages with filters (group level facts, no learner list)
   var PLAT = { elearning: 'eLearning', enrichment: 'Enrichment' };
   var STATES = [['certified', 'Certified', 'var(--ok)'], ['passed', 'Passed, no certificate yet', 'var(--primary)'], ['in_progress', 'In progress', 'var(--warn)'], ['inactive', 'Inactive 6+ months', 'var(--bad)'], ['not_started', 'Not started', 'var(--p-other)']];
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function sum5(r) { return r.certified + r.passed + r.in_progress + r.inactive + r.not_started; }
   function addTo(o, r) { STATES.forEach(function (s) { o[s[0]] = (o[s[0]] || 0) + r[s[0]]; }); return o; }
+  function monthLabel(ym) { return (MONTHS[Number(ym.slice(5, 7)) - 1] || ym) + ' ' + ym.slice(0, 4); }
   function platData(P, nm) {
-    var fact = (P.fact || []).filter(function (r) { return r[0] === nm && r[1] !== 'All'; }).map(function (r) { return { ay: r[1], ym: String(r[2]).slice(0, 7), supervisor: r[3], role: r[4], certified: +r[5], passed: +r[6], in_progress: +r[7], inactive: +r[8], not_started: +r[9] }; });
-    var groups = (P.groups || []).filter(function (r) { return r[0] === nm; }).map(function (r) { return { ay: String(r[1]), gid: r[2], gname: r[3], country: r[4], supervisor: r[5], users: +r[6], schools: +r[7] }; });
+    var fact = (P.fact || []).filter(function (r) { return r[0] === nm && r[1] !== 'All'; }).map(function (r) { return { ay: r[1] }; });
+    var groups = (P.groups || []).filter(function (r) { return r[0] === nm; }).map(function (r) { return { ay: String(r[1]), gid: String(r[2]), users: +r[6], schools: +r[7] }; });
     var courses = (P.courses || []).filter(function (r) { return r[0] === nm; }).map(function (r) { return { ay: String(r[1]), course: r[2], category: r[3], certified: +r[4], passed: +r[5], in_progress: +r[6], inactive: +r[7], not_started: +r[8], enrollments: +r[9], users: +r[10] }; });
     var totals = (P.totals || []).filter(function (r) { return r.platform === nm; });
     return { fact: fact, groups: groups, courses: courses, totals: totals };
@@ -449,44 +494,75 @@
   function monthChart(rows) {
     var by = {}; rows.forEach(function (r) { var m = by[r.ym] = by[r.ym] || { n: 0, c: 0 }; m.n += sum5(r); m.c += r.certified; });
     var keys = Object.keys(by).sort(); if (!keys.length) return h('div', { class: 'empty' }, 'No enrollments for this selection.');
-    var max = Math.max.apply(null, keys.map(function (k) { return by[k].n; })) || 1;
+    var max = Math.max.apply(null, keys.map(function (k) { return by[k].n; })) || 1, multiYear = keys[0].slice(0, 4) !== keys[keys.length - 1].slice(0, 4);
     return h('div', { class: 'mch' }, keys.map(function (k) {
       var m = by[k], lab = MONTHS[Number(k.slice(5, 7)) - 1] || k;
-      return h('div', { class: 'mc', title: lab + ' ' + k.slice(0, 4) + ': ' + num(m.n) + ' enrollments, ' + num(m.c) + ' certified' }, h('span', { class: 'mv' }, num(m.n)), h('div', { class: 'mbar', style: 'height:' + Math.max(2, m.n / max * 100) + '%' }, h('b', { style: 'height:' + (m.n ? m.c / m.n * 100 : 0) + '%' })), h('span', { class: 'ml' }, lab));
+      return h('div', { class: 'mc', title: monthLabel(k) + ': ' + num(m.n) + ' enrollments, ' + num(m.c) + ' certified' }, h('span', { class: 'mv' }, num(m.n)), h('div', { class: 'mbar', style: 'height:' + Math.max(2, m.n / max * 100) + '%' }, h('b', { style: 'height:' + (m.n ? m.c / m.n * 100 : 0) + '%' })), h('span', { class: 'ml' }, multiYear ? lab + " '" + k.slice(2, 4) : lab));
     }));
   }
-  function groupBy(rows, key) {
-    var m = {}; rows.forEach(function (r) { var k = r[key] || 'Unmapped'; m[k] = addTo(m[k] || { name: k }, r); });
+  function groupRows(rows, keyFn, labelFn) {
+    var m = {}; rows.forEach(function (r) { var k = keyFn(r); m[k] = addTo(m[k] || { name: labelFn ? labelFn(r) : k, key: k }, r); });
     return Object.keys(m).map(function (k) { var o = m[k]; o.enrollments = sum5(o); o.rate = o.enrollments ? o.certified / o.enrollments : 0; return o; }).sort(function (a, b) { return b.enrollments - a.enrollments; });
   }
   function platformPage(box, key) {
-    var nm = PLAT[key]; S.plat = S.plat || {}; var ps = S.plat[key] = S.plat[key] || { ay: '' };
-    box.appendChild(head(t('academies') + ' · ' + nm, 'Enrollment summary for the ' + nm + ' platform. It comes from the weekly export, so it shows counts, not individual learners.', [h('button', { class: 'btn', onclick: function () { S.cache.perf = null; render(); } }, t('refresh'))]));
+    var nm = PLAT[key]; S.plat = S.plat || {}; var ps = S.plat[key] = S.plat[key] || { ay: '', f: {} };
+    box.appendChild(head(t('academies') + ' · ' + nm, 'Enrollment summary for the ' + nm + ' platform. It comes from the weekly export, so it shows counts by group, not individual learners.', [h('button', { class: 'btn', onclick: function () { Object.keys(S.cache).forEach(function (k) { if (k === 'perf' || k.indexOf('pf:') === 0) S.cache[k] = null; }); render(); } }, t('refresh'))]));
     var ph = skeleton(); box.appendChild(ph);
     load('perf', 'perf').then(function (P) {
-      ph.remove(); var D = platData(P, nm), isSup = !P.totals || !P.totals.length;
+      var D = platData(P, nm), isSup = !P.totals || !P.totals.length;
       var years = Object.keys(D.fact.reduce(function (a, r) { a[r.ay] = 1; return a; }, {})).sort().reverse();
-      if (!years.length) { box.appendChild(h('div', { class: 'card' }, h('div', { class: 'empty' }, 'No ' + nm + ' data has been loaded into the hub yet. An admin needs to run the summary build first.'))); return; }
+      if (!years.length) { ph.remove(); box.appendChild(h('div', { class: 'card' }, h('div', { class: 'empty' }, 'No ' + nm + ' data has been loaded into the hub yet. An admin needs to run the summary build first.'))); return; }
       var ay = ps.ay && (ps.ay === 'All' || years.indexOf(ps.ay) >= 0) ? ps.ay : years[0];
-      var sel = h('select', { class: 'viewas', 'aria-label': 'Academic year', onchange: function () { ps.ay = sel.value; render(); } }, years.map(function (y) { return h('option', { value: y, selected: y === ay }, y + (y === years[0] ? ' (current)' : '')); }).concat([h('option', { value: 'All', selected: ay === 'All' }, 'All years')]));
-      var asOf = (P.aggTo && P.aggTo[nm]) || P.aggAsOf || '';
-      box.appendChild(h('div', { class: 'toolbar', style: 'display:flex;gap:12px;align-items:center;margin:0 0 14px;flex-wrap:wrap' }, h('label', { style: 'display:flex;gap:8px;align-items:center;font-weight:500' }, 'Academic year', sel), asOf ? h('span', { class: 'sub', style: 'margin:0' }, 'Data to ' + asOf) : null));
-      var fact = D.fact.filter(function (r) { return ay === 'All' || r.ay === ay; }), all = fact.reduce(addTo, {}), n = sum5(all);
-      var tot = D.totals.filter(function (r) { return String(r.ay) === ay; })[0], grp = D.groups.filter(function (r) { return r.ay === ay; }), crs = D.courses.filter(function (r) { return r.ay === ay; });
-      var users = tot ? Number(tot.users) : grp.reduce(function (a, r) { return a + r.users; }, 0), schools = tot ? Number(tot.schools) : null;
-      box.appendChild(h('div', { class: 'grid g4 strip' }, kpi('Enrollments', num(n), ay === 'All' ? 'all years' : ay), kpi(isSup ? 'Users in your groups' : 'Unique users', num(users), isSup ? 'summed across groups' : 'counted by email'),
-        kpi('Certified', num(all.certified || 0), pct(n ? (all.certified || 0) / n : 0) + ' of enrollments'), kpi(schools === null ? 'Groups' : 'Schools reached', schools === null ? num(grp.length) : num(schools), tot ? num(tot.groups) + ' school groups' : 'in your portfolio')));
-      box.appendChild(h('div', { class: 'grid g2' }, h('div', { class: 'card' }, h('h3', {}, 'Where enrollments stand'), stackBar(all), h('p', { class: 'sub', style: 'margin-top:12px' }, 'Certified means at least one certificate on that enrollment. Inactive means no progress for 6 months before the data date.')),
-        h('div', { class: 'card' }, h('h3', {}, 'Enrollments by month'), monthChart(fact), h('p', { class: 'sub', style: 'margin-top:8px' }, 'Darker part of each bar is certified.'))));
-      var sup = groupBy(fact, 'supervisor'), rol = groupBy(fact, 'role');
-      var cols = function (first) { return [{ h: first, k: 'name' }, { h: 'Enrollments', f: function (r) { return num(r.enrollments); } }, { h: 'Certified', f: function (r) { return num(r.certified); } }, { h: 'Certified %', f: function (r) { return pct(r.rate); } }, { h: 'Passed', f: function (r) { return num(r.passed); } }, { h: 'In progress', f: function (r) { return num(r.in_progress); } }, { h: 'Inactive', f: function (r) { return num(r.inactive); } }, { h: 'Not started', f: function (r) { return num(r.not_started); } }]; };
-      box.appendChild(h('div', { class: 'grid', style: 'grid-template-columns:1fr' }, h('div', { class: 'card' }, h('div', { class: 'hd', style: 'display:flex;justify-content:space-between;align-items:center' }, h('h3', {}, 'By supervisor'), h('button', { class: 'btn', onclick: function () { csv(sup.map(function (r) { return { Supervisor: r.name, Enrollments: r.enrollments, Certified: r.certified, Passed: r.passed, 'In progress': r.in_progress, Inactive: r.inactive, 'Not started': r.not_started }; }), key + '-by-supervisor'); } }, t('export'))), table(cols('Supervisor'), sup)),
-        h('div', { class: 'card' }, h('h3', {}, 'By role'), table(cols('Role'), rol))));
-      if (crs.length) box.appendChild(h('div', { class: 'card', style: 'margin-top:14px' }, h('div', { class: 'hd', style: 'display:flex;justify-content:space-between;align-items:center' }, h('h3', {}, 'Courses'), h('button', { class: 'btn', onclick: function () { csv(crs.map(function (r) { return { Course: r.course, Category: r.category, Enrollments: r.enrollments, Users: r.users, Certified: r.certified, Passed: r.passed, 'In progress': r.in_progress, Inactive: r.inactive, 'Not started': r.not_started }; }), key + '-courses'); } }, t('export'))),
-        table([{ h: 'Course', k: 'course' }, { h: 'Category', k: 'category' }, { h: 'Enrollments', f: function (r) { return num(r.enrollments); } }, { h: 'Users', f: function (r) { return num(r.users); } }, { h: 'Certified', f: function (r) { return num(r.certified); } }, { h: 'Certified %', f: function (r) { return pct(r.enrollments ? r.certified / r.enrollments : 0); } }, { h: 'In progress', f: function (r) { return num(r.in_progress); } }, { h: 'Not started', f: function (r) { return num(r.not_started); } }], crs.slice().sort(function (a, b) { return b.enrollments - a.enrollments; }))));
-      if (grp.length) box.appendChild(h('div', { class: 'card', style: 'margin-top:14px' }, h('div', { class: 'hd', style: 'display:flex;justify-content:space-between;align-items:center' }, h('h3', {}, 'School groups'), h('button', { class: 'btn', onclick: function () { csv(grp.map(function (r) { return { 'Group ID': r.gid, Group: r.gname, Country: r.country, Supervisor: r.supervisor, Users: r.users, Schools: r.schools }; }), key + '-groups'); } }, t('export'))),
-        table([{ h: 'Group', k: 'gname' }, { h: 'Country', k: 'country' }, { h: 'Supervisor', k: 'supervisor' }, { h: 'Users', f: function (r) { return num(r.users); } }, { h: 'Schools', f: function (r) { return num(r.schools); } }], grp.slice().sort(function (a, b) { return b.users - a.users; }))));
+      return load('pf:' + nm + ':' + ay, 'platfact', { platform: nm, ay: ay }).then(function (F) { ph.remove(); draw(P, D, F, isSup, years, ay); });
     }).catch(fail(box, ph));
+    function draw(P, D, F, isSup, years, ay) {
+      var f = ps.f, rows = F.rows.map(function (r) { return { ay: r[0], ym: r[1], gid: r[2], role: r[3], certified: r[4], passed: r[5], in_progress: r[6], inactive: r[7], not_started: r[8] }; });
+      function gi(gid) { return F.groups[gid] || ['Group ' + gid, '', 'Unmapped']; }
+      var months = Object.keys(rows.reduce(function (a, r) { a[r.ym] = 1; return a; }, {})).sort(), roles = Object.keys(rows.reduce(function (a, r) { a[r.role] = 1; return a; }, {})).sort();
+      var countries = Object.keys(F.groups).reduce(function (a, k) { var c = F.groups[k][1]; if (c && a.indexOf(c) < 0) a.push(c); return a; }, []).sort(), sups = Object.keys(F.groups).reduce(function (a, k) { var c = F.groups[k][2]; if (c && a.indexOf(c) < 0) a.push(c); return a; }, []).sort();
+      var sel = h('select', { class: 'viewas', 'aria-label': 'Academic year', onchange: function () { ps.ay = sel.value; f.from = f.to = ''; render(); } }, years.map(function (y) { return h('option', { value: y, selected: y === ay }, y + (y === years[0] ? ' (current)' : '')); }).concat([h('option', { value: 'All', selected: ay === 'All' }, 'All years')]));
+      var area = h('div'), asOf = F.aggTo || (P.aggTo && P.aggTo[nm]) || P.aggAsOf || '';
+      function monthSel(k, label) { var el = h('select', { onchange: function () { f[k] = el.value; paint(); } }, h('option', { value: '' }, k === 'from' ? 'First month' : 'Latest month'), months.map(function (m) { return h('option', { value: m, selected: f[k] === m }, monthLabel(m)); })); return h('label', { class: 'ff' }, h('span', {}, label), el); }
+      var gq = h('input', { type: 'text', placeholder: 'Group name or ID', value: f.q || '', oninput: function () { f.q = gq.value; clearTimeout(gq._t); gq._t = setTimeout(paint, 250); } });
+      function build() {
+        return h('div', { class: 'card fgrid', style: 'margin-bottom:14px' }, h('label', { class: 'ff' }, h('span', {}, 'Academic year'), sel), monthSel('from', 'From month'), monthSel('to', 'To month'),
+          multiSel(ps, 'country', 'Country', countries, 'All countries', paint), multiSel(ps, 'supervisor', 'Supervisor', sups, 'All supervisors', paint), multiSel(ps, 'role', 'Role', roles, 'All roles', paint), h('label', { class: 'ff' }, h('span', {}, 'Group'), gq),
+          h('div', { class: 'ff', style: 'align-self:end;display:flex;gap:8px;align-items:center' }, h('button', { class: 'btn', onclick: function () { ps.f = f = { country: [], supervisor: [], role: [] }; filt.replaceChildren(build()); paint(); } }, 'Reset filters'), asOf ? h('span', { class: 'sub', style: 'margin:0' }, 'Data to ' + asOf) : null));
+      }
+      var filt = h('div'); filt.appendChild(build()); box.appendChild(filt); box.appendChild(area);
+      function active() { return !!(f.from || f.to || (f.country && f.country.length) || (f.supervisor && f.supervisor.length) || (f.role && f.role.length) || (f.q && f.q.trim())); }
+      function paint() {
+        var q = (f.q || '').trim().toLowerCase();
+        var list = rows.filter(function (r) { var g = gi(r.gid); return (!f.from || r.ym >= f.from) && (!f.to || r.ym <= f.to) && mi(f.country, g[1]) && mi(f.supervisor, g[2]) && mi(f.role, r.role) && (!q || (g[0] + ' ' + r.gid).toLowerCase().indexOf(q) >= 0); });
+        var all = list.reduce(addTo, {}), n = sum5(all), gset = {}; list.forEach(function (r) { gset[r.gid] = 1; });
+        var tot = D.totals.filter(function (r) { return String(r.ay) === ay; })[0], grp = D.groups.filter(function (r) { return r.ay === ay; }), canUsers = !f.from && !f.to && !(f.role && f.role.length);
+        var users = null, schools = null;
+        if (canUsers) { var bygid = {}; grp.forEach(function (r) { bygid[r.gid] = r; }); users = 0; schools = 0; Object.keys(gset).forEach(function (g) { if (bygid[g]) { users += bygid[g].users; schools += bygid[g].schools; } }); if (!active() && tot) { users = Number(tot.users); schools = Number(tot.schools); } }
+        var crs = D.courses.filter(function (r) { return r.ay === ay; });
+        var det = function () { return list.map(function (r) { var g = gi(r.gid); return { 'Academic year': r.ay, Month: r.ym, 'Group ID': r.gid, Group: g[0], Country: g[1], Supervisor: g[2], Role: r.role, Enrollments: sum5(r), Certified: r.certified, Passed: r.passed, 'In progress': r.in_progress, Inactive: r.inactive, 'Not started': r.not_started }; }); };
+        var parts = [];
+        parts.push(h('div', { class: 'grid g4 strip' }, kpi('Enrollments', num(n), (ay === 'All' ? 'all years' : ay) + (active() ? ', filtered' : '')), kpi(isSup ? 'Users in your groups' : 'Unique users', users === null ? '-' : num(users), users === null ? 'not available with month or role filters' : (active() ? 'users in the selected groups' : 'counted by email')),
+          kpi('Certified', num(all.certified || 0), pct(n ? (all.certified || 0) / n : 0) + ' of enrollments'), kpi('Groups', num(Object.keys(gset).length), schools === null ? '' : num(schools) + ' schools')));
+        parts.push(h('div', { style: 'display:flex;justify-content:flex-end;margin:10px 0' }, h('span', { style: 'display:inline-flex;gap:8px;align-items:center' }, h('span', { class: 'sub', style: 'margin:0' }, 'Export filtered data by month, group and role'), dlButtons(det, key + '-filtered'))));
+        parts.push(h('div', { class: 'grid g2' }, h('div', { class: 'card' }, h('h3', {}, 'Where enrollments stand'), stackBar(all), h('p', { class: 'sub', style: 'margin-top:12px' }, 'Certified means at least one certificate on that enrollment. Inactive means no progress for 6 months before the data date.')),
+          h('div', { class: 'card' }, h('h3', {}, 'Enrollments by month'), monthChart(list), h('p', { class: 'sub', style: 'margin-top:8px' }, 'Darker part of each bar is certified.'))));
+        var cols = function (first) { return [{ h: first, k: 'name' }, { h: 'Enrollments', f: function (r) { return num(r.enrollments); } }, { h: 'Certified', f: function (r) { return num(r.certified); } }, { h: 'Certified %', f: function (r) { return pct(r.rate); } }, { h: 'Passed', f: function (r) { return num(r.passed); } }, { h: 'In progress', f: function (r) { return num(r.in_progress); } }, { h: 'Inactive', f: function (r) { return num(r.inactive); } }, { h: 'Not started', f: function (r) { return num(r.not_started); } }]; };
+        function flat(rs, first) { return function () { return rs.map(function (r) { var o = {}; o[first] = r.name; o.Enrollments = r.enrollments; o.Certified = r.certified; o.Passed = r.passed; o['In progress'] = r.in_progress; o.Inactive = r.inactive; o['Not started'] = r.not_started; return o; }); }; }
+        function card(title, rs, first, fname, extra) { return h('div', { class: 'card', style: 'margin-top:14px' }, h('div', { class: 'hd', style: 'display:flex;justify-content:space-between;align-items:center' }, h('h3', {}, title), dlButtons(flat(rs, first), fname)), table(extra || cols(first), rs)); }
+        var sup = groupRows(list, function (r) { return gi(r.gid)[2]; }), rol = groupRows(list, function (r) { return r.role; }), cty = groupRows(list, function (r) { return gi(r.gid)[1] || 'Unknown'; }), grs = groupRows(list, function (r) { return r.gid; }, function (r) { return gi(r.gid)[0]; });
+        parts.push(card('By supervisor', sup, 'Supervisor', key + '-by-supervisor'));
+        parts.push(card('By country', cty, 'Country', key + '-by-country'));
+        parts.push(card('By role', rol, 'Role', key + '-by-role'));
+        var gcols = cols('Group'); gcols.splice(1, 0, { h: 'Country', f: function (r) { return gi(r.key)[1]; } }, { h: 'Supervisor', f: function (r) { return gi(r.key)[2]; } });
+        parts.push(card('School groups', grs, 'Group', key + '-by-group', gcols));
+        if (!active() && crs.length) parts.push(h('div', { class: 'card', style: 'margin-top:14px' }, h('div', { class: 'hd', style: 'display:flex;justify-content:space-between;align-items:center' }, h('h3', {}, 'Courses'), dlButtons(function () { return crs.map(function (r) { return { Course: r.course, Category: r.category, Enrollments: r.enrollments, Users: r.users, Certified: r.certified, Passed: r.passed, 'In progress': r.in_progress, Inactive: r.inactive, 'Not started': r.not_started }; }); }, key + '-courses')),
+          table([{ h: 'Course', k: 'course' }, { h: 'Category', k: 'category' }, { h: 'Enrollments', f: function (r) { return num(r.enrollments); } }, { h: 'Users', f: function (r) { return num(r.users); } }, { h: 'Certified', f: function (r) { return num(r.certified); } }, { h: 'Certified %', f: function (r) { return pct(r.enrollments ? r.certified / r.enrollments : 0); } }, { h: 'In progress', f: function (r) { return num(r.in_progress); } }, { h: 'Not started', f: function (r) { return num(r.not_started); } }], crs.slice().sort(function (a, b) { return b.enrollments - a.enrollments; }))));
+        else if (active()) parts.push(h('div', { class: 'card', style: 'margin-top:14px' }, h('h3', {}, 'Courses'), h('p', { class: 'sub' }, 'The weekly summary does not split courses by group, month or role, so the course table shows only when no filter is set. Reset the filters to see it.')));
+        area.replaceChildren.apply(area, parts);
+      }
+      if (!f.country) { f.country = []; f.supervisor = []; f.role = []; }
+      paint();
+    }
   }
 
   PAGES.academies = function (box) {
@@ -495,7 +571,7 @@
     var tab = S.accTab || 'enrollments';
     var tabsBar = h('div', { class: 'tabs' }, [['enrollments', 'All enrollments'], ['certificates', 'Certificates and validity']].map(function (x) { return h('button', { class: tab === x[0] ? 'on' : '', onclick: function () { S.accTab = x[0]; render(); } }, x[1]); }));
     if (tab === 'enrollments') return enrollView(box, tabsBar);
-    box.appendChild(head(t('academies') + ' · Accreditation', 'The newest certificate of each person in each path (School, Teacher, Admin) decides validity for 3 years. While it is valid, that person\'s older certificates count as valid too. Use Certificate = Newest achievement for one row per person and path.', [h('button', { class: 'btn', onclick: function () { api('export', { dataset: 'certs', filter: cleanF(st.f) }).then(function (r) { csv(exportCols(r, 'certs', CERT_COLS), 'certificates'); }).catch(function (e) { toast(e.message, true); }); } }, t('export') + ' (filtered)')]));
+    box.appendChild(head(t('academies') + ' · Accreditation', 'The newest certificate of each person in each path (School, Teacher, Admin) decides validity for 3 years. While it is valid, that person\'s older certificates count as valid too. Use Certificate = Newest achievement for one row per person and path.', [h('button', { class: 'btn', onclick: function () { api('export', { dataset: 'certs', filter: cleanF(st.f) }).then(function (r) { csv(exportCols(r, 'certs', CERT_COLS), 'certificates'); }).catch(function (e) { toast(e.message, true); }); } }, t('export') + ' (filtered)'), h('button', { class: 'btn', onclick: function () { api('export', { dataset: 'certs', filter: cleanF(st.f) }).then(function (r) { xlsx(exportCols(r, 'certs', CERT_COLS), 'certificates'); }).catch(function (e) { toast(e.message, true); }); } }, 'Excel (filtered)')]));
     var st = S.certState = S.certState || { page: 1, f: {}, period: '' };
     if (S.search) { st.f.q = S.search; S.search = null; st.page = 1; }
     function cleanF(f) { return cleanFilters(f); }
@@ -574,7 +650,7 @@
   var ENR_STATES = ['Certified', 'Passed, no certificate', 'In progress', 'Enrolled'];
   /** Accreditation: every enrollment (transaction), certified or not. */
   function enrollView(box, tabsBar) {
-    box.appendChild(head(t('academies') + ' · Accreditation', 'Every enrollment on the Accreditation platform, whether or not the person is certified. Use the status filter to see who is certified.', [h('button', { class: 'btn', onclick: function () { api('export', { dataset: 'enrollments', filter: cleanF(st.f) }).then(function (r) { csv(exportCols(r, 'enr', ENR_COLS), 'accreditation-enrollments'); }).catch(function (e) { toast(e.message, true); }); } }, t('export') + ' (filtered)')]));
+    box.appendChild(head(t('academies') + ' · Accreditation', 'Every enrollment on the Accreditation platform, whether or not the person is certified. Use the status filter to see who is certified.', [h('button', { class: 'btn', onclick: function () { api('export', { dataset: 'enrollments', filter: cleanF(st.f) }).then(function (r) { csv(exportCols(r, 'enr', ENR_COLS), 'accreditation-enrollments'); }).catch(function (e) { toast(e.message, true); }); } }, t('export') + ' (filtered)'), h('button', { class: 'btn', onclick: function () { api('export', { dataset: 'enrollments', filter: cleanF(st.f) }).then(function (r) { xlsx(exportCols(r, 'enr', ENR_COLS), 'accreditation-enrollments'); }).catch(function (e) { toast(e.message, true); }); } }, 'Excel (filtered)')]));
     var st = S.enrState = S.enrState || { page: 1, f: {}, period: '' };
     if (S.search) { st.f.q = S.search; S.search = null; st.page = 1; }
     function cleanF(f) { return cleanFilters(f); }
