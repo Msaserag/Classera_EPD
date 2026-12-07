@@ -1,0 +1,42 @@
+# Adds screenshots and a dated entry to "What's new" in the Training Requests guide after every change to learn/.
+# The entry title is the commit title (for a merged pull request, the pull request title).
+# To write the Arabic title yourself, add a line starting with "AR:" to the commit message or pull request description.
+name: Guide screenshots
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'learn/**'
+      - '!learn/guides/shots/**'
+      - '!learn/guides/changelog.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: guide-screens
+  cancel-in-progress: false
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install the headless browser
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Take the screenshots and add the entry
+        run: node scripts/guide-screens.mjs
+      - name: Commit the new entry
+        run: |
+          git add learn/guides/changelog.json learn/guides/shots
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "classera-guide-bot[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "Guide: add screenshots to What's new"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1

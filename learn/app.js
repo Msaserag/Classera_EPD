@@ -750,7 +750,7 @@
 
   // ---------- v2.4: Training Requests page (session record, enforced steps, history, notifications)
   var REQ_REQUIRES = { 'Rejected': ['_note'], 'Under review': ['trainer'], 'Scheduled': ['trainer', 'meetingLink', 'inviteSent'], 'Delivered': ['actualAttendees'], 'Closed': ['surveyDone'] };
-  var SESSION_UI = [['meetingLink', 'Meeting link (the join link attendees use)', 'url'], ['inviteSent', 'Calendar invite sent to Mahmoud Serag and Dr. Reham', 'check'], ['recordingNote', 'Recording note (where it is saved, or why it was not recorded)', 'note'], ['actualAttendees', 'Actual attendees', 'number'], ['surveyDone', 'Survey shared with the attendees', 'check']];
+  var SESSION_UI = [['meetingLink', 'Meeting link (the join link attendees use)', 'url'], ['inviteSent', 'Calendar invite sent to Mahmoud Serag and Dr. Reham', 'check'], ['recordingNote', 'Recording note (where it is saved, or why it was not recorded)', 'note'], ['actualAttendees', 'Actual attendees', 'number'], ['surveyDone', 'Survey filled in during the session and followed up', 'check']];
   var REQ_FIELD_NAME = { trainer: 'Trainer' };
   var REQ_LABELS = [['client', 'Client'], ['country', 'Country'], ['audience', 'Audience'], ['attendees', 'Expected attendees'], ['mode', 'Delivery mode'], ['language', 'Language'], ['preferredStart', 'Preferred start'], ['hours', 'Duration (hours)'], ['requestedBy', 'Requested by'], ['supervisor', 'Supervisor'], ['noticeOk', '72h and 3 working days notice met'], ['exceptionReason', 'Exception reason'], ['approver', 'Approver'], ['approvalNote', 'Approval note'], ['createdAt', 'Created'], ['updatedAt', 'Last update']];
   var ACT_LABEL = { trainer_set: 'Trainer chosen', request_created: 'Request created', request_updated: 'Request edited', session_updated: 'Session details updated' };
@@ -764,8 +764,8 @@
   /** Reminder list for trainers. Ticks are kept on this device only, per request when it is opened from one. */
   var CHECK_STEPS = [
     ['Before the session', ['Confirm the date, time and language with the client', 'Prepare the session: agenda, slides and a working demo environment', 'Review the training material', 'Check that the meeting link works and the calendar invite reached Mahmoud Serag and Dr. Reham', 'Keep the attendance form and the survey link at hand (both are in the Session forms box on this page)']],
-    ['During the session', ['Start the recording (with the client\u2019s agreement)', 'Share the attendance form link in the chat at the start', 'Cover the agenda and leave time for questions']],
-    ['After the session', ['Share the survey link with the attendees', 'Save the recording and write where it is saved in the Recording note', 'Enter the actual number of attendees on the request and move it to Delivered', 'Move it to Closed once the survey is shared, then Certified when certificates are issued']]
+    ['During the session', ['Start the recording (with the client\u2019s agreement)', 'Share the attendance form link in the chat at the start', 'Cover the agenda and leave time for questions', 'Share the survey link in the chat and give attendees a few minutes to fill it in before the session ends']],
+    ['After the session', ['Follow up on the survey: remind attendees who have not filled it in and check the number of responses', 'Save the recording and write where it is saved in the Recording note', 'Enter the actual number of attendees on the request and move it to Delivered', 'Move it to Closed once the survey is followed up, then Certified when certificates are issued']]
   ];
   function checklist(r) {
     var key = 'psh.chk.' + (r ? r.id : 'general'), done = {};
@@ -790,8 +790,8 @@
     function row(label, url, note) {
       return h('div', { class: 'frm' }, h('b', {}, label), url ? h('span', { style: 'display:inline-flex;gap:6px' }, h('a', { class: 'btn p', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Open'), h('button', { class: 'btn', onclick: function () { if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }); } }, 'Copy link')) : h('span', { class: 'tag warn' }, 'Coming soon'), h('small', {}, note));
     }
-    return h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'Session forms'), h('p', { class: 'sub' }, 'Share both links with every session. The attendance form is filled in during the session and the survey before it is closed.'),
-      h('div', { class: 'frmgrid' }, row('Attendance form', at, at ? 'Fill in during the session' : 'Will be added here soon. Until then, enter the actual number of attendees on the request.'), row('Session survey', sv, 'Fill in before closing the session')));
+    return h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'Session forms'), h('p', { class: 'sub' }, 'Share both links with every session. Both forms are filled in during the session. Follow up on the survey after it.'),
+      h('div', { class: 'frmgrid' }, row('Attendance form', at, at ? 'Fill in during the session' : 'Will be added here soon. Until then, enter the actual number of attendees on the request.'), row('Session survey', sv, 'Attendees fill it in during the session. Follow up after it.')));
   }
   PAGES.requests = function (box) {
     box.appendChild(head(t('requests'), 'Request, 72-hour notice, approval, session, attendance, survey and certificate.', [h('button', { class: 'btn p', onclick: function () { requestForm(); } }, '+ New request'), exportBtn('requests'), h('button', { class: 'btn', onclick: function () { checklist(null); } }, 'Trainer checklist'), h('a', { class: 'btn', href: '#/guide' }, 'Guide')]));
