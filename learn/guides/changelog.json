@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261207-1637-bdc4a70",
+   "at": "2026-12-07T14:37:45.006Z",
+   "sha": "bdc4a70",
+   "title": "Training Requests: supervisor enters session details and closes, manager reviews, Training Unit approves",
+   "files": [
+    {
+     "src": "shots/20261207-1637-bdc4a70/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261207-1637-bdc4a70/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261207-1637-bdc4a70/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261207-1637-bdc4a70/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261207-1637-bdc4a70/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261207-1633-332bf33",
    "at": "2026-12-07T14:33:51.963Z",
    "sha": "332bf33",
