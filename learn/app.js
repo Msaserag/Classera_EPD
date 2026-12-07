@@ -180,7 +180,12 @@
     return h('div', { class: 'login' }, lp, h('div', { class: 'rp' }, form));
   }
 
-  function modal(content) { var m = h('div', { class: 'modal', onclick: function (e) { if (e.target === m) m.remove(); } }, h('div', { class: 'card' }, content)); document.body.appendChild(m); return m; }
+  /** Pop-up. It closes without any action from the x button, a click outside, or the Escape key (the top pop-up only). */
+  function modal(content) {
+    var m = h('div', { class: 'modal', onclick: function (e) { if (e.target === m) m.remove(); } }, h('div', { class: 'card' }, h('button', { class: 'mx', type: 'button', 'aria-label': 'Close', title: 'Close', onclick: function () { m.remove(); } }, '\u00d7'), content));
+    function onKey(e) { if (e.key !== 'Escape') return; var all = document.querySelectorAll('.modal'); if (!document.body.contains(m)) { document.removeEventListener('keydown', onKey); return; } if (all[all.length - 1] === m) { m.remove(); document.removeEventListener('keydown', onKey); } }
+    document.addEventListener('keydown', onKey); document.body.appendChild(m); return m;
+  }
   function strength(v) { var s = 0; if (v.length >= 10) s++; if (v.length >= 14) s++; if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++; if (/\d/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v)) s++; return s; }
   function passwordDialog(forced) {
     var old = h('input', { type: 'password', autocomplete: 'current-password' }), n1 = h('input', { type: 'password', autocomplete: 'new-password' }), n2 = h('input', { type: 'password', autocomplete: 'new-password' });
@@ -780,26 +785,26 @@
 
   var REQ_COUNTRIES = ['Saudi Arabia', 'Egypt', 'United Arab Emirates', 'Kuwait', 'Qatar', 'Bahrain', 'Oman', 'Jordan', 'Lebanon', 'Iraq', 'Palestine', 'Syria', 'Yemen', 'Sudan', 'Libya', 'Tunisia', 'Algeria', 'Morocco', 'Turkey', 'Pakistan', 'India', 'Other'];
   var REQ_ROLES = ['Teacher', 'Student', 'Parent', 'Principal / School Leader', 'School Admin', 'Academic Supervisor / Coordinator', 'Head of Department', 'Counselor', 'IT Admin', 'Group Admin'];
-  function requestForm() {
-    var f = {}, OTHER = '__other__';
-    function inp(k, label, type, opts) { var el = opts ? h('select', {}, opts.map(function (o) { return h('option', { value: o }, o); })) : h('input', { type: type || 'text' }); f[k] = el; return [h('label', {}, label), el]; }
+  function requestForm(edit) {
+    var f = {}, OTHER = '__other__', isEdit = !!(edit && edit.id);
+    function inp(k, label, type, opts) { var dv = isEdit && edit[k] != null ? String(edit[k]) : ''; if (k === 'preferredStart') dv = dv.replace(' ', 'T'); var el = opts ? h('select', {}, opts.map(function (o) { return h('option', { value: o, selected: dv === o }, o); })) : h('input', { type: type || 'text', value: dv }); f[k] = el; return [h('label', {}, label), el]; }
     var warn = h('div', { class: 'warnbox', style: 'display:none' }, 'Less than 72 hours notice. An exception reason is required.'), err = h('div', { class: 'err', style: 'color:var(--bad)' });
     var clientBox = h('div', {}, h('div', { class: 'sub' }, 'Loading clients...')), otherName = h('input', { placeholder: 'Type the client or school name', style: 'display:none;margin-top:8px' });
-    var countryBox = h('div', {}), roleBoxes = REQ_ROLES.map(function (r) { return h('input', { type: 'checkbox', value: r, style: 'width:auto' }); });
+    var have = isEdit ? String(edit.audience || '').split(',').map(function (x) { return x.trim(); }) : [], countryBox = h('div', {}), roleBoxes = REQ_ROLES.map(function (r) { return h('input', { type: 'checkbox', value: r, style: 'width:auto', checked: have.indexOf(r) >= 0 }); });
     var roleGrid = h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:4px' }, roleBoxes.map(function (c) { return h('label', { style: 'display:flex;align-items:center;gap:8px;font-weight:400;margin:0;cursor:pointer' }, c, c.value); }));
-    function countrySelect(list) { var el = h('select', {}, [h('option', { value: '' }, 'Select country')].concat(list.map(function (c) { return h('option', { value: c }, c); }))); f.country = el; countryBox.replaceChildren(h('label', {}, 'Country'), el); }
+    function countrySelect(list) { var cur = f.country ? f.country.value : (isEdit ? edit.country : ''); if (cur && list.indexOf(cur) < 0) list = list.slice(0, -1).concat([cur, 'Other']); var el = h('select', {}, [h('option', { value: '' }, 'Select country')].concat(list.map(function (c) { return h('option', { value: c, selected: c === cur }, c); }))); f.country = el; countryBox.replaceChildren(h('label', {}, 'Country'), el); }
     countrySelect(REQ_COUNTRIES);
     load('clients', 'clients').then(function (all) {
       var names = {}, seen = {}; all.forEach(function (r) { if (r['Project Name']) names[r['Project Name']] = r.Country || ''; if (r.Country) seen[r.Country] = 1; });
       var list = Object.keys(names).sort(function (x, y) { return x.localeCompare(y); });
-      var cl = h('select', {}, [h('option', { value: '' }, 'Select client / school group')].concat(list.map(function (n) { return h('option', { value: n }, n); }), [h('option', { value: OTHER }, 'Other (not in the list)')])); f.clientSel = cl;
+      var inList = isEdit && list.indexOf(edit.client) >= 0, cl = h('select', {}, [h('option', { value: '' }, 'Select client / school group')].concat(list.map(function (n) { return h('option', { value: n, selected: inList && n === edit.client }, n); }), [h('option', { value: OTHER, selected: isEdit && !inList }, 'Other (not in the list)')])); f.clientSel = cl; if (isEdit && !inList) { otherName.value = edit.client || ''; otherName.style.display = ''; }
       var q = h('input', { placeholder: 'Search clients...', style: 'margin-bottom:6px' });
       q.addEventListener('input', function () { var v = q.value.toLowerCase(); Array.prototype.forEach.call(cl.options, function (o) { o.hidden = !!v && o.value !== OTHER && o.value !== '' && o.text.toLowerCase().indexOf(v) < 0; }); });
       var merged = REQ_COUNTRIES.slice(0, -1).concat(Object.keys(seen).filter(function (c) { return REQ_COUNTRIES.indexOf(c) < 0; })).sort(function (x, y) { return x.localeCompare(y); }).concat(['Other']); countrySelect(merged);
       cl.addEventListener('change', function () { var isO = cl.value === OTHER; otherName.style.display = isO ? '' : 'none'; if (!isO && names[cl.value]) { var c = names[cl.value]; if (merged.indexOf(c) >= 0) f.country.value = c; } });
       clientBox.replaceChildren(h('label', {}, 'Client / school group'), q, cl, otherName);
-    }).catch(function (e) { clientBox.replaceChildren(h('label', {}, 'Client / school group'), h('div', { class: 'sub' }, 'Client list unavailable: type the name'), otherName); otherName.style.display = ''; f.clientSel = { value: OTHER }; });
-    var body = h('div', { class: 'f' }, h('h3', {}, 'New training request'), clientBox,
+    }).catch(function (e) { clientBox.replaceChildren(h('label', {}, 'Client / school group'), h('div', { class: 'sub' }, 'Client list unavailable: type the name'), otherName); otherName.style.display = ''; if (isEdit) otherName.value = edit.client || ''; f.clientSel = { value: OTHER }; });
+    var body = h('div', { class: 'f' }, h('h3', {}, isEdit ? 'Edit ' + edit.id : 'New training request'), isEdit ? h('p', { class: 'sub' }, 'Change what you need and save. The status and approval do not change.') : null, clientBox,
       h('div', { class: 'two' }, countryBox, h('div', {}, inp('attendees', 'Expected attendees', 'number'))),
       h('label', {}, 'Audience (select all that apply)'), roleGrid,
       h('div', { class: 'two' }, h('div', {}, inp('mode', 'Delivery mode', null, ['Online', 'On site'])), h('div', {}, inp('language', 'Language', null, ['Arabic', 'English']))),
@@ -814,8 +819,9 @@
       if (!rec.country) { err.textContent = 'Select a country'; return; }
       if (!rec.audience) { err.textContent = 'Select at least one audience role'; return; }
       if (!rec.preferredStart) { err.textContent = 'Preferred start is required'; return; }
-      api('saveRequest', { record: rec }).then(function () { m.remove(); toast('Request created'); S.cache.requests = null; render(); }).catch(function (e) { err.textContent = e.message; });
-    } }, 'Submit'))));
+      if (isEdit) rec.id = edit.id;
+      api('saveRequest', { record: rec }).then(function () { m.remove(); toast(isEdit ? 'Request updated' : 'Request created'); S.cache.requests = null; S.cache.notif = null; if (isEdit) S.openReq = edit.id; render(); }).catch(function (e) { err.textContent = e.message; });
+    } }, isEdit ? 'Save changes' : 'Submit'))));
   }
   function requestDetail(r) {
     var note = h('input', { placeholder: 'Note (needed to reject, optional otherwise)' }), err = h('div', { class: 'err', style: 'color:var(--bad)' }), canEdit = lvl() >= 80, next = FLOW[r.status] || [], inputs = {};
@@ -845,7 +851,7 @@
       hist.replaceChildren.apply(hist, rows.length ? rows.map(function (x) { var d = new Date(x.at), lab = /^status_/.test(x.action) ? 'Moved to ' + x.action.slice(7) : (ACT_LABEL[x.action] || x.action); return h('div', { class: 'tli' }, h('i', {}), h('div', {}, h('b', {}, lab), h('small', {}, ' ' + (isNaN(d) ? x.at : d.toLocaleString()) + ' · ' + x.user), x.note ? h('div', { class: 'sub', style: 'margin:2px 0 0' }, x.note) : null)); }) : [h('div', { class: 'sub' }, 'No history recorded yet.')]);
     }).catch(function () { hist.replaceChildren(h('div', { class: 'sub' }, 'History is not available.')); });
     function done(msg) { S.cache.requests = null; S.cache.notif = null; S.openReq = r.id; m.remove(); toast(msg); render(); }
-    var m = modal(h('div', { class: 'f dtl' }, h('h3', {}, r.id + ' · ' + r.client), h('p', { class: 'sub' }, h('span', { class: 'tag blue' }, r.status), ' ', r.flag ? h('span', { class: 'tag warn' }, r.flag) : null),
+    var m = modal(h('div', { class: 'f dtl' }, h('h3', {}, r.id + ' · ' + r.client), h('p', { class: 'sub' }, h('span', { class: 'tag blue' }, r.status), ' ', r.flag ? h('span', { class: 'tag warn' }, r.flag) : null, r.canEdit ? [' ', h('button', { class: 'btn', style: 'margin-inline-start:8px', onclick: function () { m.remove(); requestForm(r); } }, 'Edit request')] : null),
       sum, h('h4', {}, 'Trainer and session record'), canEdit ? null : h('p', { class: 'sub' }, 'The Training Unit fills in the session details. Managers choose the trainer.'), h('div', { class: 'dgrid', style: 'margin-bottom:10px' }, trBox), sess,
       canEdit ? h('div', { style: 'margin:8px 0' }, h('button', { class: 'btn', onclick: function () { err.textContent = ''; api('saveSession', { id: r.id, fields: collect() }).then(function () { done('Session details saved'); }).catch(function (e) { err.textContent = e.message; }); } }, 'Save session details')) : (trSel ? h('div', { style: 'margin:8px 0' }, h('button', { class: 'btn', onclick: function () { err.textContent = ''; if (!trSel.value) { err.textContent = 'Select a trainer first'; return; } api('setTrainer', { id: r.id, trainer: trSel.value }).then(function () { done('Trainer saved'); }).catch(function (e) { err.textContent = e.message; }); } }, 'Save trainer')) : null),
       next.length ? [h('h4', {}, 'Move to'), note, err, h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' }, next.map(function (s2) { var ok = lvl() >= (NEEDS[s2] || 80); return h('button', { class: 'btn ' + (s2 === 'Rejected' ? 'd' : 'p'), disabled: !ok, title: ok ? '' : (NEEDS[s2] >= 80 ? 'Training Unit (Admin) only' : 'Manager or above'), onclick: function () { err.textContent = ''; api('setRequestStatus', { id: r.id, status: s2, note: note.value, fields: moveFields() }).then(function () { done('Status: ' + s2); }).catch(function (e) { err.textContent = e.message; }); } }, s2); })),
@@ -1047,7 +1053,7 @@
         if (p.facets) out.facets = { paths: uq('path'), roles: uq('role'), countries: uq('country'), supervisors: uq('supervisor'), courses: uq('course'), states: uq('state') };
         return out; },
       requests: function () { return S.mockReq = S.mockReq || [{ id: 'TR001', client: 'Demo School', platform: 'eLearning', audience: 'Teachers', preferredStart: '2026-12-01T10:00', noticeOk: 'Yes', supervisor: 'Rehab Negm', status: 'Requested' }]; },
-      saveRequest: function () { var r = p.record; r.id = 'TR00' + (D.requests().length + 1); r.status = 'Requested'; r.noticeOk = 'Yes'; D.requests().push(r); return r; },
+      saveRequest: function () { var r = p.record; if (r.id) { D.requests().forEach(function (x) { if (x.id === r.id) Object.keys(r).forEach(function (k) { x[k] = r[k]; }); }); return r; } r.id = 'TR00' + (D.requests().length + 1); r.status = 'Requested'; r.noticeOk = 'Yes'; D.requests().push(r); return r; },
       setRequestStatus: function () { D.requests().forEach(function (r) { if (r.id === p.id) r.status = p.status; }); return true; },
       actions: function () { return S.mockAct = S.mockAct || [{ id: 'A001', title: 'Follow up on training request', assignee: 'demo', status: 'Open', dueDate: '2026-11-01' }]; }, saveAction: function () { D.actions().push(Object.assign({ id: 'A00' + (D.actions().length + 1) }, p.record)); return true; },
       track: function () { return true; },

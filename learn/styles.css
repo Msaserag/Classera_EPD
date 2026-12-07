@@ -243,6 +243,9 @@ tbody tr:last-child td{border-bottom:0}
 
 /* ---------- modal, toast, menu ---------- */
 .modal{position:fixed;inset:0;background:rgba(5,10,24,.6);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:50;padding:16px;animation:fade .2s both}
+.mx{position:sticky;top:0;float:inline-end;z-index:3;width:30px;height:30px;margin:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.mx:hover{color:var(--text);border-color:var(--muted)}
+.mx:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .modal .card{width:100%;max-width:580px;max-height:90vh;overflow:auto;animation:pop .22s cubic-bezier(0,0,.2,1) both}
 .f label{display:block;font-size:12.5px;color:var(--muted);margin:12px 0 5px;font-weight:500}
 .f input,.f select,.f textarea{width:100%}.f .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
