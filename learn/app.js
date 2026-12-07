@@ -749,8 +749,9 @@
   };
 
   // ---------- v2.4: Training Requests page (session record, enforced steps, history, notifications)
-  var REQ_REQUIRES = { 'Rejected': ['_note'], 'Under review': ['trainer'], 'Scheduled': ['trainer', 'meetingLink', 'calendarLink', 'inviteSent'], 'Delivered': ['recordingLink', 'actualAttendees'], 'Closed': ['surveyDone'] };
-  var SESSION_UI = [['meetingLink', 'Meeting link', 'url'], ['calendarLink', 'Calendar event link', 'url'], ['inviteSent', 'Invite sent to Mahmoud Serag and Dr. Reham', 'check'], ['recordingLink', 'Recording link', 'url'], ['actualAttendees', 'Actual attendees', 'number'], ['surveyDone', 'Survey shared and filled in', 'check'], ['attendanceFormLink', 'Attendance form link (optional)', 'url'], ['surveyLink', 'Survey link (optional)', 'url']];
+  var REQ_REQUIRES = { 'Rejected': ['_note'], 'Under review': ['trainer'], 'Scheduled': ['trainer', 'meetingLink', 'inviteSent'], 'Delivered': ['actualAttendees'], 'Closed': ['surveyDone'] };
+  var SESSION_UI = [['meetingLink', 'Meeting link (the join link attendees use)', 'url'], ['inviteSent', 'Calendar invite sent to Mahmoud Serag and Dr. Reham', 'check'], ['recordingNote', 'Recording note (where it is saved, or why it was not recorded)', 'note'], ['actualAttendees', 'Actual attendees', 'number'], ['surveyDone', 'Survey shared with the attendees', 'check']];
+  var REQ_FIELD_NAME = { trainer: 'Trainer' };
   var REQ_LABELS = [['client', 'Client'], ['country', 'Country'], ['audience', 'Audience'], ['attendees', 'Expected attendees'], ['mode', 'Delivery mode'], ['language', 'Language'], ['preferredStart', 'Preferred start'], ['hours', 'Duration (hours)'], ['requestedBy', 'Requested by'], ['supervisor', 'Supervisor'], ['noticeOk', '72h and 3 working days notice met'], ['exceptionReason', 'Exception reason'], ['approver', 'Approver'], ['approvalNote', 'Approval note'], ['createdAt', 'Created'], ['updatedAt', 'Last update']];
   var ACT_LABEL = { trainer_set: 'Trainer chosen', request_created: 'Request created', request_updated: 'Request edited', session_updated: 'Session details updated' };
   function linkOrText(v) { v = v == null ? '' : String(v); return /^https:\/\//i.test(v) ? h('a', { href: v, target: '_blank', rel: 'noopener noreferrer' }, v.length > 48 ? v.slice(0, 45) + '...' : v) : v; }
@@ -759,6 +760,30 @@
     if (lvl() < 60) return Promise.resolve([]);
     if (S.trainerList) return Promise.resolve(S.trainerList);
     return api('trainers').then(function (l) { S.trainerList = l || []; return S.trainerList; }).catch(function () { return []; });
+  }
+  /** Reminder list for trainers. Ticks are kept on this device only, per request when it is opened from one. */
+  var CHECK_STEPS = [
+    ['Before the session', ['Confirm the date, time and language with the client', 'Prepare the session: agenda, slides and a working demo environment', 'Review the training material', 'Check that the meeting link works and the calendar invite reached Mahmoud Serag and Dr. Reham', 'Keep the attendance form and the survey link at hand (both are in the Session forms box on this page)']],
+    ['During the session', ['Start the recording (with the client\u2019s agreement)', 'Share the attendance form link in the chat at the start', 'Cover the agenda and leave time for questions']],
+    ['After the session', ['Share the survey link with the attendees', 'Save the recording and write where it is saved in the Recording note', 'Enter the actual number of attendees on the request and move it to Delivered', 'Move it to Closed once the survey is shared, then Certified when certificates are issued']]
+  ];
+  function checklist(r) {
+    var key = 'psh.chk.' + (r ? r.id : 'general'), done = {};
+    try { done = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { done = {}; }
+    function save() { try { localStorage.setItem(key, JSON.stringify(done)); } catch (e) { } }
+    var count = h('span', { class: 'sub', style: 'margin:0' });
+    var boxes = [];
+    function tally() { var n = boxes.filter(function (b) { return b.checked; }).length; count.textContent = n + ' of ' + boxes.length + ' done'; }
+    var groups = CHECK_STEPS.map(function (g, gi) {
+      return h('div', { style: 'margin-top:12px' }, h('h4', {}, g[0]), g[1].map(function (t, ti) {
+        var id = gi + '.' + ti, b = h('input', { type: 'checkbox', style: 'width:auto', checked: !!done[id], onchange: function () { done[id] = b.checked; save(); tally(); } }); boxes.push(b);
+        return h('label', { style: 'display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:6px 0;cursor:pointer' }, b, h('span', {}, t));
+      }));
+    });
+    var links = h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:12px' }, CFG.ATTENDANCE_URL ? h('a', { class: 'btn', href: CFG.ATTENDANCE_URL, target: '_blank', rel: 'noopener noreferrer' }, 'Open attendance form') : null, CFG.SURVEY_URL ? h('a', { class: 'btn', href: CFG.SURVEY_URL, target: '_blank', rel: 'noopener noreferrer' }, 'Open survey') : null);
+    var m = modal(h('div', { class: 'f' }, h('h3', {}, 'Trainer checklist' + (r ? ' \u00b7 ' + r.id : '')), h('p', { class: 'sub' }, 'A reminder for every session. Ticks are saved on this device only.'), links, groups,
+      h('div', { style: 'margin-top:14px;display:flex;gap:8px;justify-content:space-between;align-items:center' }, count, h('span', { style: 'display:inline-flex;gap:8px' }, h('button', { class: 'btn', onclick: function () { done = {}; save(); boxes.forEach(function (b) { b.checked = false; }); tally(); } }, 'Clear ticks'), h('button', { class: 'btn p', onclick: function () { m.remove(); } }, 'Close')))));
+    tally();
   }
   function formsPanel() {
     var sv = CFG.SURVEY_URL, at = CFG.ATTENDANCE_URL;
@@ -769,7 +794,7 @@
       h('div', { class: 'frmgrid' }, row('Attendance form', at, at ? 'Fill in during the session' : 'Will be added here soon. Until then, enter the actual number of attendees on the request.'), row('Session survey', sv, 'Fill in before closing the session')));
   }
   PAGES.requests = function (box) {
-    box.appendChild(head(t('requests'), 'Request, 72-hour notice, approval, session, attendance, survey and certificate.', [h('button', { class: 'btn p', onclick: function () { requestForm(); } }, '+ New request'), exportBtn('requests'), h('a', { class: 'btn', href: 'guides/training-requests.html', target: '_blank', rel: 'noopener' }, 'Guide')]));
+    box.appendChild(head(t('requests'), 'Request, 72-hour notice, approval, session, attendance, survey and certificate.', [h('button', { class: 'btn p', onclick: function () { requestForm(); } }, '+ New request'), exportBtn('requests'), h('button', { class: 'btn', onclick: function () { checklist(null); } }, 'Trainer checklist'), h('a', { class: 'btn', href: '#/guide' }, 'Guide')]));
     box.appendChild(formsPanel());
     var ph = skeleton(); box.appendChild(ph);
     loadTrainers();
@@ -830,7 +855,7 @@
       var k = x[0], v = r[k] == null ? '' : r[k], el;
       if (!canEdit) return h('div', { class: 'dk' }, h('small', {}, x[1]), h('span', {}, v === '' ? '-' : linkOrText(v)));
       if (x[2] === 'check') { el = h('input', { type: 'checkbox', style: 'width:auto', checked: v === 'Yes' }); inputs[k] = el; return h('label', { class: 'dk chk' }, el, x[1]); }
-      el = h('input', { type: x[2] === 'number' ? 'number' : 'text', value: v, min: x[2] === 'number' ? '0' : null, placeholder: x[2] === 'url' ? 'https://...' : '' }); inputs[k] = el; return h('div', { class: 'dk' }, h('small', {}, x[1]), el);
+      el = h('input', { type: x[2] === 'number' ? 'number' : 'text', value: v, min: x[2] === 'number' ? '0' : null, maxlength: x[2] === 'note' ? '500' : null, placeholder: x[2] === 'url' ? 'https://...' : x[2] === 'note' ? 'For example: saved in Teams, 45 minutes' : '' }); inputs[k] = el; return h('div', { class: 'dk' }, h('small', {}, x[1]), el);
     }));
     var openStep = ['Requested', 'Under review', 'Approved'].indexOf(r.status) >= 0, canPick = lvl() >= 80 ? next.length > 0 : (lvl() >= 60 && openStep);
     var trSel = null, trBox = h('div', { class: 'dk' }, h('small', {}, 'Trainer'), h('span', {}, r.trainer || '-'));
@@ -843,16 +868,17 @@
         if (!names.length) trBox.appendChild(h('small', {}, 'No trainers set up yet. Ask the Super Admin to add them in Config (key: trainers).'));
       });
     }
+    var oldRec = r.recordingLink && !r.recordingNote ? h('div', { class: 'dk' }, h('small', {}, 'Recording (older link)'), h('span', {}, linkOrText(r.recordingLink))) : null;
     function collect() { var o = {}; Object.keys(inputs).forEach(function (k) { var e = inputs[k]; o[k] = e.type === 'checkbox' ? (e.checked ? 'Yes' : '') : e.value; }); if (trSel && lvl() >= 80) o.trainer = trSel.value; return o; }
     function moveFields() { return canEdit ? collect() : (trSel ? { trainer: trSel.value } : undefined); }
-    var need = next.filter(function (st) { return REQ_REQUIRES[st]; }).map(function (st) { return st + ': ' + REQ_REQUIRES[st].map(function (k) { return k === '_note' ? 'a reason in the note' : (SESSION_UI.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]; }).join(', '); });
+    var need = next.filter(function (st) { return REQ_REQUIRES[st]; }).map(function (st) { return st + ': ' + REQ_REQUIRES[st].map(function (k) { return k === '_note' ? 'a reason in the note' : (REQ_FIELD_NAME[k] || (SESSION_UI.filter(function (x) { return x[0] === k; })[0] || [k, k])[1]); }).join(', '); });
     var hist = h('div', { class: 'tl' }, h('div', { class: 'sub' }, 'Loading history...'));
     api('requestHistory', { id: r.id }).then(function (rows) {
       hist.replaceChildren.apply(hist, rows.length ? rows.map(function (x) { var d = new Date(x.at), lab = /^status_/.test(x.action) ? 'Moved to ' + x.action.slice(7) : (ACT_LABEL[x.action] || x.action); return h('div', { class: 'tli' }, h('i', {}), h('div', {}, h('b', {}, lab), h('small', {}, ' ' + (isNaN(d) ? x.at : d.toLocaleString()) + ' · ' + x.user), x.note ? h('div', { class: 'sub', style: 'margin:2px 0 0' }, x.note) : null)); }) : [h('div', { class: 'sub' }, 'No history recorded yet.')]);
     }).catch(function () { hist.replaceChildren(h('div', { class: 'sub' }, 'History is not available.')); });
     function done(msg) { S.cache.requests = null; S.cache.notif = null; S.openReq = r.id; m.remove(); toast(msg); render(); }
-    var m = modal(h('div', { class: 'f dtl' }, h('h3', {}, r.id + ' · ' + r.client), h('p', { class: 'sub' }, h('span', { class: 'tag blue' }, r.status), ' ', r.flag ? h('span', { class: 'tag warn' }, r.flag) : null, r.canEdit ? [' ', h('button', { class: 'btn', style: 'margin-inline-start:8px', onclick: function () { m.remove(); requestForm(r); } }, 'Edit request')] : null),
-      sum, h('h4', {}, 'Trainer and session record'), canEdit ? null : h('p', { class: 'sub' }, 'The Training Unit fills in the session details. Managers choose the trainer.'), h('div', { class: 'dgrid', style: 'margin-bottom:10px' }, trBox), sess,
+    var m = modal(h('div', { class: 'f dtl' }, h('h3', {}, r.id + ' · ' + r.client), h('p', { class: 'sub' }, h('span', { class: 'tag blue' }, r.status), ' ', r.flag ? h('span', { class: 'tag warn' }, r.flag) : null, r.canEdit ? [' ', h('button', { class: 'btn', style: 'margin-inline-start:8px', onclick: function () { m.remove(); requestForm(r); } }, 'Edit request')] : null, lvl() >= 40 ? [' ', h('button', { class: 'btn', style: 'margin-inline-start:6px', onclick: function () { checklist(r); } }, 'Trainer checklist')] : null),
+      sum, h('h4', {}, 'Trainer and session record'), canEdit ? null : h('p', { class: 'sub' }, 'The Training Unit fills in the session details. Managers choose the trainer.'), h('div', { class: 'dgrid', style: 'margin-bottom:10px' }, trBox), sess, oldRec ? h('div', { class: 'dgrid' }, oldRec) : null,
       canEdit ? h('div', { style: 'margin:8px 0' }, h('button', { class: 'btn', onclick: function () { err.textContent = ''; api('saveSession', { id: r.id, fields: collect() }).then(function () { done('Session details saved'); }).catch(function (e) { err.textContent = e.message; }); } }, 'Save session details')) : (trSel ? h('div', { style: 'margin:8px 0' }, h('button', { class: 'btn', onclick: function () { err.textContent = ''; if (!trSel.value) { err.textContent = 'Select a trainer first'; return; } api('setTrainer', { id: r.id, trainer: trSel.value }).then(function () { done('Trainer saved'); }).catch(function (e) { err.textContent = e.message; }); } }, 'Save trainer')) : null),
       next.length ? [h('h4', {}, 'Move to'), note, err, h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' }, next.map(function (s2) { var ok = lvl() >= (NEEDS[s2] || 80); return h('button', { class: 'btn ' + (s2 === 'Rejected' ? 'd' : 'p'), disabled: !ok, title: ok ? '' : (NEEDS[s2] >= 80 ? 'Training Unit (Admin) only' : 'Manager or above'), onclick: function () { err.textContent = ''; api('setRequestStatus', { id: r.id, status: s2, note: note.value, fields: moveFields() }).then(function () { done('Status: ' + s2); }).catch(function (e) { err.textContent = e.message; }); } }, s2); })),
         need.length ? h('p', { class: 'sub', style: 'margin-top:8px' }, 'Needed first: ' + need.join('. ')) : null] : h('p', { class: 'sub' }, 'No further steps.'),
@@ -860,6 +886,14 @@
       h('div', { style: 'margin-top:12px;display:flex;justify-content:flex-end' }, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Close'))));
   }
 
+  /** The process guide inside the Hub: same site, so it always shows the latest published guide. */
+  PAGES.guide = function (box) {
+    box.appendChild(head('Training Requests guide', 'Step by step: how to request, approve, run and close a training session. English and Arabic.', [h('a', { class: 'btn', href: '#/requests' }, 'Back to Training Requests'), h('a', { class: 'btn', href: 'guides/training-requests.html', target: '_blank', rel: 'noopener' }, 'Open full page')]));
+    var note = h('div', { class: 'applying', role: 'status' }, h('span', { class: 'spin' }), h('span', {}, 'Loading the guide...'));
+    var fr = h('iframe', { class: 'evframe', src: 'guides/training-requests.html?embed=1', title: 'Training Requests guide', loading: 'eager', referrerpolicy: 'same-origin' });
+    fr.addEventListener('load', function () { note.remove(); });
+    box.appendChild(note); box.appendChild(fr);
+  };
   PAGES.actions = function (box) {
     box.appendChild(head(t('actions'), 'Follow-up tasks assigned by managers and supervisors.', [h('button', { class: 'btn p', onclick: function () { actionForm(); } }, '+ New action'), exportBtn('actions')]));
     var ph = skeleton(); box.appendChild(ph);
