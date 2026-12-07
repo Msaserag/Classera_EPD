@@ -17,3 +17,6 @@ Set `API_URL` to `"mock"` to run with sample data (login `demo` / `demo`).
 - `index.html`, `styles.css`, `app.js`: the app
 - `favicon.svg`: tab icon
 - `vercel.json`: security headers
+
+## Guide "What's new" (automatic)
+After every push to `main` that changes `learn/`, the workflow `.github/workflows/guide-screens.yml` runs `scripts/guide-screens.mjs`. It opens the Hub with sample data, takes screenshots of the Training Requests pages and adds a dated entry to `learn/guides/changelog.json`. The guide page shows the entries under **What's new** (English and Arabic). The entry title is the commit title; add a line starting with `AR:` to the commit message to set the Arabic title. Screenshots of entries older than the latest 20 are removed. To capture another page, add one line to `SHOTS` in the script.
