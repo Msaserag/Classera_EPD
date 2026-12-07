@@ -4,7 +4,7 @@
   var CFG = window.PSHUB || {};
   var MOCK = !CFG.API_URL || CFG.API_URL === 'mock';
   var FLOW = { 'Requested': ['Under review', 'Rejected'], 'Under review': ['Approved', 'Rejected', 'Requested'], 'Approved': ['Scheduled', 'Rejected'], 'Scheduled': ['Delivered', 'Rejected'], 'Delivered': ['Closed'], 'Closed': ['Certified'], 'Certified': [], 'Rejected': [] };
-  var NEEDS = { 'Requested': 60, 'Under review': 60, 'Approved': 60, 'Rejected': 60, 'Scheduled': 80, 'Delivered': 80, 'Closed': 80, 'Certified': 80 };
+  var NEEDS = { 'Requested': 60, 'Under review': 60, 'Approved': 80, 'Rejected': 60, 'Scheduled': 40, 'Delivered': 40, 'Closed': 40, 'Certified': 80 };
   var LEVEL = { 'Super Admin': 100, 'Admin': 80, 'Manager': 60, 'PS Supervisor': 40 };
   var PATHS = ['Teacher', 'Admin', 'School', 'Other'];
   var PATH_NOTE = { Teacher: 'Teacher accreditation program', Admin: 'System administrator program', School: 'School program: Silver, Gold, Diamond Tech School', Other: 'Activation supervisor and trainer' };
@@ -749,9 +749,15 @@
   };
 
   // ---------- v2.4: Training Requests page (session record, enforced steps, history, notifications)
-  var REQ_REQUIRES = { 'Rejected': ['_note'], 'Under review': ['trainer'], 'Scheduled': ['trainer', 'meetingLink', 'inviteSent'], 'Delivered': ['actualAttendees'], 'Closed': ['surveyDone'] };
+  var REQ_REQUIRES = { 'Rejected': ['_note'], 'Scheduled': ['meetingLink', 'inviteSent'], 'Delivered': ['actualAttendees'], 'Closed': ['surveyDone'] };
   var SESSION_UI = [['meetingLink', 'Meeting link (the join link attendees use)', 'url'], ['inviteSent', 'Calendar invite sent to Mahmoud Serag and Dr. Reham', 'check'], ['recordingNote', 'Recording note (where it is saved, or why it was not recorded)', 'note'], ['actualAttendees', 'Actual attendees', 'number'], ['surveyDone', 'Survey filled in during the session and followed up', 'check']];
   var REQ_FIELD_NAME = { trainer: 'Trainer' };
+  /** What the supervisor still has to enter before the request can move on. The request simply stays where it is until this list is empty. */
+  var NEXT_STEP = { 'Approved': 'Scheduled', 'Scheduled': 'Delivered', 'Delivered': 'Closed' }, SHORT = { meetingLink: 'meeting link', inviteSent: 'invite sent', actualAttendees: 'actual attendees', surveyDone: 'survey follow-up' };
+  function pendingItems(r) {
+    var nx = NEXT_STEP[r.status]; if (!nx) return [];
+    return (REQ_REQUIRES[nx] || []).filter(function (k) { var v = r[k]; return k === 'inviteSent' || k === 'surveyDone' ? v !== 'Yes' : k === 'actualAttendees' ? !(Number(v) >= 1) : String(v == null ? '' : v).trim() === ''; }).map(function (k) { return SHORT[k] || k; });
+  }
   var REQ_LABELS = [['client', 'Client'], ['country', 'Country'], ['audience', 'Audience'], ['attendees', 'Expected attendees'], ['mode', 'Delivery mode'], ['language', 'Language'], ['preferredStart', 'Preferred start'], ['hours', 'Duration (hours)'], ['requestedBy', 'Requested by'], ['supervisor', 'Supervisor'], ['noticeOk', '72h and 3 working days notice met'], ['exceptionReason', 'Exception reason'], ['approver', 'Approver'], ['approvalNote', 'Approval note'], ['createdAt', 'Created'], ['updatedAt', 'Last update']];
   var ACT_LABEL = { trainer_set: 'Trainer chosen', request_created: 'Request created', request_updated: 'Request edited', session_updated: 'Session details updated' };
   function linkOrText(v) { v = v == null ? '' : String(v); return /^https:\/\//i.test(v) ? h('a', { href: v, target: '_blank', rel: 'noopener noreferrer' }, v.length > 48 ? v.slice(0, 45) + '...' : v) : v; }
@@ -765,7 +771,7 @@
   var CHECK_STEPS = [
     ['Before the session', ['Confirm the date, time and language with the client', 'Prepare the session: agenda, slides and a working demo environment', 'Review the training material', 'Check that the meeting link works and the calendar invite reached Mahmoud Serag and Dr. Reham', 'Keep the attendance form and the survey link at hand (both are in the Session forms box on this page)']],
     ['During the session', ['Start the recording (with the client\u2019s agreement)', 'Share the attendance form link in the chat at the start', 'Cover the agenda and leave time for questions', 'Share the survey link in the chat and give attendees a few minutes to fill it in before the session ends']],
-    ['After the session', ['Follow up on the survey: remind attendees who have not filled it in and check the number of responses', 'Save the recording and write where it is saved in the Recording note', 'Enter the actual number of attendees on the request and move it to Delivered', 'Move it to Closed once the survey is followed up, then Certified when certificates are issued']]
+    ['After the session', ['Follow up on the survey: remind attendees who have not filled it in and check the number of responses', 'Save the recording and write where it is saved in the Recording note', 'Enter the actual number of attendees on the request and move it to Delivered', 'Move it to Closed once the survey is followed up. The Training Unit marks it Certified when certificates are issued']]
   ];
   function checklist(r) {
     var key = 'psh.chk.' + (r ? r.id : 'general'), done = {};
@@ -803,7 +809,7 @@
       box.appendChild(h('div', { class: 'flow', role: 'list' }, statuses.map(function (s) { var n = rows.filter(function (r) { return r.status === s; }).length; return h('div', { class: 'st' + (n ? ' has' : ''), role: 'listitem' }, h('b', {}, n), h('span', {}, s)); })));
       box.appendChild(h('div', { class: 'card' }, table([{ h: 'ID', k: 'id' }, { h: 'Client', k: 'client' }, { h: 'Audience', k: 'audience' }, { h: 'Start', f: function (r) { return String(r.preferredStart || '').replace('T', ' '); } }, { h: '72h', f: function (r) { return h('span', { class: 'tag ' + (r.noticeOk === 'Yes' ? 'ok' : 'warn') }, r.noticeOk || ''); } },
         { h: 'Attendees (actual / expected)', f: function (r) { return (r.actualAttendees !== '' && r.actualAttendees != null ? r.actualAttendees : '-') + ' / ' + (r.attendees || '-'); } }, { h: 'Trainer', f: function (r) { return r.trainer || h('span', { class: 'sub' }, '-'); } }, { h: 'Supervisor', k: 'supervisor' }, { h: 'Status', f: function (r) { return h('span', { class: 'tag blue' }, r.status); } },
-        { h: 'Attention', f: function (r) { return r.flag ? h('span', { class: 'tag warn' }, r.flag) : ''; } }], rows.slice().reverse(), requestDetail)));
+        { h: 'Attention', f: function (r) { var p = pendingItems(r); return r.flag ? h('span', { class: 'tag warn' }, r.flag) : (p.length ? h('span', { class: 'tag', title: 'The supervisor still has to enter this before the request can move on' }, 'Pending: ' + p.join(', ')) : ''); } }], rows.slice().reverse(), requestDetail)));
       if (S.openReq) { var id = S.openReq; S.openReq = null; var hit = rows.filter(function (r) { return r.id === id; })[0]; if (hit) requestDetail(hit); }
     }).catch(fail(box, ph));
   };
@@ -849,7 +855,7 @@
     } }, isEdit ? 'Save changes' : 'Submit'))));
   }
   function requestDetail(r) {
-    var note = h('input', { placeholder: 'Note (needed to reject, optional otherwise)' }), err = h('div', { class: 'err', style: 'color:var(--bad)' }), canEdit = lvl() >= 80, next = FLOW[r.status] || [], inputs = {};
+    var note = h('input', { placeholder: 'Note (needed to reject, optional otherwise)' }), err = h('div', { class: 'err', style: 'color:var(--bad)' }), canEdit = lvl() >= 80 || (lvl() >= 40 && ['Approved', 'Scheduled', 'Delivered'].indexOf(r.status) >= 0), next = FLOW[r.status] || [], inputs = {}, pend = pendingItems(r);
     var sum = h('div', { class: 'dgrid' }, REQ_LABELS.filter(function (x) { return r[x[0]] !== '' && r[x[0]] != null; }).map(function (x) { return h('div', { class: 'dk' }, h('small', {}, x[1]), h('span', {}, x[0] === 'preferredStart' ? String(r[x[0]]).replace('T', ' ') : linkOrText(r[x[0]]))); }));
     var sess = h('div', { class: 'dgrid' }, SESSION_UI.map(function (x) {
       var k = x[0], v = r[k] == null ? '' : r[k], el;
@@ -857,11 +863,11 @@
       if (x[2] === 'check') { el = h('input', { type: 'checkbox', style: 'width:auto', checked: v === 'Yes' }); inputs[k] = el; return h('label', { class: 'dk chk' }, el, x[1]); }
       el = h('input', { type: x[2] === 'number' ? 'number' : 'text', value: v, min: x[2] === 'number' ? '0' : null, maxlength: x[2] === 'note' ? '500' : null, placeholder: x[2] === 'url' ? 'https://...' : x[2] === 'note' ? 'For example: saved in Teams, 45 minutes' : '' }); inputs[k] = el; return h('div', { class: 'dk' }, h('small', {}, x[1]), el);
     }));
-    var openStep = ['Requested', 'Under review', 'Approved'].indexOf(r.status) >= 0, canPick = lvl() >= 80 ? next.length > 0 : (lvl() >= 60 && openStep);
+    var openStep = ['Requested', 'Under review'].indexOf(r.status) >= 0, canPick = lvl() >= 80 ? next.length > 0 : (lvl() >= 60 && openStep);
     var trSel = null, trBox = h('div', { class: 'dk' }, h('small', {}, 'Trainer'), h('span', {}, r.trainer || '-'));
     if (canPick) {
       trSel = h('select', {}, h('option', { value: '' }, 'Select trainer'));
-      trBox = h('div', { class: 'dk' }, h('small', {}, 'Trainer (needed before Under review)'), trSel);
+      trBox = h('div', { class: 'dk' }, h('small', {}, 'Trainer (chosen by the manager when needed)'), trSel);
       loadTrainers().then(function (list) {
         var names = list.slice(); if (r.trainer && names.indexOf(r.trainer) < 0) names.push(r.trainer);
         names.forEach(function (n) { trSel.appendChild(h('option', { value: n, selected: n === r.trainer }, n)); });
@@ -878,9 +884,9 @@
     }).catch(function () { hist.replaceChildren(h('div', { class: 'sub' }, 'History is not available.')); });
     function done(msg) { S.cache.requests = null; S.cache.notif = null; S.openReq = r.id; m.remove(); toast(msg); render(); }
     var m = modal(h('div', { class: 'f dtl' }, h('h3', {}, r.id + ' · ' + r.client), h('p', { class: 'sub' }, h('span', { class: 'tag blue' }, r.status), ' ', r.flag ? h('span', { class: 'tag warn' }, r.flag) : null, r.canEdit ? [' ', h('button', { class: 'btn', style: 'margin-inline-start:8px', onclick: function () { m.remove(); requestForm(r); } }, 'Edit request')] : null, lvl() >= 40 ? [' ', h('button', { class: 'btn', style: 'margin-inline-start:6px', onclick: function () { checklist(r); } }, 'Trainer checklist')] : null),
-      sum, h('h4', {}, 'Trainer and session record'), canEdit ? null : h('p', { class: 'sub' }, 'The Training Unit fills in the session details. Managers choose the trainer.'), h('div', { class: 'dgrid', style: 'margin-bottom:10px' }, trBox), sess, oldRec ? h('div', { class: 'dgrid' }, oldRec) : null,
+      sum, h('h4', {}, 'Trainer and session record'), canEdit ? null : h('p', { class: 'sub' }, ['Requested', 'Under review'].indexOf(r.status) >= 0 ? 'The manager reviews the request and chooses the trainer when needed. The supervisor enters the session details after the Training Unit approves it.' : 'The session details are locked. Only the Training Unit can change them.'), pend.length && canEdit ? h('p', { class: 'sub', style: 'color:var(--warn,#b45309)' }, 'Pending: the request stays at ' + r.status + ' until the supervisor adds ' + pend.join(', ') + '.') : null, h('div', { class: 'dgrid', style: 'margin-bottom:10px' }, trBox), sess, oldRec ? h('div', { class: 'dgrid' }, oldRec) : null,
       canEdit ? h('div', { style: 'margin:8px 0' }, h('button', { class: 'btn', onclick: function () { err.textContent = ''; api('saveSession', { id: r.id, fields: collect() }).then(function () { done('Session details saved'); }).catch(function (e) { err.textContent = e.message; }); } }, 'Save session details')) : (trSel ? h('div', { style: 'margin:8px 0' }, h('button', { class: 'btn', onclick: function () { err.textContent = ''; if (!trSel.value) { err.textContent = 'Select a trainer first'; return; } api('setTrainer', { id: r.id, trainer: trSel.value }).then(function () { done('Trainer saved'); }).catch(function (e) { err.textContent = e.message; }); } }, 'Save trainer')) : null),
-      next.length ? [h('h4', {}, 'Move to'), note, err, h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' }, next.map(function (s2) { var ok = lvl() >= (NEEDS[s2] || 80); return h('button', { class: 'btn ' + (s2 === 'Rejected' ? 'd' : 'p'), disabled: !ok, title: ok ? '' : (NEEDS[s2] >= 80 ? 'Training Unit (Admin) only' : 'Manager or above'), onclick: function () { err.textContent = ''; api('setRequestStatus', { id: r.id, status: s2, note: note.value, fields: moveFields() }).then(function () { done('Status: ' + s2); }).catch(function (e) { err.textContent = e.message; }); } }, s2); })),
+      next.length ? [h('h4', {}, 'Move to'), note, err, h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' }, next.map(function (s2) { var nd = (s2 === 'Rejected' && (r.status === 'Approved' || r.status === 'Scheduled')) ? 80 : (NEEDS[s2] || 80), ok = lvl() >= nd; return h('button', { class: 'btn ' + (s2 === 'Rejected' ? 'd' : 'p'), disabled: !ok, title: ok ? '' : (nd >= 80 ? 'Training Unit (Admin) only' : 'Manager or above'), onclick: function () { err.textContent = ''; api('setRequestStatus', { id: r.id, status: s2, note: note.value, fields: moveFields() }).then(function () { done('Status: ' + s2); }).catch(function (e) { err.textContent = e.message; }); } }, s2); })),
         need.length ? h('p', { class: 'sub', style: 'margin-top:8px' }, 'Needed first: ' + need.join('. ')) : null] : h('p', { class: 'sub' }, 'No further steps.'),
       h('h4', {}, 'History'), hist,
       h('div', { style: 'margin-top:12px;display:flex;justify-content:flex-end' }, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Close'))));
