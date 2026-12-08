@@ -1012,10 +1012,17 @@
   /** v2.0: who is online. Shown to every signed in person. Hidden until the server answers, so an older backend never shows a wrong number. */
   /** v2.4: notification bell (what needs this user's attention). Items come from the backend; "unseen" is remembered in this browser. */
   function seenIds() { try { return JSON.parse(localStorage.getItem('psh.notif.seen') || '[]'); } catch (e) { return []; } }
+  /** v3.8: date and time of a notification in Cairo time. Older backends send a date only, which is shown without a time. */
+  function notifWhen(at) {
+    if (!at) return '';
+    var iso = String(at), hasTime = iso.indexOf('T') > 0, d = new Date(iso);
+    if (isNaN(d)) return '';
+    try { return new Intl.DateTimeFormat('en-GB', hasTime ? { timeZone: 'Africa/Cairo', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true } : { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' }).format(d).replace(',', hasTime ? ' at' : ','); } catch (e) { return iso.slice(0, 16).replace('T', ' '); }
+  }
   function bellChip() {
     var items = S.cache.notif || [], seen = seenIds(), unseen = items.filter(function (i) { return seen.indexOf(i.id) < 0; }).length;
     var list = h('div', { class: 'menu nlist', hidden: true }, h('div', { class: 'ohead' }, 'Needs your attention (' + items.length + ')'),
-      items.length ? items.slice(0, 15).map(function (i) { return h('a', { class: 'nitem ' + i.level, href: '#/requests', onclick: function () { S.openReq = i.requestId; list.hidden = true; if (location.hash === '#/requests') render(true); } }, i.text); }) : h('div', { class: 'sub', style: 'padding:12px' }, 'Nothing needs your attention.'));
+      items.length ? items.slice(0, 15).map(function (i) { return h('a', { class: 'nitem ' + i.level, href: '#/requests', onclick: function () { S.openReq = i.requestId; list.hidden = true; if (location.hash === '#/requests') render(true); } }, i.text, notifWhen(i.at) ? h('small', { class: 'ntime', style: 'display:block;margin-top:3px;font-size:11.5px;opacity:.7' }, notifWhen(i.at) + (String(i.at).indexOf('T') > 0 ? ' (Cairo)' : '')) : null); }) : h('div', { class: 'sub', style: 'padding:12px' }, 'Nothing needs your attention.'));
     var badge = unseen ? h('b', { class: 'bn' }, String(unseen)) : null;
     var btn = h('button', { class: 'pill bell', title: 'Notifications', 'aria-label': 'Notifications, ' + items.length, onclick: function (e) { e.stopPropagation(); list.hidden = !list.hidden; if (!list.hidden) { try { localStorage.setItem('psh.notif.seen', JSON.stringify(items.map(function (i) { return i.id; }))); } catch (x) { /* storage unavailable */ } if (badge) badge.remove(); } } }, svgIcon('bell'), badge);
     return h('div', { id: 'bellwrap', class: 'onwrap' }, btn, list);
