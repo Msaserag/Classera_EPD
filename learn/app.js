@@ -758,12 +758,12 @@
     var nx = NEXT_STEP[r.status]; if (!nx) return [];
     return (REQ_REQUIRES[nx] || []).filter(function (k) { var v = r[k]; return k === 'inviteSent' || k === 'surveyDone' ? v !== 'Yes' : k === 'actualAttendees' ? !(Number(v) >= 1) : String(v == null ? '' : v).trim() === ''; }).map(function (k) { return SHORT[k] || k; });
   }
-  var REQ_LABELS = [['client', 'Client'], ['country', 'Country'], ['audience', 'Audience'], ['attendees', 'Expected attendees'], ['mode', 'Delivery mode'], ['language', 'Language'], ['preferredStart', 'Preferred start'], ['hours', 'Duration (hours)'], ['requestedBy', 'Requested by'], ['supervisor', 'Supervisor'], ['noticeOk', '72h and 3 working days notice met'], ['exceptionReason', 'Exception reason'], ['approver', 'Approver'], ['approvalNote', 'Approval note'], ['createdAt', 'Created'], ['updatedAt', 'Last update']];
+  var REQ_LABELS = [['client', 'Client'], ['country', 'Country'], ['audience', 'Audience'], ['attendees', 'Expected attendees'], ['mode', 'Delivery mode'], ['language', 'Language'], ['preferredStart', 'Preferred start'], ['hours', 'Duration (hours)'], ['requestedBy', 'Requested by'], ['supervisor', 'Supervisor'], ['suggestedTrainer', 'Suggested trainer'], ['noticeOk', '72h and 3 working days notice met'], ['exceptionReason', 'Exception reason'], ['approver', 'Approver'], ['approvalNote', 'Approval note'], ['createdAt', 'Created'], ['updatedAt', 'Last update']];
   var ACT_LABEL = { trainer_set: 'Trainer chosen', request_created: 'Request created', request_updated: 'Request edited', session_updated: 'Session details updated' };
   function linkOrText(v) { v = v == null ? '' : String(v); return /^https:\/\//i.test(v) ? h('a', { href: v, target: '_blank', rel: 'noopener noreferrer' }, v.length > 48 ? v.slice(0, 45) + '...' : v) : v; }
-  /** Trainers to choose from (Config key trainers, or the active Admins). Loaded once per sign in; managers and above only. */
+  /** Trainers to choose from (Config key trainers, or the active Admins). Loaded once per sign in; supervisors can read it too, for the suggested trainer. */
   function loadTrainers() {
-    if (lvl() < 60) return Promise.resolve([]);
+    if (lvl() < 40) return Promise.resolve([]);
     if (S.trainerList) return Promise.resolve(S.trainerList);
     return api('trainers').then(function (l) { S.trainerList = l || []; return S.trainerList; }).catch(function () { return []; });
   }
@@ -835,16 +835,19 @@
       cl.addEventListener('change', function () { var isO = cl.value === OTHER; otherName.style.display = isO ? '' : 'none'; if (!isO && names[cl.value]) { var c = names[cl.value]; if (merged.indexOf(c) >= 0) f.country.value = c; } });
       clientBox.replaceChildren(h('label', {}, 'Client / school group'), q, cl, otherName);
     }).catch(function (e) { clientBox.replaceChildren(h('label', {}, 'Client / school group'), h('div', { class: 'sub' }, 'Client list unavailable: type the name'), otherName); otherName.style.display = ''; if (isEdit) otherName.value = edit.client || ''; f.clientSel = { value: OTHER }; });
+    var sugSel = h('select', {}, h('option', { value: '' }, 'No suggestion')), sugBox = h('div', {}, h('label', {}, 'Suggested trainer (optional)'), sugSel, h('small', { class: 'sub' }, 'Your manager reviews the request and chooses the final trainer.'));
+    loadTrainers().then(function (list) { var names = list.slice(), cur = isEdit ? String(edit.suggestedTrainer || '') : ''; if (cur && names.indexOf(cur) < 0) names.push(cur); names.forEach(function (n) { sugSel.appendChild(h('option', { value: n, selected: n === cur }, n)); }); });
     var body = h('div', { class: 'f' }, h('h3', {}, isEdit ? 'Edit ' + edit.id : 'New training request'), isEdit ? h('p', { class: 'sub' }, 'Change what you need and save. The status and approval do not change.') : null, clientBox,
       h('div', { class: 'two' }, countryBox, h('div', {}, inp('attendees', 'Expected attendees', 'number'))),
       h('label', {}, 'Audience (select all that apply)'), roleGrid,
       h('div', { class: 'two' }, h('div', {}, inp('mode', 'Delivery mode', null, ['Online', 'On site'])), h('div', {}, inp('language', 'Language', null, ['Arabic', 'English']))),
-      h('div', { class: 'two' }, h('div', {}, inp('preferredStart', 'Preferred start', 'datetime-local')), h('div', {}, inp('hours', 'Duration (hours)', 'number'))), warn, inp('exceptionReason', 'Exception reason (only if less than 72 hours)'), err);
+      h('div', { class: 'two' }, h('div', {}, inp('preferredStart', 'Preferred start', 'datetime-local')), h('div', {}, inp('hours', 'Duration (hours)', 'number'))), sugBox, warn, inp('exceptionReason', 'Exception reason (only if less than 72 hours)'), err);
     function noticeLocal(d) { var now = new Date(), hrs = (d - now) / 36e5, wd = 0, t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), end = new Date(d.getFullYear(), d.getMonth(), d.getDate()); for (t0.setDate(t0.getDate() + 1); t0 <= end; t0.setDate(t0.getDate() + 1)) { var g = t0.getDay(); if (g !== 5 && g !== 6) wd++; } return { ok: hrs >= 72 && wd >= 3, hrs: hrs, wd: wd }; }
     f.preferredStart.addEventListener('input', function () { var d = new Date(f.preferredStart.value); if (isNaN(d)) { warn.style.display = 'none'; return; } var n = noticeLocal(d); warn.textContent = 'Less than 72 hours and 3 working days notice (' + Math.max(0, Math.round(n.hrs)) + ' hours, ' + n.wd + ' working days; Friday and Saturday are the weekend). An exception reason is required.'; warn.style.display = n.ok ? 'none' : 'block'; });
     var m = modal(h('div', {}, body, h('div', { style: 'margin-top:14px;display:flex;gap:8px;justify-content:flex-end' }, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Cancel'), h('button', { class: 'btn p', onclick: function () {
       var rec = {}; ['attendees', 'mode', 'language', 'preferredStart', 'hours', 'exceptionReason', 'country'].forEach(function (k) { rec[k] = f[k].value; });
       var cs = f.clientSel ? f.clientSel.value : ''; rec.client = cs === OTHER ? otherName.value.trim() : cs;
+      rec.suggestedTrainer = sugSel.value;
       rec.audience = roleBoxes.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }).join(', ');
       if (!rec.client) { err.textContent = cs === OTHER ? 'Type the client or school name' : 'Select a client or choose Other'; return; }
       if (!rec.country) { err.textContent = 'Select a country'; return; }
@@ -867,7 +870,7 @@
     var trSel = null, trBox = h('div', { class: 'dk' }, h('small', {}, 'Trainer'), h('span', {}, r.trainer || '-'));
     if (canPick) {
       trSel = h('select', {}, h('option', { value: '' }, 'Select trainer'));
-      trBox = h('div', { class: 'dk' }, h('small', {}, 'Trainer (needed before Under review)'), trSel);
+      trBox = h('div', { class: 'dk' }, h('small', {}, 'Trainer (needed before Under review)'), trSel, r.suggestedTrainer ? h('small', {}, 'Supervisor suggests: ' + r.suggestedTrainer) : null);
       loadTrainers().then(function (list) {
         var names = list.slice(); if (r.trainer && names.indexOf(r.trainer) < 0) names.push(r.trainer);
         names.forEach(function (n) { trSel.appendChild(h('option', { value: n, selected: n === r.trainer }, n)); });
