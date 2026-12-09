@@ -7,5 +7,7 @@ window.PSHUB = {
   // Links shown on the Training Requests page. Leave ATTENDANCE_URL empty to show "coming soon".
   SURVEY_URL: "https://forms.cloud.microsoft/r/K6zsTZMCJt",
   ATTENDANCE_URL: "https://forms.cloud.microsoft/r/3127LjagXZ",
+  // SharePoint folder with all the training material (Classera PS Training Kit). Shown on the Training Requests page.
+  TRAINING_KIT_URL: "https://classerasa.sharepoint.com/:f:/s/PartnerSuccess/IgCMkTiZV83nSZnn_L23KbquAfmgY0rSGB8EFA_W61oGhyQ?e=egiAky",
   RECAPTCHA_SITE_KEY: "6LcdfSEuAAAAAEOTJmiZBRGIp_hVn2LIrVhK9ig3" // paste the reCAPTCHA v2 site key here to show the CAPTCHA on login
 };
