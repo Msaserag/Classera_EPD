@@ -10,8 +10,8 @@
   var PATH_NOTE = { Teacher: 'Teacher accreditation program', Admin: 'System administrator program', School: 'School program: Silver, Gold, Diamond Tech School', Other: 'Activation supervisor and trainer' };
 
   var I18N = {
-    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Events', clients: 'Clients', requests: 'Training Requests', actions: 'Actions', reports: 'Reports', users: 'Users', settings: 'Settings', usage: 'Usage', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
-    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'الفعاليات', clients: 'العملاء', requests: 'طلبات التدريب', actions: 'الإجراءات', reports: 'التقارير', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
+    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Events', clients: 'Clients', requests: 'Training Requests', reqdash: 'Requests Dashboard', actions: 'Actions', reports: 'Reports', users: 'Users', settings: 'Settings', usage: 'Usage', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
+    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'الفعاليات', clients: 'العملاء', requests: 'طلبات التدريب', reqdash: 'لوحة الطلبات', actions: 'الإجراءات', reports: 'التقارير', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
   };
   var S = { token: null, user: null, real: null, viewAs: null, theme: 'dark', lang: 'en', route: 'dashboard', cache: {}, collapsed: false };
   function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) || I18N.en[k] || k; }
@@ -208,7 +208,7 @@
   function vis(n) { return !isHidden(n) || showDev(n); }
   function linkOk(l) { var u = String(l.url || ''); if (u.charAt(0) !== '#') return true; return vis(u.replace(/^#\//, '').split('/')[0]); }
   function showDev(n) { return isHidden(n) && S.real && S.real.role === 'Super Admin' && !S.viewAs; }
-  var NAV = [['dashboard'], ['events'], ['academies'], ['clients'], ['requests'], ['actions'], ['reports'], ['users'], ['usage'], ['settings']];
+  var NAV = [['dashboard'], ['events'], ['academies'], ['clients'], ['requests'], ['reqdash'], ['actions'], ['reports'], ['users'], ['usage'], ['settings']];
   var ICON = {
     dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
     platforms: '<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>',
@@ -217,6 +217,7 @@
     clients: '<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/>',
     bell: '<path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
     requests: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+    reqdash: '<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/><circle cx="18.5" cy="6.5" r="2.5"/>',
     actions: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
     reports: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/>',
@@ -229,7 +230,7 @@
   function svgIcon(n) { var sp = document.createElement('span'); sp.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;display:block">' + (ICON[n] || '') + '</svg>'; return sp.firstChild; }
   function shell() {
     var counts = S.cache.counts || {};
-    var side = h('nav', { class: 'side' }, NAV.filter(function (n) { return (n[0] !== 'users' || lvl() >= 80) && (n[0] !== 'usage' || (S.real && S.real.role === 'Super Admin' && !S.viewAs)) && (!isHidden(n[0]) || showDev(n[0])); }).map(function (n) {
+    var side = h('nav', { class: 'side' }, NAV.filter(function (n) { return (n[0] !== 'users' || lvl() >= 80) && (n[0] !== 'reqdash' || lvl() >= 60) && (n[0] !== 'usage' || (S.real && S.real.role === 'Super Admin' && !S.viewAs)) && (!isHidden(n[0]) || showDev(n[0])); }).map(function (n) {
       var badge = n[0] === 'requests' && counts.req ? h('span', { class: 'n', style: 'background:var(--active)' }, counts.req) : n[0] === 'actions' && counts.overdue ? h('span', { class: 'n' }, counts.overdue) : null;
       var link = h('a', { href: '#/' + (n[0] === 'academies' ? 'academies/accreditation' : n[0]), class: (S.route === n[0] ? 'on' : '') + (isHidden(n[0]) ? ' devhidden' : ''), title: isHidden(n[0]) ? 'Hidden from the team (HIDE_TABS in config.js)' : null }, icon(n[0]), h('span', { class: 'l' }, t(n[0])), badge);
       if (n[0] !== 'academies') return link;
@@ -249,7 +250,7 @@
     var menu = null;
     var chip = h('div', { class: 'chip', onclick: function () {
       if (menu) { menu.remove(); menu = null; return; }
-      menu = h('div', { class: 'menu' }, h('button', { onclick: function () { passwordDialog(false); } }, t('changepw')), h('button', { onclick: function () { doLogout(); } }, t('logout'))); chip.appendChild(menu);
+      menu = h('div', { class: 'menu' }, h('button', { onclick: function () { passwordDialog(false); } }, t('changepw')), h('button', { onclick: function () { feedbackDialog(); } }, S.lang === 'ar' ? 'قيّم تجربتك' : 'Rate your experience'), h('button', { onclick: function () { doLogout(); } }, t('logout'))); chip.appendChild(menu);
     } }, h('div', { class: 'av' }, (S.user.name || '?').charAt(0).toUpperCase()), h('span', {}, S.user.email || S.user.username, ' — ' + S.user.role));
     var q = h('input', { id: 'gsearch', placeholder: t('search'), 'aria-label': t('search'), onkeydown: function (e) { if (e.key === 'Enter' && q.value.trim()) { S.search = q.value.trim(); location.hash = '#/academies/accreditation'; render(); } } });
     var top = h('header', { class: 'top' },
@@ -279,6 +280,7 @@
     S.viewAs = v; S.user = v ? Object.assign({}, S.real, { role: v.role, name: v.name || S.real.name }) : S.real;
     S.cache = {}; S.memo = {}; S.certState = null; S.enrState = null;
     if (S.route === 'users' && lvl() < 80) location.hash = '#/dashboard';
+    if (S.route === 'reqdash' && lvl() < 60) location.hash = '#/dashboard';
     toast(v ? 'Previewing as ' + v.role + (v.name ? ' · ' + v.name : '') : 'Back to your own view'); render(true);
   }
   function pickSup(n) { S.certState = { page: 1, period: '', f: { supervisor: n } }; S.accTab = 'certificates'; location.hash = '#/academies/accreditation'; }
@@ -750,7 +752,7 @@
 
   // ---------- v2.4: Training Requests page (session record, enforced steps, history, notifications)
   var REQ_REQUIRES = { 'Rejected': ['_note'], 'Under review': ['trainer'], 'Scheduled': ['meetingLink', 'inviteSent'], 'Delivered': ['actualAttendees'], 'Closed': ['surveyDone'] };
-  var SESSION_UI = [['meetingLink', 'Meeting link (the join link attendees use)', 'url'], ['inviteSent', 'Calendar invite sent to Mahmoud Serag and Dr. Reham', 'check'], ['recordingNote', 'Recording note (where it is saved, or why it was not recorded)', 'note'], ['actualAttendees', 'Actual attendees', 'number'], ['surveyDone', 'Survey filled in during the session and followed up', 'check']];
+  var SESSION_UI = [['meetingLink', 'Meeting link (the join link attendees use)', 'url'], ['materialLink', 'Training material (SharePoint link for this session)', 'url'], ['inviteSent', 'Calendar invite sent to Mahmoud Serag and Dr. Reham', 'check'], ['recordingNote', 'Recording note (where it is saved, or why it was not recorded)', 'note'], ['actualAttendees', 'Actual attendees', 'number'], ['surveyDone', 'Survey filled in during the session and followed up', 'check']];
   var REQ_FIELD_NAME = { trainer: 'Trainer' };
   /** What the supervisor still has to enter before the request can move on. The request simply stays where it is until this list is empty. */
   var NEXT_STEP = { 'Approved': 'Scheduled', 'Scheduled': 'Delivered', 'Delivered': 'Closed' }, SHORT = { meetingLink: 'meeting link', inviteSent: 'invite sent', actualAttendees: 'actual attendees', surveyDone: 'survey follow-up' };
@@ -792,12 +794,12 @@
     tally();
   }
   function formsPanel() {
-    var sv = CFG.SURVEY_URL, at = CFG.ATTENDANCE_URL;
+    var sv = CFG.SURVEY_URL, at = CFG.ATTENDANCE_URL, kit = CFG.TRAINING_KIT_URL;
     function row(label, url, note) {
       return h('div', { class: 'frm' }, h('b', {}, label), url ? h('span', { style: 'display:inline-flex;gap:6px' }, h('a', { class: 'btn p', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Open'), h('button', { class: 'btn', onclick: function () { if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }); } }, 'Copy link')) : h('span', { class: 'tag warn' }, 'Coming soon'), h('small', {}, note));
     }
-    return h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'Session forms'), h('p', { class: 'sub' }, 'Share both links with every session. Both forms are filled in during the session. Follow up on the survey after it.'),
-      h('div', { class: 'frmgrid' }, row('Attendance form', at, at ? 'Fill in during the session' : 'Will be added here soon. Until then, enter the actual number of attendees on the request.'), row('Session survey', sv, 'Attendees fill it in during the session. Follow up after it.')));
+    return h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'Session forms and training kit'), h('p', { class: 'sub' }, 'Share the two forms with every session. Both are filled in during the session. Follow up on the survey after it. The training kit holds the material.'),
+      h('div', { class: 'frmgrid' }, row('Attendance form', at, at ? 'Fill in during the session' : 'Will be added here soon. Until then, enter the actual number of attendees on the request.'), row('Session survey', sv, 'Attendees fill it in during the session. Follow up after it.'), row('Classera PS Training Kit', kit, 'All training material on SharePoint. Add the link of this session\'s material on the request.')));
   }
   PAGES.requests = function (box) {
     box.appendChild(head(t('requests'), 'Request, 72-hour notice, approval, session, attendance, survey and certificate.', [h('button', { class: 'btn p', onclick: function () { requestForm(); } }, '+ New request'), exportBtn('requests'), h('button', { class: 'btn', onclick: function () { checklist(null); } }, 'Trainer checklist'), h('a', { class: 'btn', href: '#/guide' }, 'Guide')]));
@@ -993,11 +995,104 @@
         api('saveUser', { record: out }).then(function (d) { m.remove(); S.cache.users = null; if (d.temporaryPassword) showTemp(out.username, d.temporaryPassword); else toast('Saved'); render(); }).catch(function (e) { err.textContent = e.message; });
       } }, 'Save'))));
   }
+
+  // ---------- v3.9: Training Requests dashboard (Manager, Executive, Admin, Super Admin; not supervisors)
+  var RD_STATUS = [['Requested', 'var(--muted, #8a97a8)'], ['Under review', '#3b82f6'], ['Approved', '#1f8a9e'], ['Scheduled', '#6366f1'], ['Delivered', '#d99a1c'], ['Closed', '#2f9e63'], ['Completed', '#1f7a4d'], ['Rejected', 'var(--bad, #d64545)']];
+  function rdPeriods() {
+    var d = new Date(), ay = new Date(d.getFullYear() - (d.getMonth() >= 8 ? 0 : 1), 8, 1);
+    return [['all', 'All time', ''], ['ay', 'This academic year', ay.toISOString().slice(0, 10)], ['90', 'Last 90 days', new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10)], ['30', 'Last 30 days', new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)]];
+  }
+  function rdHBars(items, color) {
+    var mx = Math.max.apply(null, items.map(function (x) { return x.n; }).concat([1]));
+    return items.length ? h('div', { style: 'display:flex;flex-direction:column;gap:6px' }, items.map(function (x) {
+      return h('div', { style: 'display:grid;grid-template-columns:minmax(90px,38%) 1fr 34px;align-items:center;gap:8px;font-size:13px', title: x.label + ': ' + x.n }, h('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, x.label),
+        h('div', { style: 'background:var(--line);border-radius:6px;height:10px;overflow:hidden' }, h('i', { style: 'display:block;height:100%;width:' + (x.n / mx * 100) + '%;background:' + (x.color || color || 'var(--accent, #1f8a9e)') })), h('b', { style: 'text-align:right' }, String(x.n)));
+    })) : h('p', { class: 'sub' }, 'No data for this selection.');
+  }
+  function rdCount(rows, key, top) {
+    var m = {}; rows.forEach(function (r) { var k = String(r[key] || '').trim() || '(not set)'; m[k] = (m[k] || 0) + 1; });
+    var out = Object.keys(m).map(function (k) { return { label: k, n: m[k] }; }).sort(function (a, b) { return b.n - a.n || a.label.localeCompare(b.label); });
+    return top ? out.slice(0, top) : out;
+  }
+  function rdMonths(rows) {
+    var m = {}; rows.forEach(function (r) { var k = String(r.createdAt || '').slice(0, 7); if (/^\d{4}-\d{2}$/.test(k)) m[k] = (m[k] || 0) + 1; });
+    var keys = Object.keys(m).sort(); if (!keys.length) return [];
+    var out = [], y = Number(keys[0].slice(0, 4)), mo = Number(keys[0].slice(5)), end = keys[keys.length - 1];
+    for (var i = 0; i < 60; i++) { var k = y + '-' + ('0' + mo).slice(-2); out.push({ label: k, n: m[k] || 0 }); if (k >= end) break; mo++; if (mo > 12) { mo = 1; y++; } }
+    return out;
+  }
+  function rdMonthChart(list) {
+    if (!list.length) return h('p', { class: 'sub' }, 'No data for this selection.');
+    var W = 640, H = 150, pad = 26, n = list.length, mx = Math.max.apply(null, list.map(function (x) { return x.n; }).concat([1])), bw = (W - pad) / n, out = '';
+    list.forEach(function (x, i) { var bh = Math.round((H - 34) * x.n / mx), bx = pad + i * bw; out += '<rect x="' + (bx + 3) + '" y="' + (H - 20 - bh) + '" width="' + Math.max(2, bw - 6) + '" height="' + Math.max(bh, x.n ? 1 : 0) + '" rx="3" fill="var(--accent, #1f8a9e)"><title>' + x.label + ': ' + x.n + '</title></rect>'; if (x.n) out += '<text x="' + (bx + bw / 2) + '" y="' + (H - 24 - bh) + '" font-size="10" text-anchor="middle" fill="var(--text)">' + x.n + '</text>'; if (n <= 14 || i % Math.ceil(n / 12) === 0) out += '<text x="' + (bx + bw / 2) + '" y="' + (H - 5) + '" font-size="10" text-anchor="middle" fill="var(--muted)">' + x.label.slice(2) + '</text>'; });
+    var sp = document.createElement('div'); sp.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Requests per month" style="width:100%;height:auto;display:block">' + out + '</svg>'; return sp;
+  }
+  function rdCsv(rows) {
+    var cols = ['id', 'createdAt', 'client', 'country', 'platform', 'audience', 'attendees', 'mode', 'language', 'preferredStart', 'hours', 'supervisor', 'status', 'trainer', 'noticeOk', 'actualAttendees', 'surveyDone', 'materialLink'];
+    var q = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var txt = '﻿' + cols.join(',') + '\n' + rows.map(function (r) { return cols.map(function (c) { return q(r[c]); }).join(','); }).join('\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = 'training-requests.csv'; document.body.appendChild(a); a.click(); a.remove();
+  }
+  PAGES.reqdash = function (box) {
+    if (lvl() < 60) { box.appendChild(h('div', { class: 'empty' }, 'Not allowed for your role')); return; }
+    var st = S.rd = S.rd || { period: 'all', country: '', sup: '' }, periods = rdPeriods();
+    var body = h('div', {}), ph = skeleton();
+    var pSel = h('select', { class: 'viewas', 'aria-label': 'Period', onchange: function () { st.period = pSel.value; draw(); } }, periods.map(function (p) { return h('option', { value: p[0], selected: p[0] === st.period }, p[1]); }));
+    var cSel = h('select', { class: 'viewas', 'aria-label': 'Country', onchange: function () { st.country = cSel.value; draw(); } }), sSel = h('select', { class: 'viewas', 'aria-label': 'Supervisor', onchange: function () { st.sup = sSel.value; draw(); } });
+    var all = [], shown = [];
+    box.appendChild(head(t('reqdash'), 'How training requests are moving: volume, decisions, delivery, attendance and survey follow up. For managers and above.', [pSel, cSel, sSel, h('button', { class: 'btn', onclick: function () { rdCsv(shown); } }, t('export')), h('button', { class: 'btn', onclick: function () { window.print(); } }, t('print')), h('button', { class: 'btn', onclick: function () { S.cache.requests = null; render(true); } }, t('refresh'))]));
+    box.appendChild(ph); box.appendChild(body);
+    function fill(sel, label, vals, cur) { sel.replaceChildren.apply(sel, [h('option', { value: '' }, label)].concat(vals.map(function (v) { return h('option', { value: v, selected: v === cur }, v); }))); }
+    function draw() {
+      var from = (periods.filter(function (p) { return p[0] === st.period; })[0] || periods[0])[2];
+      shown = all.filter(function (r) { return (!from || String(r.createdAt || '') >= from) && (!st.country || r.country === st.country) && (!st.sup || r.supervisor === st.sup); });
+      var n = shown.length, by = {}; shown.forEach(function (r) { by[r.status] = (by[r.status] || 0) + 1; });
+      var done = ['Delivered', 'Closed', 'Completed'].reduce(function (a, k) { return a + (by[k] || 0); }, 0), waiting = (by.Requested || 0) + (by['Under review'] || 0);
+      var delivered = shown.filter(function (r) { return ['Delivered', 'Closed', 'Completed'].indexOf(r.status) >= 0; }), exp = 0, act = 0, hrs = 0, sv = 0;
+      delivered.forEach(function (r) { exp += Number(r.attendees) || 0; act += Number(r.actualAttendees) || 0; hrs += Number(r.hours) || 0; if (r.surveyDone === 'Yes') sv++; });
+      var noticeN = shown.filter(function (r) { return r.noticeOk === 'Yes' || r.noticeOk === 'No'; }), noticeOk = noticeN.filter(function (r) { return r.noticeOk === 'Yes'; }).length;
+      var flagged = shown.filter(function (r) { return r.flag && ['Completed', 'Rejected'].indexOf(r.status) < 0; });
+      var p1 = function (a, b) { return b ? Math.round(a / b * 100) + '%' : '-'; };
+      var sups = rdCount(shown, 'supervisor').map(function (x) { var rs = shown.filter(function (r) { return (String(r.supervisor || '').trim() || '(not set)') === x.label; }), d = rs.filter(function (r) { return ['Delivered', 'Closed', 'Completed'].indexOf(r.status) >= 0; }); return { name: x.label, total: rs.length, delivered: d.length, completed: rs.filter(function (r) { return r.status === 'Completed'; }).length, rejected: rs.filter(function (r) { return r.status === 'Rejected'; }).length, att: d.reduce(function (a, r) { return a + (Number(r.actualAttendees) || 0); }, 0), open: rs.filter(function (r) { return ['Completed', 'Rejected'].indexOf(r.status) < 0; }).length }; });
+      var trs = rdCount(shown.filter(function (r) { return r.trainer && r.status !== 'Rejected'; }), 'trainer').map(function (x) { var rs = shown.filter(function (r) { return r.trainer === x.label && r.status !== 'Rejected'; }); return { name: x.label, total: rs.length, delivered: rs.filter(function (r) { return ['Delivered', 'Closed', 'Completed'].indexOf(r.status) >= 0; }).length, hours: rs.filter(function (r) { return ['Delivered', 'Closed', 'Completed'].indexOf(r.status) >= 0; }).reduce(function (a, r) { return a + (Number(r.hours) || 0); }, 0) }; });
+      body.replaceChildren(
+        h('div', { class: 'grid g4 strip' }, kpi('Requests', num(n), p1(done, n) + ' delivered or finished'), kpi('Waiting for a decision', num(waiting), (by.Approved || 0) + ' approved, not scheduled yet'), kpi('Notice rule met', noticeN.length ? p1(noticeOk, noticeN.length) : '-', noticeN.length - noticeOk + ' with short notice'), kpi('Needs follow up', num(flagged.length), 'late or stuck requests')),
+        h('div', { class: 'grid g4 strip' }, kpi('Delivered sessions', num(delivered.length), num(hrs) + ' training hours'), kpi('Attendance', exp ? p1(act, exp) : '-', num(act) + ' attended of ' + num(exp) + ' expected'), kpi('Survey follow up', delivered.length ? p1(sv, delivered.length) : '-', sv + ' of ' + delivered.length + ' delivered'), kpi('Rejected', num(by.Rejected || 0), p1(by.Rejected || 0, n) + ' of requests')),
+        h('div', { class: 'grid g2' },
+          h('div', { class: 'card' }, h('h3', {}, 'Where requests stand'), rdHBars(RD_STATUS.map(function (x) { return { label: x[0], n: by[x[0]] || 0, color: x[1] }; }))),
+          h('div', { class: 'card' }, h('h3', {}, 'Requests per month'), rdMonthChart(rdMonths(shown)))),
+        h('div', { class: 'grid g2' },
+          h('div', { class: 'card' }, h('h3', {}, 'By supervisor'), h('div', { style: 'overflow-x:auto' }, table([{ h: 'Supervisor', k: 'name' }, { h: 'Requests', f: function (r) { return num(r.total); } }, { h: 'Open', f: function (r) { return num(r.open); } }, { h: 'Delivered', f: function (r) { return num(r.delivered); } }, { h: 'Completed', f: function (r) { return num(r.completed); } }, { h: 'Rejected', f: function (r) { return num(r.rejected); } }, { h: 'Attended', f: function (r) { return num(r.att); } }], sups))),
+          h('div', { class: 'card' }, h('h3', {}, 'Trainer workload'), trs.length ? table([{ h: 'Trainer', k: 'name' }, { h: 'Assigned', f: function (r) { return num(r.total); } }, { h: 'Delivered', f: function (r) { return num(r.delivered); } }, { h: 'Hours delivered', f: function (r) { return num(r.hours); } }], trs) : h('p', { class: 'sub' }, 'No trainer assigned yet.'))),
+        h('div', { class: 'grid g2' },
+          h('div', { class: 'card' }, h('h3', {}, 'Top clients'), rdHBars(rdCount(shown, 'client', 8))),
+          h('div', { class: 'card' }, h('h3', {}, 'Country, platform and delivery'), h('h4', {}, 'Country'), rdHBars(rdCount(shown, 'country', 6)), h('h4', { style: 'margin-top:10px' }, 'Platform'), rdHBars(rdCount(shown, 'platform', 5)), h('h4', { style: 'margin-top:10px' }, 'Mode and language'), rdHBars(rdCount(shown, 'mode').concat(rdCount(shown, 'language'))))),
+        h('div', { class: 'card', style: 'margin-top:14px' }, h('h3', {}, 'Needs follow up (' + flagged.length + ')'), flagged.length ? table([{ h: 'Request', k: 'id' }, { h: 'Client', k: 'client' }, { h: 'Supervisor', k: 'supervisor' }, { h: 'Status', k: 'status' }, { h: 'Start', f: function (r) { return String(r.preferredStart || '').replace('T', ' '); } }, { h: 'Why', f: function (r) { return r.flag; } }], flagged, function (r) { S.openReq = r.id; location.hash = '#/requests'; }) : h('p', { class: 'sub' }, 'Nothing is late or stuck.')));
+    }
+    load('requests', 'requests').then(function (rows) {
+      ph.remove(); all = (rows || []).map(function (r) { return r.status === 'Certified' ? Object.assign({}, r, { status: 'Completed' }) : r; });
+      var uniq = function (k) { var m = {}; all.forEach(function (r) { if (r[k]) m[r[k]] = 1; }); return Object.keys(m).sort(); };
+      fill(cSel, 'All countries', uniq('country'), st.country); fill(sSel, 'All supervisors', uniq('supervisor'), st.sup); draw();
+    }).catch(function (e) { ph.remove(); body.replaceChildren(h('div', { class: 'empty' }, e.message)); });
+  };
   PAGES.settings = function (box) {
     box.appendChild(head(t('settings'), 'Account and preferences'));
     box.appendChild(h('div', { class: 'grid g2' }, h('div', { class: 'card' }, h('h3', {}, 'Account'), h('p', {}, S.user.name + ' · ' + S.user.role), h('p', { class: 'sub' }, S.user.username), h('button', { class: 'btn', onclick: function () { passwordDialog(false); } }, t('changepw'))),
       h('div', { class: 'card' }, h('h3', {}, 'Preferences'), h('div', { style: 'display:flex;gap:8px' }, h('button', { class: 'btn', onclick: function () { toggleTheme(); render(true); } }, 'Theme: ' + S.theme), h('button', { class: 'btn', onclick: toggleLang }, 'Language: ' + S.lang.toUpperCase())))));
+    if (lvl() >= 80) feedbackCard(box);
   };
+  /** v3.9: what people said about the HUB. Admin and above. */
+  function feedbackCard(box) {
+    var card = h('div', { class: 'card', style: 'margin-top:14px' }, h('h3', {}, 'User satisfaction'), h('div', { class: 'sk' })); box.appendChild(card);
+    load('feedback', 'feedbackSummary', {}, true).then(function (d) {
+      var mx = Math.max.apply(null, [1, 2, 3, 4, 5].map(function (k) { return d.byRating[k] || 0; }).concat([1]));
+      var dist = [5, 4, 3, 2, 1].map(function (k) { var n = d.byRating[k] || 0; return h('div', { style: 'display:flex;align-items:center;gap:8px;font-size:13px' }, h('span', { style: 'width:44px' }, FACES[k - 1] + ' ' + k), h('div', { style: 'flex:1;background:var(--line);border-radius:6px;height:10px;overflow:hidden' }, h('i', { style: 'display:block;height:100%;width:' + (n / mx * 100) + '%;background:var(--accent, #1f8a9e)' })), h('b', { style: 'width:36px;text-align:right' }, String(n))); });
+      card.replaceChildren(h('h3', {}, 'User satisfaction'),
+        h('div', { class: 'grid g2' },
+          h('div', {}, h('div', { style: 'font-size:34px;font-weight:700' }, d.count ? d.avg.toFixed(2) + ' / 5' : '-'), h('p', { class: 'sub' }, d.count + ' response' + (d.count === 1 ? '' : 's') + (d.byMonth.length ? ' · latest month ' + d.byMonth[d.byMonth.length - 1].month + ': ' + d.byMonth[d.byMonth.length - 1].avg.toFixed(2) : '')), h('div', { style: 'display:flex;flex-direction:column;gap:6px;margin-top:8px' }, dist)),
+          h('div', {}, h('h4', {}, 'Latest comments'), d.recent.length ? h('div', { style: 'display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto' }, d.recent.slice(0, 20).map(function (x) { return h('div', { style: 'border-top:1px solid var(--line);padding-top:6px;font-size:13px' }, h('b', {}, FACES[x.rating - 1] + ' ' + x.rating + '/5'), ' ', h('span', { class: 'sub' }, x.user + ' · ' + String(x.at).slice(0, 10)), h('div', {}, x.comment)); })) : h('p', { class: 'sub' }, 'No comments yet.'))));
+    }).catch(function (e) { card.replaceChildren(h('h3', {}, 'User satisfaction'), h('p', { class: 'sub' }, /Unknown action/i.test(e.message) ? 'Update the backend to v3.9 to collect feedback.' : e.message)); });
+  }
 
   // ---------- router / render
   function route() { var p = ((location.hash || '#/dashboard').replace('#/', '') || 'dashboard').split('/'), r = p[0]; if (r === 'certificates') r = 'academies'; if (r === 'platforms') { r = 'academies'; p[1] = 'performance'; } S.route = PAGES[r] ? r : 'dashboard'; if (isHidden(S.route) && !showDev(S.route) && S.route !== 'dashboard') S.route = 'dashboard'; S.sub = S.route === 'academies' ? (['elearning', 'enrichment', 'performance'].indexOf(p[1]) >= 0 ? p[1] : 'accreditation') : ''; }
@@ -1007,9 +1102,62 @@
     if (!S.user) { root.appendChild(h('div', { class: 'login' }, h('div', { class: 'box' }, 'Loading...'))); api('me').then(function (u) { S.user = S.real = u; render(); }).catch(function () { doLogout(true); }); return; }
     var sh = shell(); if (quiet) sh.main.setAttribute('data-quiet', '1'); root.appendChild(sh.el);
     if (S.user.mustChange) { passwordDialog(true); return; }
-    PAGES[S.route](sh.main); track(); startPresence();
+    PAGES[S.route](sh.main); track(); startPresence(); maybeAskFeedback();
   }
   /** v2.0: who is online. Shown to every signed in person. Hidden until the server answers, so an older backend never shows a wrong number. */
+
+  // ---------- v3.9: satisfaction survey (one question, optional comment) and the bell sound
+  var FB_TXT = {
+    en: { title: 'How satisfied are you with PS Training HUB?', hint: 'Choose one', more: 'Anything you would like to share? (optional)', ph: 'Your comment helps us improve the HUB', send: 'Send', later: 'Not now', thanks: 'Thank you for your feedback', pick: 'Choose a rating first', labels: ['Very unsatisfied', 'Unsatisfied', 'Neutral', 'Satisfied', 'Very satisfied'] },
+    ar: { title: 'ما مدى رضاك عن PS Training HUB؟', hint: 'اختر تقييمًا واحدًا', more: 'هل تود مشاركة أي ملاحظة؟ (اختياري)', ph: 'ملاحظتك تساعدنا على تحسين المنصة', send: 'إرسال', later: 'لاحقًا', thanks: 'شكرًا لك على ملاحظاتك', pick: 'اختر التقييم أولًا', labels: ['غير راضٍ إطلاقًا', 'غير راضٍ', 'محايد', 'راضٍ', 'راضٍ جدًا'] }
+  };
+  var FACES = ['\u{1F61E}', '\u{1F641}', '\u{1F610}', '\u{1F642}', '\u{1F929}'];
+  function feedbackDialog(onDone) {
+    var L = FB_TXT[S.lang] || FB_TXT.en, pick = 0, err = h('div', { class: 'err', style: 'color:var(--bad);min-height:18px' }), m;
+    var btns = FACES.map(function (f, i) { var b = h('button', { type: 'button', class: 'fbstar', 'aria-label': (i + 1) + ' - ' + L.labels[i], title: L.labels[i], onclick: function () { pick = i + 1; btns.forEach(function (x, j) { x.classList.toggle('on', j === i); x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); }); lab.textContent = L.labels[i]; err.textContent = ''; } }, h('span', { class: 'fbface' }, f), h('small', {}, String(i + 1))); b.setAttribute('aria-pressed', 'false'); return b; });
+    var lab = h('div', { class: 'sub', style: 'text-align:center;min-height:20px' }, L.hint), txt = h('textarea', { rows: '3', maxlength: '1000', placeholder: L.ph, style: 'width:100%' });
+    m = modal(h('div', { class: 'f', dir: S.lang === 'ar' ? 'rtl' : 'ltr' }, h('h3', {}, L.title), h('div', { class: 'fbrow', role: 'group', 'aria-label': L.title }, btns), lab,
+      h('label', {}, L.more), txt, err,
+      h('div', { style: 'display:flex;gap:8px;justify-content:flex-end;margin-top:12px' }, h('button', { class: 'btn', onclick: function () { m.remove(); if (onDone) onDone(false); } }, L.later),
+        h('button', { class: 'btn p', onclick: function () {
+          if (!pick) { err.textContent = L.pick; return; }
+          api('submitFeedback', { rating: pick, comment: txt.value, page: S.route || '' }).then(function () { m.remove(); toast(L.thanks); S.fbLast = new Date().toISOString(); S.cache.feedback = null; if (onDone) onDone(true); }).catch(function (e) { err.textContent = e.message; });
+        } }, L.send))));
+    return m;
+  }
+  /** Ask once per session, after a short while, when the person has never rated or last rated over 30 days ago. A snooze of 7 days is kept on this device. */
+  function maybeAskFeedback() {
+    if (S._fbAsked || !S.user || S.user.mustChange || S.viewAs) return; S._fbAsked = true;
+    var snooze = Number(ls('psh.fb.snooze') || 0); if (snooze && Date.now() < snooze) return;
+    api('feedbackMine').then(function (d) {
+      var last = d && d.lastAt ? Date.parse(d.lastAt) : 0; S.fbLast = d && d.lastAt || '';
+      if (last && Date.now() - last < 30 * 864e5) return;
+      setTimeout(function () { if (!S.token || document.querySelector('.modal') || (S.fbLast && Date.now() - Date.parse(S.fbLast) < 30 * 864e5)) return; ls('psh.fb.snooze', String(Date.now() + 864e5)); feedbackDialog(function (sent) { if (!sent) ls('psh.fb.snooze', String(Date.now() + 7 * 864e5)); }); }, 25000);
+    }).catch(function () { /* older backend: no survey */ });
+  }
+  /** Bell sound: a soft two note chime made in the browser (no audio file). Browsers only allow sound after the person has clicked or typed once. */
+  function soundOn() { return ls('psh.notif.sound') !== 'off'; }
+  function audioCtx() {
+    if (!S._ac) { try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) S._ac = new AC(); } catch (e) { S._ac = null; } }
+    return S._ac;
+  }
+  function chime() {
+    var ac = audioCtx(); if (!ac) return false;
+    try {
+      if (ac.state === 'suspended') ac.resume();
+      var t0 = ac.currentTime + 0.02;
+      [[880, 0], [1318.5, 0.16]].forEach(function (n) {
+        [[1, 0.5], [2.01, 0.18], [3.2, 0.07]].forEach(function (p) {
+          var o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = n[0] * p[0];
+          g.gain.setValueAtTime(0.0001, t0 + n[1]); g.gain.exponentialRampToValueAtTime(0.18 * p[1], t0 + n[1] + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + 1.1);
+          o.connect(g); g.connect(ac.destination); o.start(t0 + n[1]); o.stop(t0 + n[1] + 1.2);
+        });
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+  function unlockAudio() { var ac = audioCtx(); if (ac && ac.state === 'suspended') ac.resume(); document.removeEventListener('pointerdown', unlockAudio); document.removeEventListener('keydown', unlockAudio); }
+  document.addEventListener('pointerdown', unlockAudio); document.addEventListener('keydown', unlockAudio);
   /** v2.4: notification bell (what needs this user's attention). Items come from the backend; "unseen" is remembered in this browser. */
   function seenIds() { try { return JSON.parse(localStorage.getItem('psh.notif.seen') || '[]'); } catch (e) { return []; } }
   /** v3.8: date and time of a notification in Cairo time. Older backends send a date only, which is shown without a time. */
@@ -1021,7 +1169,7 @@
   }
   function bellChip() {
     var items = S.cache.notif || [], seen = seenIds(), unseen = items.filter(function (i) { return seen.indexOf(i.id) < 0; }).length;
-    var list = h('div', { class: 'menu nlist', hidden: true }, h('div', { class: 'ohead' }, 'Needs your attention (' + items.length + ')'),
+    var list = h('div', { class: 'menu nlist', hidden: true }, h('div', { class: 'ohead', style: 'display:flex;justify-content:space-between;align-items:center;gap:8px' }, h('span', {}, 'Needs your attention (' + items.length + ')'), h('button', { class: 'btn', style: 'padding:2px 8px;font-size:12px', title: 'Notification sound', 'aria-pressed': soundOn() ? 'true' : 'false', onclick: function (e) { e.stopPropagation(); ls('psh.notif.sound', soundOn() ? 'off' : 'on'); if (soundOn()) chime(); e.currentTarget.textContent = soundOn() ? 'Sound: on' : 'Sound: off'; e.currentTarget.setAttribute('aria-pressed', soundOn() ? 'true' : 'false'); } }, soundOn() ? 'Sound: on' : 'Sound: off')),
       items.length ? items.slice(0, 15).map(function (i) { return h('a', { class: 'nitem ' + i.level, href: '#/requests', onclick: function () { S.openReq = i.requestId; list.hidden = true; if (location.hash === '#/requests') render(true); } }, i.text, notifWhen(i.at) ? h('small', { class: 'ntime', style: 'display:block;margin-top:3px;font-size:11.5px;opacity:.7' }, notifWhen(i.at) + (String(i.at).indexOf('T') > 0 ? ' (Cairo)' : '')) : null); }) : h('div', { class: 'sub', style: 'padding:12px' }, 'Nothing needs your attention.'));
     var badge = unseen ? h('b', { class: 'bn' }, String(unseen)) : null;
     var btn = h('button', { class: 'pill bell', title: 'Notifications', 'aria-label': 'Notifications, ' + items.length, onclick: function (e) { e.stopPropagation(); list.hidden = !list.hidden; if (!list.hidden) { try { localStorage.setItem('psh.notif.seen', JSON.stringify(items.map(function (i) { return i.id; }))); } catch (x) { /* storage unavailable */ } if (badge) badge.remove(); } } }, svgIcon('bell'), badge);
@@ -1029,7 +1177,7 @@
   }
   function loadNotif() {
     if (!S.user || S._notifBusy) return; S._notifBusy = true;
-    api('notifications').then(function (d) { S.cache.notif = d; S._notifBusy = false; var w = document.getElementById('bellwrap'); if (w) w.replaceWith(bellChip()); }).catch(function () { S._notifBusy = false; });
+    api('notifications').then(function (d) { var known = S._notifIds || null, now = (d || []).map(function (i) { return i.id; }), seen = seenIds(); S._notifIds = now; if (known && soundOn() && now.some(function (id) { return known.indexOf(id) < 0 && seen.indexOf(id) < 0; })) chime(); S.cache.notif = d; S._notifBusy = false; var w = document.getElementById('bellwrap'); if (w) w.replaceWith(bellChip()); }).catch(function () { S._notifBusy = false; });
   }
   document.addEventListener('click', function (e) { var w = document.getElementById('bellwrap'); if (w && !w.contains(e.target)) { var l = w.querySelector('.nlist'); if (l) l.hidden = true; } });
   setInterval(function () { S.cache.notif = null; loadNotif(); }, 120000);
@@ -1107,6 +1255,8 @@
       setRequestStatus: function () { D.requests().forEach(function (r) { if (r.id === p.id) r.status = p.status; }); return true; },
       actions: function () { return S.mockAct = S.mockAct || [{ id: 'A001', title: 'Follow up on training request', assignee: 'demo', status: 'Open', dueDate: '2026-11-01' }]; }, saveAction: function () { D.actions().push(Object.assign({ id: 'A00' + (D.actions().length + 1) }, p.record)); return true; },
       track: function () { return true; },
+      feedbackMine: function () { return { lastAt: '' }; }, submitFeedback: function () { return { ok: true }; },
+      feedbackSummary: function () { return { count: 12, avg: 4.4, byRating: { 1: 0, 2: 1, 3: 1, 4: 4, 5: 6 }, byMonth: [{ month: '2026-12', count: 12, avg: 4.4 }], recent: [{ id: 'F0001', at: '2026-12-09T10:00:00Z', user: 'Demo', role: 'Supervisor', rating: 5, comment: 'Easy to use', page: 'requests' }] }; },
       ping: function () { return { count: 4, minutes: 7, users: [{ name: 'Ahmad Alghzaly', role: 'Executive' }, { name: 'Demo Admin', role: 'Super Admin' }, { name: 'Sara Baker', role: 'Manager' }, { name: 'Walid Abdelmoeen', role: 'PS Supervisor' }] }; },
       usage: function (p) {
         var n = p.days || 30, daily = [], i, seed = 7, rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
