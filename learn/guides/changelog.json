@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261209-1724-0810912",
+   "at": "2026-12-09T15:24:46.895Z",
+   "sha": "0810912",
+   "title": "HUB: satisfaction survey, bell sound, training kit and material links, Requests Dashboard",
+   "files": [
+    {
+     "src": "shots/20261209-1724-0810912/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261209-1724-0810912/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261209-1724-0810912/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261209-1724-0810912/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261209-1724-0810912/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261208-0938-4495470",
    "at": "2026-12-08T07:38:16.281Z",
    "sha": "4495470",
