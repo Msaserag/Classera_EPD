@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261210-1438-a54aa49",
+   "at": "2026-12-10T12:38:42.214Z",
+   "sha": "a54aa49",
+   "title": "Remove Training material field; View responses links for survey and attendance Excel files",
+   "files": [
+    {
+     "src": "shots/20261210-1438-a54aa49/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261210-1438-a54aa49/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261210-1438-a54aa49/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261210-1438-a54aa49/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261210-1438-a54aa49/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261210-1335-620f90f",
    "at": "2026-12-10T11:35:50.052Z",
    "sha": "620f90f",
