@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261210-2150-e1c4c97",
+   "at": "2026-12-10T19:50:12.943Z",
+   "sha": "e1c4c97",
+   "title": "Turn the Spark assistant off for now",
+   "files": [
+    {
+     "src": "shots/20261210-2150-e1c4c97/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261210-2150-e1c4c97/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261210-2150-e1c4c97/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261210-2150-e1c4c97/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261210-2150-e1c4c97/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261210-2144-5a0be58",
    "at": "2026-12-10T19:44:40.918Z",
    "sha": "5a0be58",
