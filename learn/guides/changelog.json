@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261210-1335-620f90f",
+   "at": "2026-12-10T11:35:50.052Z",
+   "sha": "620f90f",
+   "title": "Faster start (works best with backend v3.12)",
+   "files": [
+    {
+     "src": "shots/20261210-1335-620f90f/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261210-1335-620f90f/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261210-1335-620f90f/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261210-1335-620f90f/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261210-1335-620f90f/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261210-1247-e9f7ffb",
    "at": "2026-12-10T10:47:08.242Z",
    "sha": "e9f7ffb",
