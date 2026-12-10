@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261210-2144-5a0be58",
+   "at": "2026-12-10T19:44:40.918Z",
+   "sha": "5a0be58",
+   "title": "Turn on the Spark assistant (set ASSISTANT_URL)",
+   "files": [
+    {
+     "src": "shots/20261210-2144-5a0be58/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261210-2144-5a0be58/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261210-2144-5a0be58/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261210-2144-5a0be58/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261210-2144-5a0be58/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261210-2132-b4c166b",
    "at": "2026-12-10T19:32:31.305Z",
    "sha": "b4c166b",
