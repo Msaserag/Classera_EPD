@@ -145,7 +145,7 @@
     if (mode === 'white') return h('span', { class: 'brandlogo' }, im('classera-logo-white-v1.png', 'lg-dark'));
     return h('span', { class: 'brandlogo' }, im('classera-logo-color-v1.png', 'lg-light'), im('classera-logo-white-v1.png', 'lg-dark'));
   }
-  function doLogout(silent) { if (S.token && !silent) api('logout').catch(function () { }); S.token = null; S.user = null; S.real = null; S.viewAs = null; S.lastTrack = null; S.online = null; S.onlineOpen = false; S.lastPing = 0; S.cache = {}; S.memo = {}; S.trainerList = null; ls('pshub.token', null); ss('pshub.token', null); render(); }
+  function doLogout(silent) { if (S.token && !silent) api('logout').catch(function () { }); ls('pshub.user', null); S._meChecked = false; S.token = null; S.user = null; S.real = null; S.viewAs = null; S.lastTrack = null; S.online = null; S.onlineOpen = false; S.lastPing = 0; S.cache = {}; S.memo = {}; S.trainerList = null; ls('pshub.token', null); ss('pshub.token', null); render(); }
 
   var recaptchaId = null;
   function loginView() {
@@ -260,7 +260,7 @@
       bellChip(), onlineChip(),
       h('button', { class: 'pill', onclick: toggleLang }, S.lang === 'en' ? 'AR' : 'EN'),
       h('button', { class: 'pill', title: 'Theme', 'aria-label': 'Theme', onclick: function () { toggleTheme(); render(true); } }, svgIcon(S.theme === 'dark' ? 'sun' : 'moon')), chip);
-    var main = h('main', { class: 'main', id: 'main' }); if (!S.cache.notif) setTimeout(loadNotif, 0);
+    var main = h('main', { class: 'main', id: 'main' }); if (!S.cache.notif) setTimeout(loadNotif, 2500); // v3.12: let the page data go first
     side.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) { var sh = document.querySelector('.shell'); if (sh) sh.classList.remove('navopen'); } });
     if (S.real && (LEVEL[S.real.role] || 0) >= 80) top.insertBefore(viewAsControl(), chip);
     if (S.viewAs) main.appendChild(h('div', { class: 'vbar' }, h('span', {}, 'Viewing as ' + S.viewAs.role + (S.viewAs.name ? ' · ' + S.viewAs.name : '') + '. Read-only preview of what this role sees.'), h('button', { class: 'btn', onclick: function () { setView(null); } }, 'Exit preview')));
@@ -1192,7 +1192,12 @@
   function render(quiet) {
     applyPrefs(); var root = document.getElementById('app'); root.replaceChildren(); route();
     if (!S.token) { root.appendChild(loginView()); return; }
-    if (!S.user) { root.appendChild(h('div', { class: 'login' }, h('div', { class: 'box' }, 'Loading...'))); api('me').then(function (u) { S.user = S.real = u; render(); }).catch(function () { doLogout(true); }); return; }
+    if (!S.user) {
+      var cu = null; try { cu = JSON.parse(ls('pshub.user') || 'null'); } catch (e) { cu = null; }
+      if (cu && cu.username && cu.role) { // v3.12: open at once with the last known profile, confirm it with the server in the background
+        S.user = S.real = cu; if (!S._meChecked) { S._meChecked = true; api('me').then(function (u) { var changed = JSON.stringify(u) !== JSON.stringify(cu); S.user = S.real = u; ls('pshub.user', JSON.stringify(u)); if (changed) render(true); }).catch(function () { }); }
+      } else { root.appendChild(h('div', { class: 'login' }, h('div', { class: 'box' }, 'Loading...'))); api('me').then(function (u) { S.user = S.real = u; ls('pshub.user', JSON.stringify(u)); render(); }).catch(function () { doLogout(true); }); return; }
+    }
     var sh = shell(); if (quiet) sh.main.setAttribute('data-quiet', '1'); root.appendChild(sh.el);
     if (S.user.mustChange) { passwordDialog(true); return; }
     PAGES[S.route](sh.main); track(); startPresence(); maybeAskFeedback();
@@ -1222,11 +1227,11 @@
   function maybeAskFeedback() {
     if (S._fbAsked || !S.user || S.user.mustChange || S.viewAs) return; S._fbAsked = true;
     var snooze = Number(ls('psh.fb.snooze') || 0); if (snooze && Date.now() < snooze) return;
-    api('feedbackMine').then(function (d) {
+    setTimeout(function () { api('feedbackMine').then(function (d) {
       var last = d && d.lastAt ? Date.parse(d.lastAt) : 0; S.fbLast = d && d.lastAt || '';
       if (last && Date.now() - last < 30 * 864e5) return;
-      setTimeout(function () { if (!S.token || document.querySelector('.modal') || (S.fbLast && Date.now() - Date.parse(S.fbLast) < 30 * 864e5)) return; ls('psh.fb.snooze', String(Date.now() + 864e5)); feedbackDialog(function (sent) { if (!sent) ls('psh.fb.snooze', String(Date.now() + 7 * 864e5)); }); }, 25000);
-    }).catch(function () { /* older backend: no survey */ });
+      setTimeout(function () { if (!S.token || document.querySelector('.modal') || (S.fbLast && Date.now() - Date.parse(S.fbLast) < 30 * 864e5)) return; ls('psh.fb.snooze', String(Date.now() + 864e5)); feedbackDialog(function (sent) { if (!sent) ls('psh.fb.snooze', String(Date.now() + 7 * 864e5)); }); }, 13000);
+    }).catch(function () { /* older backend: no survey */ }); }, 12000);
   }
   /** Bell sound: a soft two note chime made in the browser (no audio file). Browsers only allow sound after the person has clicked or typed once. */
   function soundOn() { return ls('psh.notif.sound') !== 'off'; }
@@ -1293,7 +1298,7 @@
       .then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) { S.online = j.data; paintOnline(); } }).catch(function () { });
   }
   function startPresence() {
-    ping();
+    if (!S._pingFirst) { S._pingFirst = true; setTimeout(function () { ping(); }, 5000); } else ping();
     if (S.presenceTimer) return;
     S.presenceTimer = setInterval(function () { if (document.visibilityState === 'visible') ping(true); }, 180000);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') ping(); });
