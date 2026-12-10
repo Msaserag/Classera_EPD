@@ -431,3 +431,9 @@ body.is-busy{cursor:progress}
 .trc svg polyline{stroke-width:calc(2.2px * var(--k))}
 .trc svg circle{r:calc(3px * var(--k));stroke-width:calc(2px * var(--k))}
 .trc svg line{stroke-width:calc(1px * var(--k))}
+
+
+/* Assistant page: status switch colors */
+.tabs.sm button.m-on.on{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.tabs.sm button.m-maintenance.on{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.tabs.sm button.m-off.on{color:var(--text)}
