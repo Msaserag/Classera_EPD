@@ -822,6 +822,42 @@
       return so.dir * c;
     });
   }
+  /** v3.11: bulk status change (Admin and above) for the three routine steps. Preview first, then one call, then a result per request. */
+  var BULK = { 'Requested': ['Under review', 'Move to Under review'], 'Under review': ['Approved', 'Approve'], 'Closed': ['Completed', 'Mark Completed'] };
+  function bulkSkip(r, to) {
+    if (to === 'Approved') { if (r.noticeOk === 'No') return 'short notice, approve it on its own'; if (r.flag) return r.flag; if (r.canApprove === false) return 'only Mahmoud Serag or Dr. Reham can approve'; }
+    if (to === 'Completed' && r.canApprove === false) return 'only Mahmoud Serag or Dr. Reham can complete';
+    if (to === 'Under review' && !String(r.trainer || '').trim()) return 'no trainer chosen yet';
+    return '';
+  }
+  function bulkBar(rows, redraw) {
+    var ids = Object.keys(S.rqSel), bar = h('div', { class: 'bulkbar' + (ids.length ? ' on' : '') });
+    if (!ids.length || lvl() < 80) return bar;
+    var sel = rows.filter(function (r) { return S.rqSel[r.id]; }), sts = {}; sel.forEach(function (r) { sts[r.status] = 1; });
+    var keys = Object.keys(sts), one = keys.length === 1 ? keys[0] : '', act = BULK[one];
+    bar.appendChild(h('b', {}, sel.length + ' selected'));
+    if (act) bar.appendChild(h('button', { class: 'btn p', onclick: function () { bulkPreview(sel, act[0], redraw); } }, act[1] + ' (' + sel.length + ')'));
+    else bar.appendChild(h('span', { class: 'sub', style: 'margin:0' }, keys.length > 1 ? 'Select requests with the same status (' + keys.join(', ') + ' selected).' : 'Bulk change is available for Requested, Under review and Closed requests.'));
+    bar.appendChild(h('button', { class: 'btn', onclick: function () { S.rqSel = {}; redraw(); } }, 'Clear selection'));
+    return bar;
+  }
+  function bulkPreview(sel, to, redraw) {
+    if (sel.length > 25) { toast('Select 25 requests or fewer at a time', true); return; }
+    var okList = sel.filter(function (r) { return !bulkSkip(r, to); }), skip = sel.filter(function (r) { return bulkSkip(r, to); }), note = h('input', { placeholder: 'Note for all (optional)' }), err = h('div', { class: 'err', style: 'color:var(--bad)' });
+    var go = h('button', { class: 'btn p', disabled: !okList.length, onclick: function () {
+      go.disabled = true; go.textContent = 'Working... this can take a few seconds per request';
+      api('bulkStatus', { ids: okList.map(function (r) { return r.id; }), status: to, note: note.value }).then(function (res) { S.rqSel = {}; S.cache.requests = null; S.cache.notif = null; m.remove(); bulkResult(res); }).catch(function (e) { err.textContent = e.message; go.disabled = false; go.textContent = to + ' ' + okList.length; });
+    } }, (to === 'Approved' ? 'Approve ' : 'Move ') + okList.length + (to === 'Approved' ? '' : ' to ' + to));
+    var m = modal(h('div', { class: 'f' }, h('h3', {}, (to === 'Approved' ? 'Approve ' : 'Move ') + okList.length + ' request' + (okList.length === 1 ? '' : 's') + (to === 'Approved' ? '?' : ' to ' + to + '?')),
+      h('p', { class: 'sub' }, 'Each request is checked on its own and recorded in its history. Nothing is changed until you confirm.'),
+      okList.length ? h('ul', { class: 'bulklist' }, okList.map(function (r) { return h('li', {}, h('b', {}, r.id), ' ' + r.client + ' \u00b7 ' + fmtStart(r) + (r.trainer ? ' \u00b7 ' + r.trainer : '')); })) : h('p', { class: 'sub' }, 'Nothing can be changed in this selection.'),
+      skip.length ? [h('h4', {}, 'Will be skipped (' + skip.length + ')'), h('ul', { class: 'bulklist skip' }, skip.map(function (r) { return h('li', {}, h('b', {}, r.id), ' ' + r.client + ': ' + bulkSkip(r, to)); }))] : null,
+      note, err, h('div', { style: 'margin-top:14px;display:flex;gap:8px;justify-content:flex-end' }, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Cancel'), go)));
+  }
+  function bulkResult(res) {
+    var m = modal(h('div', { class: 'f' }, h('h3', {}, res.done + ' of ' + res.total + ' moved to ' + res.status), h('ul', { class: 'bulklist' }, res.results.map(function (r) { return h('li', {}, h('span', { class: 'tag ' + (r.ok ? 'ok' : 'warn') }, r.ok ? 'Done' : 'Not changed'), ' ', h('b', {}, r.id), ' ' + (r.client || '') + (r.ok ? '' : ': ' + r.message)); })),
+      h('div', { style: 'margin-top:14px;display:flex;justify-content:flex-end' }, h('button', { class: 'btn p', onclick: function () { m.remove(); render(); } }, 'Close'))));
+  }
   PAGES.requests = function (box) {
     box.appendChild(head(t('requests'), 'Request, 72-hour notice, approval, session, attendance, survey and certificate.', [h('button', { class: 'btn p', onclick: function () { requestForm(); } }, '+ New request'), h('button', { class: 'btn', onclick: function () { S.cache.requests = null; render(); } }, 'Refresh'), exportBtn('requests'), h('button', { class: 'btn', onclick: function () { checklist(null); } }, 'Trainer checklist'), h('a', { class: 'btn', href: '#/guide' }, 'Guide')]));
     box.appendChild(formsPanel());
@@ -831,7 +867,7 @@
     load('requests', 'requests', null, stale).then(function (rows) {
       if (stale) S.reqAt = Date.now();
       ph.remove(); var statuses = Object.keys(FLOW), st = S.rq = S.rq || { page: 1, size: 25, sort: { k: 'id', dir: -1 }, q: '', status: '' };
-      var flow = h('div', { class: 'flow', role: 'list' }), tools = h('div', { class: 'rqtools' }), holder = h('div', { class: 'card' }), top = h('div', {}), bottom = h('div', {});
+      S.rqSel = S.rqSel || {}; var flow = h('div', { class: 'flow', role: 'list' }), tools = h('div', { class: 'rqtools' }), holder = h('div', { class: 'card' }), top = h('div', {}), bottom = h('div', {});
       function filtered() {
         var q = st.q.trim().toLowerCase();
         return rows.filter(function (r) { return (!st.status || r.status === st.status) && (!q || [r.id, r.client, r.country, r.audience, r.supervisor, r.trainer, r.requestedBy, r.language, r.mode].join(' ').toLowerCase().indexOf(q) >= 0); });
@@ -842,13 +878,19 @@
           h('span', { class: 'sub', style: 'margin:0' }, from + '-' + to + ' of ' + total + ' requests · page ' + st.page + ' of ' + pages),
           h('button', { class: 'btn', disabled: st.page >= pages, onclick: function () { st.page++; draw(); } }, 'Next →'));
       }
+      function selCol(part) {
+        var all = h('input', { type: 'checkbox', style: 'width:auto', title: 'Select all on this page', checked: part.length > 0 && part.every(function (r) { return S.rqSel[r.id]; }), onchange: function () { part.forEach(function (r) { if (all.checked) S.rqSel[r.id] = 1; else delete S.rqSel[r.id]; }); draw(); } });
+        return { h: all, f: function (r) { return h('input', { type: 'checkbox', style: 'width:auto', checked: !!S.rqSel[r.id], 'aria-label': 'Select ' + r.id, onclick: function (e) { e.stopPropagation(); }, onchange: function (e) { if (e.target.checked) S.rqSel[r.id] = 1; else delete S.rqSel[r.id]; bulkRefresh(); } }); } };
+      }
+      function bulkRefresh() { var old = holder.querySelector('.bulkbar'); if (old) old.replaceWith(bulkBar(rows, draw)); else holder.insertBefore(bulkBar(rows, draw), holder.firstChild); }
       function drawFlow() {
         flow.replaceChildren.apply(flow, statuses.map(function (s2) { var n = rows.filter(function (r) { return r.status === s2; }).length; return h('div', { class: 'st' + (n ? ' has' : '') + (st.status === s2 ? ' on' : ''), role: 'listitem', tabindex: '0', title: 'Show only ' + s2, onclick: function () { st.status = st.status === s2 ? '' : s2; st.page = 1; drawFlow(); draw(); }, onkeydown: function (e) { if (e.key === 'Enter') { st.status = st.status === s2 ? '' : s2; st.page = 1; drawFlow(); draw(); } } }, h('b', {}, n), h('span', {}, s2)); }));
       }
       function draw() {
         var list = rqSort(filtered(), st.sort), pages = Math.max(1, Math.ceil(list.length / st.size)); if (st.page > pages) st.page = pages;
         var part = list.slice((st.page - 1) * st.size, st.page * st.size), cols = visibleCols('requests', RQ_COLS);
-        holder.replaceChildren(table(cols, part, requestDetail, { onSort: function (c) { st.sort = st.sort.k === c.k ? { k: c.k, dir: -st.sort.dir } : { k: c.k, dir: 1 }; st.page = 1; draw(); }, sort: st.sort }));
+        if (lvl() >= 80) cols = [selCol(part)].concat(cols);
+        holder.replaceChildren(bulkBar(rows, draw), table(cols, part, requestDetail, { onSort: function (c) { st.sort = st.sort.k === c.k ? { k: c.k, dir: -st.sort.dir } : { k: c.k, dir: 1 }; st.page = 1; draw(); }, sort: st.sort }));
         top.replaceChildren(pagerBar(list.length, pages)); bottom.replaceChildren(pages > 1 || list.length > 10 ? pagerBar(list.length, pages) : '');
       }
       var qIn = h('input', { type: 'search', class: 'rqsearch', placeholder: 'Search client, ID, country, supervisor, trainer...', value: st.q, 'aria-label': 'Search requests', oninput: function () { st.q = qIn.value; st.page = 1; draw(); } });
@@ -1303,6 +1345,7 @@
         return out; },
       requests: function () { return S.mockReq = S.mockReq || [{ id: 'TR001', client: 'Demo School', platform: 'eLearning', audience: 'Teachers', preferredStart: '2026-12-01T10:00', noticeOk: 'Yes', supervisor: 'Rehab Negm', status: 'Requested' }]; },
       saveRequest: function () { var r = p.record; if (r.id) { D.requests().forEach(function (x) { if (x.id === r.id) Object.keys(r).forEach(function (k) { x[k] = r[k]; }); }); return r; } r.id = 'TR00' + (D.requests().length + 1); r.status = 'Requested'; r.noticeOk = 'Yes'; D.requests().push(r); return r; },
+      bulkStatus: function () { var n = 0; D.requests().forEach(function (r) { if (p.ids.indexOf(r.id) >= 0) { r.status = p.status; n++; } }); return { status: p.status, done: n, total: p.ids.length, results: p.ids.map(function (id) { return { id: id, ok: true, message: '' }; }) }; },
       deleteRequest: function () { S.mockReq = D.requests().filter(function (r) { return r.id !== p.id; }); return true; },
       setRequestStatus: function () { D.requests().forEach(function (r) { if (r.id === p.id) r.status = p.status; }); return true; },
       actions: function () { return S.mockAct = S.mockAct || [{ id: 'A001', title: 'Follow up on training request', assignee: 'demo', status: 'Open', dueDate: '2026-11-01' }]; }, saveAction: function () { D.actions().push(Object.assign({ id: 'A00' + (D.actions().length + 1) }, p.record)); return true; },
