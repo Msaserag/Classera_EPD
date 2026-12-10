@@ -708,17 +708,22 @@
     var w = wrap.clientWidth, tw = tip.offsetWidth; tip.style.left = Math.max(4, Math.min(w - tw - 4, x + 12)) + 'px'; tip.style.top = Math.max(0, y - 10) + 'px';
   }
   /** Line chart with a hover crosshair. series: [{name, color, dash, vals[]}], labels: x labels. */
+  /** Keeps chart text and marks at a fixed pixel size: the SVG is scaled by its viewBox, so --k (user units per pixel) cancels that scale. */
+  function trFit(el) {
+    function f() { var w = el.getBoundingClientRect().width, vb = el.viewBox && el.viewBox.baseVal ? el.viewBox.baseVal.width : 0; if (w > 0 && vb > 0) el.style.setProperty('--k', (vb / w).toFixed(4)); }
+    f(); if (window.ResizeObserver) new ResizeObserver(f).observe(el); else window.addEventListener('resize', f);
+  }
   function trLine(title, note, labels, series, o) {
     o = o || {};
-    var nar = window.innerWidth < 700, W = nar ? 380 : 760, H = nar ? 240 : 250, L = nar ? 38 : 44, R = nar ? 74 : 86, T = 14, B = 28, n = labels.length, wrap = h('div', { class: 'card trc' }), tick = o.fmt || num;
+    var nar = window.innerWidth < 700, W = nar ? 380 : 1100, H = nar ? 240 : 270, L = nar ? 38 : 52, R = nar ? 74 : 110, T = 14, B = 28, n = labels.length, wrap = h('div', { class: 'card trc' }), tick = o.fmt || num;
     wrap.appendChild(h('div', { class: 'trh' }, h('b', {}, title), h('span', { class: 'sub' }, note || '')));
     if (!n || !series.length) { wrap.appendChild(h('p', { class: 'sub' }, 'No data for this selection.')); return wrap; }
     var mx = Math.max.apply(null, [1].concat.apply([], series.map(function (s) { return s.vals; }))), step = Math.pow(10, Math.floor(Math.log(mx) / Math.LN10)), nice = Math.ceil(mx / step) * step;
     if (nice / step < 2) nice = step * 2; else if (nice / step > 6 && nice / step < 8) nice = step * 8;
     var X = function (i) { return L + (n === 1 ? (W - L - R) / 2 : i * (W - L - R) / (n - 1)); }, Y = function (v) { return T + (H - T - B) * (1 - v / nice); }, g = '';
-    for (var k = 0; k <= 4; k++) { var v = nice * k / 4, y = Y(v); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + tick(v) + '</text>'; }
+    for (var k = 0; k <= 4; k++) { var v = nice * k / 4, y = Y(v); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end" class="tk" fill="var(--muted)">' + tick(v) + '</text>'; }
     var every = Math.max(1, Math.ceil(n / (nar ? 5 : 12)));
-    labels.forEach(function (lb, i) { if (i % every === 0 || i === n - 1 && n < 14) g += '<text x="' + X(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--muted)">' + trShort(lb) + '</text>'; });
+    labels.forEach(function (lb, i) { if (i % every === 0 || i === n - 1 && n < 14) g += '<text x="' + X(i) + '" y="' + (H - 8) + '" text-anchor="middle" class="tk" fill="var(--muted)">' + trShort(lb) + '</text>'; });
     var ends = [];
     series.forEach(function (s) {
       var pts = s.vals.map(function (v, i) { return X(i) + ',' + Y(v); }).join(' ');
@@ -727,7 +732,7 @@
       ends.push({ s: s, y: Y(s.vals[n - 1]) });
     });
     ends.sort(function (a, b) { return a.y - b.y; }); for (var e = 1; e < ends.length; e++) if (ends[e].y - ends[e - 1].y < 13) ends[e].y = ends[e - 1].y + 13;
-    ends.forEach(function (x) { g += '<text x="' + (W - R + 8) + '" y="' + (x.y + 4) + '" font-size="12" fill="var(--text)">' + x.s.name + '</text>'; });
+    ends.forEach(function (x) { g += '<text x="' + (W - R + 8) + '" y="' + (x.y + 4) + '" class="lb" fill="var(--text)">' + x.s.name + '</text>'; });
     var svg = h('div'); svg.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + title + '" style="width:100%;height:auto;display:block">' + g + '<line class="cx" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--line2)" stroke-width="1" style="display:none"/><rect class="hit" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/></svg>';
     var el = svg.firstChild, cx = el.querySelector('.cx'), hit = el.querySelector('.hit');
     function at(ev) {
@@ -736,23 +741,23 @@
       trTip(wrap, '<b>' + monthLabel(labels[i]) + '</b>' + series.map(function (s) { return '<div><i style="background:' + s.color + '"></i>' + s.name + ': <b>' + tick(s.vals[i]) + '</b></div>'; }).join(''), (ev.clientX - wrap.getBoundingClientRect().left), (ev.clientY - wrap.getBoundingClientRect().top));
     }
     hit.addEventListener('mousemove', at); hit.addEventListener('mouseleave', function () { cx.style.display = 'none'; trTip(wrap, null); });
-    wrap.appendChild(svg);
+    wrap.appendChild(svg); trFit(svg.firstChild);
     wrap.appendChild(h('details', { class: 'trtab' }, h('summary', {}, 'Table view'), h('div', { class: 'tw' }, h('table', {}, h('thead', {}, h('tr', {}, [h('th', {}, 'Month')].concat(series.map(function (s) { return h('th', {}, s.name); })))), h('tbody', {}, labels.map(function (lb, i) { return h('tr', {}, [h('td', {}, monthLabel(lb))].concat(series.map(function (s) { return h('td', {}, tick(s.vals[i])); }))); }))))));
     return wrap;
   }
   /** Stacked columns (valid over expired) per month, or a single series when only one is given. */
   function trStack(title, note, labels, parts, o) {
-    var W = (o && o.W) || 760, H = 220, L = 40, T = 10, B = 28, n = labels.length, wrap = h('div', { class: 'card trc' });
+    var W = (o && o.W) || 1100, H = 230, L = 40, T = 10, B = 28, n = labels.length, wrap = h('div', { class: 'card trc' });
     wrap.appendChild(h('div', { class: 'trh' }, h('b', {}, title), h('span', { class: 'sub' }, note || '')));
     if (!n) { wrap.appendChild(h('p', { class: 'sub' }, 'No data for this selection.')); return wrap; }
     wrap.appendChild(h('div', { class: 'trlg' }, parts.map(function (p) { return h('span', {}, h('i', { style: 'background:' + p.color + (p.hatch ? ';background-image:repeating-linear-gradient(45deg,transparent 0 3px,rgba(255,255,255,.55) 3px 5px)' : '') }), p.name); })));
     var tot = labels.map(function (l, i) { return parts.reduce(function (a, p) { return a + p.vals[i]; }, 0); }), mx = Math.max.apply(null, tot.concat([1])), bw = (W - L - 6) / n, g = '';
-    for (var k = 0; k <= 4; k++) { var v = Math.ceil(mx * k / 4), y = T + (H - T - B) * (1 - v / Math.max(1, Math.ceil(mx / 4) * 4)); g += '<line x1="' + L + '" x2="' + (W - 6) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + num(v) + '</text>'; }
+    for (var k = 0; k <= 4; k++) { var v = Math.ceil(mx * k / 4), y = T + (H - T - B) * (1 - v / Math.max(1, Math.ceil(mx / 4) * 4)); g += '<line x1="' + L + '" x2="' + (W - 6) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end" class="tk" fill="var(--muted)">' + num(v) + '</text>'; }
     var top = Math.max(1, Math.ceil(mx / 4) * 4), every = Math.max(1, Math.ceil(n / 14));
     labels.forEach(function (lb, i) {
       var x = L + i * bw + Math.min(3, bw * 0.15), w = Math.max(2, bw - Math.min(6, bw * 0.3)), acc = 0;
       parts.forEach(function (p) { var v = p.vals[i]; if (!v) return; var hh = (H - T - B) * v / top, y = T + (H - T - B) - (H - T - B) * (acc + v) / top; acc += v; g += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + Math.max(1, hh - 1) + '" rx="2" fill="' + p.color + '"' + (p.opacity ? ' fill-opacity="' + p.opacity + '"' : '') + '/>'; });
-      if (i % every === 0) g += '<text x="' + (x + w / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--muted)">' + trShort(lb) + '</text>';
+      if (i % every === 0) g += '<text x="' + (x + w / 2) + '" y="' + (H - 8) + '" text-anchor="middle" class="tk" fill="var(--muted)">' + trShort(lb) + '</text>';
       g += '<rect class="hb" data-i="' + i + '" x="' + (L + i * bw) + '" y="' + T + '" width="' + bw + '" height="' + (H - T - B) + '" fill="transparent"/>';
     });
     var svg = h('div'); svg.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + title + '" style="width:100%;height:auto;display:block">' + g + '</svg>';
@@ -760,7 +765,7 @@
       r.addEventListener('mousemove', function (ev) { var i = Number(r.getAttribute('data-i')), b = wrap.getBoundingClientRect(); trTip(wrap, '<b>' + monthLabel(labels[i]) + '</b>' + parts.map(function (p) { return '<div><i style="background:' + p.color + '"></i>' + p.name + ': <b>' + num(p.vals[i]) + '</b></div>'; }).join(''), ev.clientX - b.left, ev.clientY - b.top); });
       r.addEventListener('mouseleave', function () { trTip(wrap, null); });
     });
-    wrap.appendChild(svg);
+    wrap.appendChild(svg); trFit(svg.firstChild);
     wrap.appendChild(h('details', { class: 'trtab' }, h('summary', {}, 'Table view'), h('div', { class: 'tw' }, h('table', {}, h('thead', {}, h('tr', {}, [h('th', {}, 'Month')].concat(parts.map(function (p) { return h('th', {}, p.name); })))), h('tbody', {}, labels.map(function (lb, i) { return h('tr', {}, [h('td', {}, monthLabel(lb))].concat(parts.map(function (p) { return h('td', {}, num(p.vals[i])); }))); }))))));
     return wrap;
   }
