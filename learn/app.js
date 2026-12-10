@@ -577,8 +577,9 @@
     if (S.sub === 'performance') return PAGES.platforms(box);
     if (S.sub === 'elearning' || S.sub === 'enrichment') return platformPage(box, S.sub);
     var tab = S.accTab || 'enrollments';
-    var tabsBar = h('div', { class: 'tabs' }, [['enrollments', 'All enrollments'], ['certificates', 'Certificates and validity']].map(function (x) { return h('button', { class: tab === x[0] ? 'on' : '', onclick: function () { S.accTab = x[0]; render(); } }, x[1]); }));
+    var tabsBar = h('div', { class: 'tabs' }, [['enrollments', 'All enrollments'], ['certificates', 'Certificates and validity'], ['trends', 'Trends and progress']].map(function (x) { return h('button', { class: tab === x[0] ? 'on' : '', onclick: function () { S.accTab = x[0]; render(); } }, x[1]); }));
     if (tab === 'enrollments') return enrollView(box, tabsBar);
+    if (tab === 'trends') return trendsView(box, tabsBar);
     box.appendChild(head(t('academies') + ' · Accreditation', 'The newest certificate of each person in each path (School, Teacher, Admin) decides validity for 3 years. While it is valid, that person\'s older certificates count as valid too. Use Certificate = Newest achievement for one row per person and path.', [h('button', { class: 'btn', onclick: function () { api('export', { dataset: 'certs', filter: cleanF(st.f) }).then(function (r) { csv(exportCols(r, 'certs', CERT_COLS), 'certificates'); }).catch(function (e) { toast(e.message, true); }); } }, t('export') + ' (filtered)'), h('button', { class: 'btn', onclick: function () { api('export', { dataset: 'certs', filter: cleanF(st.f) }).then(function (r) { xlsx(exportCols(r, 'certs', CERT_COLS), 'certificates'); }).catch(function (e) { toast(e.message, true); }); } }, 'Excel (filtered)')]));
     var st = S.certState = S.certState || { page: 1, f: {}, period: '' };
     if (S.search) { st.f.q = S.search; S.search = null; st.page = 1; }
@@ -656,6 +657,162 @@
     return h('div', { class: 'card', style: 'margin-bottom:12px' }, h('b', {}, 'Nothing is linked to ' + S.user.name + ' yet'), h('p', { class: 'sub', style: 'margin:6px 0 0' }, 'Records reach a supervisor through the CRM: the client\'s "Assigned To" must match this name, and its School Group ID must match the platform group. Ask an admin to check the Clients tab and run the pipeline again.'));
   }
   var ENR_STATES = ['Certified', 'Passed, no certificate', 'In progress', 'Enrolled'];
+  /** Accreditation trends: how certificates and enrollments move month by month (one request, charts drawn here). */
+  var TR_COL = { Overall: 'var(--text)', School: 'var(--p-school)', Teacher: 'var(--p-teacher)', Admin: 'var(--p-admin)' };
+  var TR_DASH = { Overall: '', School: '', Teacher: '6 3', Admin: '2 3' };
+  function trFill(list, from, to) {
+    var by = {}; list.forEach(function (x) { by[x.m] = x; });
+    var keys = Object.keys(by).sort(); if (!keys.length) return [];
+    var a = from || keys[0], b = to || keys[keys.length - 1], out = [], y = Number(a.slice(0, 4)), m = Number(a.slice(5, 7));
+    while (true) { var k = y + '-' + (m < 10 ? '0' : '') + m; if (k > b || out.length > 240) break; out.push(by[k] || { m: k, total: 0, valid: 0, expired: 0, byPath: {}, enr: 0, cert: 0 }); m++; if (m > 12) { m = 1; y++; } }
+    return out;
+  }
+  function trShort(ym) { return MONTHS[Number(ym.slice(5, 7)) - 1] + (ym.slice(5, 7) === '01' ? " '" + ym.slice(2, 4) : ''); }
+  /** One shared tooltip for all trend charts. */
+  function trTip(wrap, html, x, y) {
+    var tip = wrap.querySelector('.trtip'); if (!tip) { tip = h('div', { class: 'trtip' }); wrap.appendChild(tip); }
+    if (html === null) { tip.style.display = 'none'; return; }
+    tip.innerHTML = html; tip.style.display = 'block';
+    var w = wrap.clientWidth, tw = tip.offsetWidth; tip.style.left = Math.max(4, Math.min(w - tw - 4, x + 12)) + 'px'; tip.style.top = Math.max(0, y - 10) + 'px';
+  }
+  /** Line chart with a hover crosshair. series: [{name, color, dash, vals[]}], labels: x labels. */
+  function trLine(title, note, labels, series, o) {
+    o = o || {};
+    var nar = window.innerWidth < 700, W = nar ? 380 : 760, H = nar ? 240 : 250, L = nar ? 38 : 44, R = nar ? 62 : 70, T = 14, B = 28, n = labels.length, wrap = h('div', { class: 'card trc' }), tick = o.fmt || num;
+    wrap.appendChild(h('div', { class: 'trh' }, h('b', {}, title), h('span', { class: 'sub' }, note || '')));
+    if (!n || !series.length) { wrap.appendChild(h('p', { class: 'sub' }, 'No data for this selection.')); return wrap; }
+    var mx = Math.max.apply(null, [1].concat.apply([], series.map(function (s) { return s.vals; }))), step = Math.pow(10, Math.floor(Math.log(mx) / Math.LN10)), nice = Math.ceil(mx / step) * step;
+    if (nice / step < 2) nice = step * 2; else if (nice / step > 6 && nice / step < 8) nice = step * 8;
+    var X = function (i) { return L + (n === 1 ? (W - L - R) / 2 : i * (W - L - R) / (n - 1)); }, Y = function (v) { return T + (H - T - B) * (1 - v / nice); }, g = '';
+    for (var k = 0; k <= 4; k++) { var v = nice * k / 4, y = Y(v); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + tick(v) + '</text>'; }
+    var every = Math.max(1, Math.ceil(n / (nar ? 5 : 12)));
+    labels.forEach(function (lb, i) { if (i % every === 0 || i === n - 1 && n < 14) g += '<text x="' + X(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--muted)">' + trShort(lb) + '</text>'; });
+    var ends = [];
+    series.forEach(function (s) {
+      var pts = s.vals.map(function (v, i) { return X(i) + ',' + Y(v); }).join(' ');
+      g += '<polyline fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + ' points="' + pts + '"/>';
+      if (n <= 36) s.vals.forEach(function (v, i) { g += '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="2.6" fill="' + s.color + '" stroke="var(--card)" stroke-width="2"/>'; });
+      ends.push({ s: s, y: Y(s.vals[n - 1]) });
+    });
+    ends.sort(function (a, b) { return a.y - b.y; }); for (var e = 1; e < ends.length; e++) if (ends[e].y - ends[e - 1].y < 13) ends[e].y = ends[e - 1].y + 13;
+    ends.forEach(function (x) { g += '<text x="' + (W - R + 8) + '" y="' + (x.y + 4) + '" font-size="12" fill="var(--text)">' + x.s.name + '</text>'; });
+    var svg = h('div'); svg.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + title + '" style="width:100%;height:auto;display:block">' + g + '<line class="cx" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--line2)" stroke-width="1" style="display:none"/><rect class="hit" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/></svg>';
+    var el = svg.firstChild, cx = el.querySelector('.cx'), hit = el.querySelector('.hit');
+    function at(ev) {
+      var r = el.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width, i = Math.max(0, Math.min(n - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, n - 1)))));
+      cx.setAttribute('x1', X(i)); cx.setAttribute('x2', X(i)); cx.style.display = '';
+      trTip(wrap, '<b>' + monthLabel(labels[i]) + '</b>' + series.map(function (s) { return '<div><i style="background:' + s.color + '"></i>' + s.name + ': <b>' + tick(s.vals[i]) + '</b></div>'; }).join(''), (ev.clientX - wrap.getBoundingClientRect().left), (ev.clientY - wrap.getBoundingClientRect().top));
+    }
+    hit.addEventListener('mousemove', at); hit.addEventListener('mouseleave', function () { cx.style.display = 'none'; trTip(wrap, null); });
+    wrap.appendChild(svg);
+    wrap.appendChild(h('details', { class: 'trtab' }, h('summary', {}, 'Table view'), h('div', { class: 'tw' }, h('table', {}, h('thead', {}, h('tr', {}, [h('th', {}, 'Month')].concat(series.map(function (s) { return h('th', {}, s.name); })))), h('tbody', {}, labels.map(function (lb, i) { return h('tr', {}, [h('td', {}, monthLabel(lb))].concat(series.map(function (s) { return h('td', {}, tick(s.vals[i])); }))); }))))));
+    return wrap;
+  }
+  /** Stacked columns (valid over expired) per month, or a single series when only one is given. */
+  function trStack(title, note, labels, parts, o) {
+    var W = (o && o.W) || 760, H = 220, L = 40, T = 10, B = 28, n = labels.length, wrap = h('div', { class: 'card trc' });
+    wrap.appendChild(h('div', { class: 'trh' }, h('b', {}, title), h('span', { class: 'sub' }, note || '')));
+    if (!n) { wrap.appendChild(h('p', { class: 'sub' }, 'No data for this selection.')); return wrap; }
+    wrap.appendChild(h('div', { class: 'trlg' }, parts.map(function (p) { return h('span', {}, h('i', { style: 'background:' + p.color + (p.hatch ? ';background-image:repeating-linear-gradient(45deg,transparent 0 3px,rgba(255,255,255,.55) 3px 5px)' : '') }), p.name); })));
+    var tot = labels.map(function (l, i) { return parts.reduce(function (a, p) { return a + p.vals[i]; }, 0); }), mx = Math.max.apply(null, tot.concat([1])), bw = (W - L - 6) / n, g = '';
+    for (var k = 0; k <= 4; k++) { var v = Math.ceil(mx * k / 4), y = T + (H - T - B) * (1 - v / Math.max(1, Math.ceil(mx / 4) * 4)); g += '<line x1="' + L + '" x2="' + (W - 6) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + num(v) + '</text>'; }
+    var top = Math.max(1, Math.ceil(mx / 4) * 4), every = Math.max(1, Math.ceil(n / 14));
+    labels.forEach(function (lb, i) {
+      var x = L + i * bw + Math.min(3, bw * 0.15), w = Math.max(2, bw - Math.min(6, bw * 0.3)), acc = 0;
+      parts.forEach(function (p) { var v = p.vals[i]; if (!v) return; var hh = (H - T - B) * v / top, y = T + (H - T - B) - (H - T - B) * (acc + v) / top; acc += v; g += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + Math.max(1, hh - 1) + '" rx="2" fill="' + p.color + '"' + (p.opacity ? ' fill-opacity="' + p.opacity + '"' : '') + '/>'; });
+      if (i % every === 0) g += '<text x="' + (x + w / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--muted)">' + trShort(lb) + '</text>';
+      g += '<rect class="hb" data-i="' + i + '" x="' + (L + i * bw) + '" y="' + T + '" width="' + bw + '" height="' + (H - T - B) + '" fill="transparent"/>';
+    });
+    var svg = h('div'); svg.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + title + '" style="width:100%;height:auto;display:block">' + g + '</svg>';
+    svg.querySelectorAll('.hb').forEach(function (r) {
+      r.addEventListener('mousemove', function (ev) { var i = Number(r.getAttribute('data-i')), b = wrap.getBoundingClientRect(); trTip(wrap, '<b>' + monthLabel(labels[i]) + '</b>' + parts.map(function (p) { return '<div><i style="background:' + p.color + '"></i>' + p.name + ': <b>' + num(p.vals[i]) + '</b></div>'; }).join(''), ev.clientX - b.left, ev.clientY - b.top); });
+      r.addEventListener('mouseleave', function () { trTip(wrap, null); });
+    });
+    wrap.appendChild(svg);
+    wrap.appendChild(h('details', { class: 'trtab' }, h('summary', {}, 'Table view'), h('div', { class: 'tw' }, h('table', {}, h('thead', {}, h('tr', {}, [h('th', {}, 'Month')].concat(parts.map(function (p) { return h('th', {}, p.name); })))), h('tbody', {}, labels.map(function (lb, i) { return h('tr', {}, [h('td', {}, monthLabel(lb))].concat(parts.map(function (p) { return h('td', {}, num(p.vals[i])); }))); }))))));
+    return wrap;
+  }
+  /** Horizontal bars: label, valid share filled, total as the track. */
+  function trBars(title, note, rows, o) {
+    o = o || {}; var wrap = h('div', { class: 'card trc' }, h('div', { class: 'trh' }, h('b', {}, title), h('span', { class: 'sub' }, note || '')));
+    if (!rows.length) { wrap.appendChild(h('p', { class: 'sub' }, 'No data for this selection.')); return wrap; }
+    var mx = Math.max.apply(null, rows.map(function (r) { return r.total; }).concat([1]));
+    wrap.appendChild(h('div', { class: 'trb' }, rows.map(function (r) {
+      var pct = r.total ? Math.round(100 * (r.valid != null ? r.valid : 0) / r.total) : 0;
+      return h('div', { class: 'trr', title: r.name + ': ' + num(r.valid) + ' valid of ' + num(r.total) + ' (' + pct + '%)' }, h('span', { class: 'n' }, r.name),
+        h('span', { class: 'tk' }, h('span', { class: 'tt', style: 'width:' + (100 * r.total / mx) + '%' }, h('span', { class: 'vv', style: 'width:' + pct + '%;background:' + (o.color || 'var(--ok)') }))), h('span', { class: 'c' }, num(r.valid) + ' / ' + num(r.total)));
+    })));
+    return wrap;
+  }
+  function trendsView(box, tabsBar) {
+    var st = S.trState = S.trState || { f: { status: [], path: [] }, period: '', mode: 'monthly' };
+    box.appendChild(head(t('academies') + ' · Accreditation', 'How certificates and enrollments move over time. Filter by status (Valid or Expired) and by path (School, Teacher, Admin); every chart follows the filters.'));
+    var filt = h('div'), body = h('div'), seq = 0, stat = mkStatus(body);
+    function iso(d) { return d.toISOString().slice(0, 10); }
+    function setPeriod(v) {
+      st.period = v; var now = new Date(), y = now.getFullYear(), f = st.f; f.issuedFrom = ''; f.issuedTo = '';
+      if (v === '12') { var d0 = new Date(now.getFullYear(), now.getMonth() - 11, 1); f.issuedFrom = iso(new Date(d0.getTime() - d0.getTimezoneOffset() * 60000)); }
+      else if (v === 'ytd') { f.issuedFrom = y + '-01-01'; f.issuedTo = iso(now); }
+      else if (v === 'lastyear') { f.issuedFrom = (y - 1) + '-01-01'; f.issuedTo = (y - 1) + '-12-31'; }
+    }
+    function seg(label, key, opts) {
+      var cur = st.f[key] || [], isAll = !cur.length;
+      return h('div', { class: 'trseg' }, h('span', { class: 'sl' }, label), h('div', { class: 'tabs sm' }, [['', 'All']].concat(opts.map(function (o) { return [o, o]; })).map(function (o) {
+        var on = o[0] === '' ? isAll : cur.indexOf(o[0]) >= 0;
+        return h('button', { class: on ? 'on' : '', 'aria-pressed': on ? 'true' : 'false', onclick: function () { if (o[0] === '') st.f[key] = []; else { var c = (st.f[key] || []).slice(), i = c.indexOf(o[0]); if (i >= 0) c.splice(i, 1); else c.push(o[0]); st.f[key] = c.length >= opts.length ? [] : c; } buildFilters(); go(); } }, o[1]);
+      })));
+    }
+    function buildFilters() {
+      var fc = S.cache.trFacets || {};
+      function dd(key, label, opts, all) { var el = h('select', { onchange: function () { st.f[key] = el.value; go(); } }, h('option', { value: '' }, all), opts.map(function (o) { return h('option', { value: o, selected: st.f[key] === o }, o); })); return h('label', { class: 'ff' }, h('span', {}, label), el); }
+      var per = h('select', { onchange: function () { setPeriod(per.value); go(); } }, [['', 'All time'], ['12', 'Last 12 months'], ['ytd', 'This year'], ['lastyear', 'Last year']].map(function (o) { return h('option', { value: o[0], selected: (st.period || '') === o[0] }, o[1]); }));
+      var mode = h('div', { class: 'trseg' }, h('span', { class: 'sl' }, 'Line shows'), h('div', { class: 'tabs sm' }, [['monthly', 'Per month'], ['cumulative', 'Running total']].map(function (o) { return h('button', { class: st.mode === o[0] ? 'on' : '', 'aria-pressed': st.mode === o[0] ? 'true' : 'false', onclick: function () { st.mode = o[0]; buildFilters(); if (S.trData) draw(S.trData); } }, o[1]); })));
+      filt.replaceChildren(h('div', { class: 'card trf' }, seg('Status', 'status', ['Valid', 'Expired']), seg('Path', 'path', ['School', 'Teacher', 'Admin']), mode,
+        h('label', { class: 'ff' }, h('span', {}, 'Issued'), per), dd('country', 'Country', fc.countries || [], 'All countries'), dd('supervisor', 'Supervisor', fc.supervisors || [], 'All supervisors')));
+    }
+    function cum(a) { var s = 0; return a.map(function (v) { return s += v; }); }
+    function draw(d) {
+      S.trData = d; var T = d.totals, months = trFill(d.months), labels = months.map(function (x) { return x.m; }), cumul = st.mode === 'cumulative';
+      var paths = (st.f.path && st.f.path.length ? st.f.path : ['School', 'Teacher', 'Admin']).filter(function (p) { return ['School', 'Teacher', 'Admin'].indexOf(p) >= 0; });
+      var stl = (st.f.status || []).length === 1 ? st.f.status[0] : 'All';
+      function ser(name, fn) { var v = months.map(fn); return { name: name, color: TR_COL[name] || 'var(--text)', dash: TR_DASH[name] || '', vals: cumul ? cum(v) : v }; }
+      var lines = [ser('Overall', function (m) { return m.total; })];
+      if (paths.length > 1 || (st.f.path || []).length !== 1) paths.forEach(function (p) { lines.push(ser(p, function (m) { return (m.byPath[p] || {}).total || 0; })); });
+      var rate = T.total ? Math.round(100 * T.valid / T.total) : 0, last12 = months.slice(-12).reduce(function (a, m) { return a + m.total; }, 0), prev12 = months.slice(-24, -12).reduce(function (a, m) { return a + m.total; }, 0);
+      var chg = prev12 ? Math.round(100 * (last12 - prev12) / prev12) : null;
+      var expN = (d.expiring || []).filter(function (x) { var now = new Date(), a = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2), b = new Date(now.getFullYear(), now.getMonth() + 12, 1); return x.m >= a && x.m < b.getFullYear() + '-' + ('0' + (b.getMonth() + 1)).slice(-2); }).reduce(function (a, x) { return a + x.total; }, 0);
+      var tiles = [kpi('Certificates', T.total, stl === 'All' ? 'Issued in this selection' : stl + ' only'), kpi('Valid', T.valid, rate + '% of the selection'), kpi('Expired', T.expired, num(T.total ? 100 - rate : 0) + '% of the selection'),
+        kpi('Last 12 months', last12, chg === null ? 'No earlier year to compare' : (chg >= 0 ? '+' : '') + chg + '% vs the 12 months before'), kpi('Expiring in 12 months', expN, 'Valid now, due for renewal')];
+      var enrLab = trFill(d.months.filter(function (m) { return m.enr; })), enrCum = cumul;
+      var enrSeries = [{ name: 'Enrolled', color: 'var(--p-teacher)', dash: '', vals: enrLab.map(function (m) { return m.enr; }) }, { name: 'Certified', color: 'var(--ok)', dash: '6 3', vals: enrLab.map(function (m) { return m.cert; }) }];
+      if (enrCum) enrSeries.forEach(function (s) { s.vals = cum(s.vals); });
+      var ex = trFill(d.expiring || []), nowM = new Date().toISOString().slice(0, 7), exBy = {}; (d.expiring || []).forEach(function (x) { exBy[x.m] = x; });
+      var exFut = ex.filter(function (x) { return x.m >= nowM; }).slice(0, 24);
+      var sl = ['Silver', 'Gold', 'Diamond'].filter(function (k) { return d.schoolLevels && d.schoolLevels[k]; }).map(function (k) { return { name: k, total: d.schoolLevels[k].total, valid: d.schoolLevels[k].valid }; });
+      var funnel = ['Enrolled', 'In progress', 'Passed no certificate', 'Certified'].filter(function (k) { return (d.enrollStates || {})[k]; }).map(function (k) { return { name: k, total: d.enrollTotal || 0, valid: d.enrollStates[k] }; });
+      body.replaceChildren(
+        h('div', { class: 'grid g4 strip', style: 'grid-template-columns:repeat(auto-fit,minmax(170px,1fr))' }, tiles),
+        trLine('Certificates issued over time', (cumul ? 'Running total' : 'Per month') + ' by issue date. Overall plus one line per path. ' + (stl === 'All' ? 'Includes valid and expired certificates.' : 'Shows ' + stl.toLowerCase() + ' certificates only.'), labels, lines),
+        h('div', { class: 'grid g2' },
+          trStack('Valid and expired by issue month', 'Status today of the certificates issued in each month', labels, [{ name: 'Valid', color: 'var(--ok)', vals: months.map(function (m) { return m.valid; }) }, { name: 'Expired', color: 'var(--bad)', vals: months.map(function (m) { return m.expired; }), hatch: true }], { W: 480 }),
+          trStack('Valid certificates by expiry month', 'Renewal workload: when today\'s valid certificates run out', exFut.map(function (x) { return x.m; }), paths.map(function (p) { return { name: p, color: TR_COL[p], vals: exFut.map(function (x) { return (x.byPath || {})[p] || 0; }) }; }), { W: 480 })),
+        trLine('Enrollment progress', (enrCum ? 'Running total' : 'Per month') + ' by enrollment date: people who enrolled and people who became certified.', enrLab.map(function (m) { return m.m; }), enrSeries),
+        h('div', { class: 'grid g2' },
+          trBars('Enrollments by state', 'Bar = share of all enrollments in this selection', funnel, { color: 'var(--p-teacher)' }),
+          trBars('School accreditation by level', 'Valid certificates out of all issued, per level', sl, { color: 'var(--p-school)' })),
+        h('div', { class: 'grid g2' },
+          trBars('Top countries', 'Valid share of certificates issued', d.countries || []),
+          trBars('Top supervisors', 'Valid share of certificates issued', d.supervisors || [])),
+        h('p', { class: 'sub trnote' }, 'Status is as of the last data refresh. "Valid" follows the 3 year rule per person and path. Enrollment charts use the country, supervisor and path filters; Status does not apply to enrollments.'));
+    }
+    function go() {
+      var my = ++seq; stat.on('Loading trends');
+      memoApi('certTrend', { filter: cleanFilters(st.f), facets: !S.cache.trFacets }).then(function (d) {
+        if (my !== seq) return; stat.off(); if (d.facets) { S.cache.trFacets = d.facets; buildFilters(); } draw(d);
+      }).catch(function (e) { if (my !== seq) return; stat.off(); body.replaceChildren(h('div', { class: 'card' }, h('b', {}, 'Could not load trends'), h('p', { class: 'sub' }, e.message))); });
+    }
+    buildFilters(); box.appendChild(tabsBar); box.appendChild(filt); box.appendChild(stat.el); box.appendChild(body); body.appendChild(skeleton()); go();
+  }
   /** Accreditation: every enrollment (transaction), certified or not. */
   function enrollView(box, tabsBar) {
     box.appendChild(head(t('academies') + ' · Accreditation', 'Every enrollment on the Accreditation platform, whether or not the person is certified. Use the status filter to see who is certified.', [h('button', { class: 'btn', onclick: function () { api('export', { dataset: 'enrollments', filter: cleanF(st.f) }).then(function (r) { csv(exportCols(r, 'enr', ENR_COLS), 'accreditation-enrollments'); }).catch(function (e) { toast(e.message, true); }); } }, t('export') + ' (filtered)'), h('button', { class: 'btn', onclick: function () { api('export', { dataset: 'enrollments', filter: cleanF(st.f) }).then(function (r) { xlsx(exportCols(r, 'enr', ENR_COLS), 'accreditation-enrollments'); }).catch(function (e) { toast(e.message, true); }); } }, 'Excel (filtered)')]));

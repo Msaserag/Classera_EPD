@@ -400,3 +400,27 @@ body.is-busy{cursor:progress}
 .bulkbar{display:none}.bulkbar.on{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin-bottom:10px;border:1px solid var(--primary);border-radius:var(--r2,10px);background:color-mix(in srgb,var(--primary) 8%,var(--card))}
 .bulklist{list-style:none;margin:8px 0;padding:0;max-height:260px;overflow:auto}.bulklist li{padding:5px 0;border-bottom:1px solid var(--line);font-size:13.5px}.bulklist.skip li{color:var(--muted)}
 .dnav{display:flex;align-items:center;gap:10px;margin:0 36px 10px 0}.dnav .sub{flex:1;text-align:center}
+
+/* accreditation trends */
+.trf{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;margin:0 0 14px}
+.trseg{display:flex;flex-direction:column;gap:5px}
+.trseg .sl{font-size:12.5px;color:var(--muted);font-weight:600}
+.tabs.sm{margin:0;padding:2px}.tabs.sm button{padding:5px 12px;font-size:13px}
+.trc{position:relative;margin:14px 0}
+.trh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:8px}
+.trh b{font-size:15px}.trh .sub{margin:0;font-size:12.5px}
+.trtip{position:absolute;z-index:5;pointer-events:none;background:var(--card);border:1px solid var(--line2);border-radius:var(--r2);box-shadow:var(--shadow);padding:8px 11px;font-size:12.5px;white-space:nowrap;display:none}
+.trtip i,.trlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px}
+.trlg{display:flex;gap:14px;margin:0 0 6px;font-size:12.5px;color:var(--muted)}
+.trb{display:flex;flex-direction:column;gap:9px}
+.trr{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:10px;align-items:center;font-size:13px}
+.trr .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trr .tk{height:10px;background:transparent}
+.trr .tt{display:block;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.trr .vv{display:block;height:10px;border-radius:5px 0 0 5px;border-inline-end:2px solid var(--card)}
+.trr .c{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12.5px}
+.trtab{margin-top:8px;font-size:12.5px;color:var(--muted)}.trtab summary{cursor:pointer}
+.trtab .tw{max-height:240px;overflow:auto;margin-top:6px}
+.trnote{margin:6px 2px 24px}
+@media (prefers-reduced-motion:no-preference){.trc{animation:none}}
+.trf .ff{min-width:150px}
