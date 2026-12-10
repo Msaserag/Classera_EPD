@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261210-2250-10e0c5d",
+   "at": "2026-12-10T20:50:27.733Z",
+   "sha": "10e0c5d",
+   "title": "Charts: fix oversized text in line and column charts",
+   "files": [
+    {
+     "src": "shots/20261210-2250-10e0c5d/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261210-2250-10e0c5d/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261210-2250-10e0c5d/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261210-2250-10e0c5d/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261210-2250-10e0c5d/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261210-2150-e1c4c97",
    "at": "2026-12-10T19:50:12.943Z",
    "sha": "e1c4c97",
