@@ -752,7 +752,7 @@
 
   // ---------- v2.4: Training Requests page (session record, enforced steps, history, notifications)
   var REQ_REQUIRES = { 'Rejected': ['_note'], 'Under review': ['trainer'], 'Scheduled': ['meetingLink', 'inviteSent'], 'Delivered': ['actualAttendees'], 'Closed': ['surveyDone'] };
-  var SESSION_UI = [['meetingLink', 'Meeting link (the join link attendees use)', 'url'], ['materialLink', 'Training material (SharePoint link for this session)', 'url'], ['inviteSent', 'Calendar invite sent to Mahmoud Serag and Dr. Reham', 'check'], ['recordingNote', 'Recording note (where it is saved, or why it was not recorded)', 'note'], ['actualAttendees', 'Actual attendees', 'number'], ['surveyDone', 'Survey filled in during the session and followed up', 'check']];
+  var SESSION_UI = [['meetingLink', 'Meeting link (the join link attendees use)', 'url'], ['inviteSent', 'Calendar invite sent to Mahmoud Serag and Dr. Reham', 'check'], ['recordingNote', 'Recording note (where it is saved, or why it was not recorded)', 'note'], ['actualAttendees', 'Actual attendees', 'number'], ['surveyDone', 'Survey filled in during the session and followed up', 'check']];
   var REQ_FIELD_NAME = { trainer: 'Trainer' };
   /** What the supervisor still has to enter before the request can move on. The request simply stays where it is until this list is empty. */
   var NEXT_STEP = { 'Approved': 'Scheduled', 'Scheduled': 'Delivered', 'Delivered': 'Closed' }, SHORT = { meetingLink: 'meeting link', inviteSent: 'invite sent', actualAttendees: 'actual attendees', surveyDone: 'survey follow-up' };
@@ -760,7 +760,7 @@
     var nx = NEXT_STEP[r.status]; if (!nx) return [];
     return (REQ_REQUIRES[nx] || []).filter(function (k) { var v = r[k]; return k === 'inviteSent' || k === 'surveyDone' ? v !== 'Yes' : k === 'actualAttendees' ? !(Number(v) >= 1) : String(v == null ? '' : v).trim() === ''; }).map(function (k) { return SHORT[k] || k; });
   }
-  var REQ_LABELS = [['client', 'Client'], ['country', 'Country'], ['audience', 'Audience'], ['attendees', 'Expected attendees'], ['mode', 'Delivery mode'], ['language', 'Language'], ['preferredStart', 'Preferred Training Date'], ['hours', 'Duration (hours)'], ['requestedBy', 'Requested by'], ['supervisor', 'Supervisor'], ['noticeOk', '72h and 3 working days notice met'], ['exceptionReason', 'Exception reason'], ['approver', 'Approver'], ['approvalNote', 'Approval note'], ['materialLink', 'Training material'], ['createdAt', 'Created'], ['updatedAt', 'Last update']];
+  var REQ_LABELS = [['client', 'Client'], ['country', 'Country'], ['audience', 'Audience'], ['attendees', 'Expected attendees'], ['mode', 'Delivery mode'], ['language', 'Language'], ['preferredStart', 'Preferred Training Date'], ['hours', 'Duration (hours)'], ['requestedBy', 'Requested by'], ['supervisor', 'Supervisor'], ['noticeOk', '72h and 3 working days notice met'], ['exceptionReason', 'Exception reason'], ['approver', 'Approver'], ['approvalNote', 'Approval note'], ['createdAt', 'Created'], ['updatedAt', 'Last update']];
   var ACT_LABEL = { trainer_set: 'Trainer chosen', request_created: 'Request created', request_updated: 'Request edited', session_updated: 'Session details updated' };
   function linkOrText(v) { v = v == null ? '' : String(v); return /^https:\/\//i.test(v) ? h('a', { href: v, target: '_blank', rel: 'noopener noreferrer' }, v.length > 48 ? v.slice(0, 45) + '...' : v) : v; }
   /** Trainers to choose from (Config key trainers, or the active Admins). Loaded once per sign in; supervisors can read it too, they choose the trainer on the request. */
@@ -795,11 +795,11 @@
   }
   function formsPanel() {
     var sv = CFG.SURVEY_URL, at = CFG.ATTENDANCE_URL, kit = CFG.TRAINING_KIT_URL;
-    function row(label, url, note) {
-      return h('div', { class: 'frm' }, h('b', {}, label), url ? h('span', { style: 'display:inline-flex;gap:6px' }, h('a', { class: 'btn p', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Open'), h('button', { class: 'btn', onclick: function () { if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }); } }, 'Copy link')) : h('span', { class: 'tag warn' }, 'Coming soon'), h('small', {}, note));
+    function row(label, url, note, sheet) {
+      return h('div', { class: 'frm' }, h('b', {}, label), url ? h('span', { style: 'display:inline-flex;gap:6px;flex-wrap:wrap' }, h('a', { class: 'btn p', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Open'), sheet && lvl() >= 40 ? h('a', { class: 'btn', href: sheet, target: '_blank', rel: 'noopener noreferrer', title: 'Excel responses, view only' }, 'View responses') : null, h('button', { class: 'btn', onclick: function () { if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }); } }, 'Copy link')) : h('span', { class: 'tag warn' }, 'Coming soon'), h('small', {}, note));
     }
     return h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'Session forms and training kit'), h('p', { class: 'sub' }, 'Share the two forms with every session. Both are filled in during the session. Follow up on the survey after it. The training kit holds the material.'),
-      h('div', { class: 'frmgrid' }, row('Attendance form', at, at ? 'Fill in during the session' : 'Will be added here soon. Until then, enter the actual number of attendees on the request.'), row('Session survey', sv, 'Attendees fill it in during the session. Follow up after it.'), row('Classera PS Training Kit', kit, 'All training material on SharePoint. Add the link of this session\'s material on the request.')));
+      h('div', { class: 'frmgrid' }, row('Attendance form', at, at ? 'Fill in during the session' : 'Will be added here soon. Until then, enter the actual number of attendees on the request.', CFG.ATTENDANCE_SHEET_URL), row('Session survey', sv, 'Attendees fill it in during the session. Follow up after it.', CFG.SURVEY_SHEET_URL), row('Classera PS Training Kit', kit, 'All training material on SharePoint, in one place.')));
   }
   /** v3.10: every column of the request can be shown. The default set is what people need day to day; the rest is one click away under Columns. */
   function fmtStart(r) { return String(r.preferredStart || '').replace('T', ' '); }
@@ -813,7 +813,7 @@
     { id: 'attn', h: 'Attention', k: 'flag', f: function (r) { var p = pendingItems(r); return r.flag ? h('span', { class: 'tag warn' }, r.flag) : (p.length ? h('span', { class: 'tag', title: 'The supervisor still has to enter this before the request can move on' }, 'Pending: ' + p.join(', ')) : ''); } },
     { id: 'by', h: 'Requested by', k: 'requestedBy', def: false }, { id: 'created', h: 'Created', k: 'createdAt', def: false }, { id: 'updated', h: 'Last update', k: 'updatedAt', def: false },
     { id: 'approver', h: 'Approver', k: 'approver', def: false }, { id: 'exc', h: 'Exception reason', k: 'exceptionReason', def: false }, { id: 'survey', h: 'Survey followed up', k: 'surveyDone', def: false },
-    { id: 'meet', h: 'Meeting link', k: 'meetingLink', def: false, f: function (r) { return linkOrText(r.meetingLink); } }, { id: 'mat', h: 'Training material', k: 'materialLink', def: false, f: function (r) { return linkOrText(r.materialLink); } }
+    { id: 'meet', h: 'Meeting link', k: 'meetingLink', def: false, f: function (r) { return linkOrText(r.meetingLink); } }
   ];
   function rqSort(list, so) {
     var re = /^-?\d+(\.\d+)?$/;
@@ -947,9 +947,8 @@
   }
   function requestDetail(r) {
     var note = h('input', { placeholder: 'Note (needed to reject, optional otherwise)' }), err = h('div', { class: 'err', style: 'color:var(--bad)' }), canEdit = lvl() >= 80 || (lvl() >= 40 && ['Approved', 'Scheduled', 'Delivered'].indexOf(r.status) >= 0), next = FLOW[r.status] || [], inputs = {}, pend = pendingItems(r);
-    var showMat = ['Scheduled', 'Delivered'].indexOf(r.status) >= 0;
-    var sum = h('div', { class: 'dgrid' }, REQ_LABELS.filter(function (x) { return r[x[0]] !== '' && r[x[0]] != null && !(x[0] === 'materialLink' && showMat); }).map(function (x) { return h('div', { class: 'dk' }, h('small', {}, x[1]), h('span', {}, x[0] === 'preferredStart' ? String(r[x[0]]).replace('T', ' ') : linkOrText(r[x[0]]))); }));
-    var sess = h('div', { class: 'dgrid' }, SESSION_UI.filter(function (x) { return x[0] !== 'materialLink' || showMat; }).map(function (x) {
+        var sum = h('div', { class: 'dgrid' }, REQ_LABELS.filter(function (x) { return r[x[0]] !== '' && r[x[0]] != null; }).map(function (x) { return h('div', { class: 'dk' }, h('small', {}, x[1]), h('span', {}, x[0] === 'preferredStart' ? String(r[x[0]]).replace('T', ' ') : linkOrText(r[x[0]]))); }));
+    var sess = h('div', { class: 'dgrid' }, SESSION_UI.map(function (x) {
       var k = x[0], v = r[k] == null ? '' : r[k], el;
       if (!canEdit) return h('div', { class: 'dk' }, h('small', {}, x[1]), h('span', {}, v === '' ? '-' : linkOrText(v)));
       if (x[2] === 'check') { el = h('input', { type: 'checkbox', style: 'width:auto', checked: v === 'Yes' }); inputs[k] = el; return h('label', { class: 'dk chk' }, el, x[1]); }
@@ -1125,7 +1124,7 @@
     var sp = document.createElement('div'); sp.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Requests per month" style="width:100%;height:auto;display:block">' + out + '</svg>'; return sp;
   }
   function rdCsv(rows) {
-    var cols = ['id', 'createdAt', 'client', 'country', 'platform', 'audience', 'attendees', 'mode', 'language', 'preferredStart', 'hours', 'supervisor', 'status', 'trainer', 'noticeOk', 'actualAttendees', 'surveyDone', 'materialLink'];
+    var cols = ['id', 'createdAt', 'client', 'country', 'platform', 'audience', 'attendees', 'mode', 'language', 'preferredStart', 'hours', 'supervisor', 'status', 'trainer', 'noticeOk', 'actualAttendees', 'surveyDone'];
     var q = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var txt = '﻿' + cols.join(',') + '\n' + rows.map(function (r) { return cols.map(function (c) { return q(r[c]); }).join(','); }).join('\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = 'training-requests.csv'; document.body.appendChild(a); a.click(); a.remove();
