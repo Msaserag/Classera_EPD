@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261210-1237-74f9ca3",
+   "at": "2026-12-10T10:37:07.334Z",
+   "sha": "74f9ca3",
+   "title": "Requests: bulk status actions",
+   "files": [
+    {
+     "src": "shots/20261210-1237-74f9ca3/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261210-1237-74f9ca3/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261210-1237-74f9ca3/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261210-1237-74f9ca3/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261210-1237-74f9ca3/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261210-1234-7d58cff",
    "at": "2026-12-10T10:34:21.615Z",
    "sha": "7d58cff",
