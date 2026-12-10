@@ -13,7 +13,7 @@ window.PSHUB = {
   // SharePoint folder with all the training material (Classera PS Training Kit). Shown on the Training Requests page.
   TRAINING_KIT_URL: "https://classerasa.sharepoint.com/:f:/s/PartnerSuccess/IgCMkTiZV83nSZnn_L23KbquAfmgY0rSGB8EFA_W61oGhyQ?e=egiAky",
   // PS Hub Assistant (Spark). Paste the /exec URL of the assistant Apps Script project to turn it on. Leave empty to keep it off.
-  ASSISTANT_URL: "https://script.google.com/macros/s/AKfycbzAAO4ngFqJ59ti-Pk90Af0FYSfutVrA9re6FMr4J5etAUFH7Od-E1qWiV3edlxFeet/exec",
+  ASSISTANT_URL: "",
   // WhatsApp number shown on escalations. Digits only with the country code (optional).
   ASSISTANT_WA: "",
   RECAPTCHA_SITE_KEY: "6LcdfSEuAAAAAEOTJmiZBRGIp_hVn2LIrVhK9ig3" // paste the reCAPTCHA v2 site key here to show the CAPTCHA on login
