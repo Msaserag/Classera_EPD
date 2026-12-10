@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261210-1721-20928f8",
+   "at": "2026-12-10T15:21:35.476Z",
+   "sha": "20928f8",
+   "title": "Accreditation, eLearning and Enrichment: period cards, trends, funnel, expiry filter (includes #34)",
+   "files": [
+    {
+     "src": "shots/20261210-1721-20928f8/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261210-1721-20928f8/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261210-1721-20928f8/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261210-1721-20928f8/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261210-1721-20928f8/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261210-1444-b0ac4ef",
    "at": "2026-12-10T12:44:22.166Z",
    "sha": "b0ac4ef",
