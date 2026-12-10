@@ -424,3 +424,10 @@ body.is-busy{cursor:progress}
 .trnote{margin:6px 2px 24px}
 @media (prefers-reduced-motion:no-preference){.trc{animation:none}}
 .trf .ff{min-width:150px}
+.trc svg{--k:1}
+.trc svg text{font-size:calc(12px * var(--k));font-family:inherit}
+.trc svg text.tk{font-size:calc(11.5px * var(--k))}
+.trc svg text.lb{font-size:calc(13px * var(--k))}
+.trc svg polyline{stroke-width:calc(2.2px * var(--k))}
+.trc svg circle{r:calc(3px * var(--k));stroke-width:calc(2px * var(--k))}
+.trc svg line{stroke-width:calc(1px * var(--k))}
