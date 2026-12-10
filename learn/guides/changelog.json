@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261210-2254-2b3f71d",
+   "at": "2026-12-10T20:54:07.063Z",
+   "sha": "2b3f71d",
+   "title": "Assistant v1.1: settings page, knowledge editor, question log, feedback",
+   "files": [
+    {
+     "src": "shots/20261210-2254-2b3f71d/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261210-2254-2b3f71d/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261210-2254-2b3f71d/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261210-2254-2b3f71d/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261210-2254-2b3f71d/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261210-2250-10e0c5d",
    "at": "2026-12-10T20:50:27.733Z",
    "sha": "10e0c5d",
