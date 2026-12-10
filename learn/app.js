@@ -10,8 +10,8 @@
   var PATH_NOTE = { Teacher: 'Teacher accreditation program', Admin: 'System administrator program', School: 'School program: Silver, Gold, Diamond Tech School', Other: 'Activation supervisor and trainer' };
 
   var I18N = {
-    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Events', clients: 'Clients', requests: 'Training Requests', reqdash: 'Requests Dashboard', actions: 'Actions', reports: 'Reports', users: 'Users', settings: 'Settings', usage: 'Usage', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
-    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'الفعاليات', clients: 'العملاء', requests: 'طلبات التدريب', reqdash: 'لوحة الطلبات', actions: 'الإجراءات', reports: 'التقارير', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
+    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Events', clients: 'Clients', requests: 'Training Requests', reqdash: 'Requests Dashboard', actions: 'Actions', reports: 'Reports', users: 'Users', settings: 'Settings', usage: 'Usage', assistant: 'Assistant', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
+    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'الفعاليات', clients: 'العملاء', requests: 'طلبات التدريب', reqdash: 'لوحة الطلبات', actions: 'الإجراءات', reports: 'التقارير', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', assistant: 'المساعد', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
   };
   var S = { token: null, user: null, real: null, viewAs: null, theme: 'dark', lang: 'en', route: 'dashboard', cache: {}, collapsed: false };
   function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) || I18N.en[k] || k; }
@@ -208,7 +208,7 @@
   function vis(n) { return !isHidden(n) || showDev(n); }
   function linkOk(l) { var u = String(l.url || ''); if (u.charAt(0) !== '#') return true; return vis(u.replace(/^#\//, '').split('/')[0]); }
   function showDev(n) { return isHidden(n) && S.real && S.real.role === 'Super Admin' && !S.viewAs; }
-  var NAV = [['dashboard'], ['events'], ['academies'], ['clients'], ['requests'], ['reqdash'], ['actions'], ['reports'], ['users'], ['usage'], ['settings']];
+  var NAV = [['dashboard'], ['events'], ['academies'], ['clients'], ['requests'], ['reqdash'], ['actions'], ['reports'], ['users'], ['usage'], ['assistant'], ['settings']];
   var ICON = {
     dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
     platforms: '<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>',
@@ -222,6 +222,7 @@
     reports: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/>',
     usage: '<path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/>',
+    assistant: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
     eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>', refresh: '<path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/>', chev: '<path d="m9 6 6 6-6 6"/>'
@@ -230,7 +231,7 @@
   function svgIcon(n) { var sp = document.createElement('span'); sp.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;display:block">' + (ICON[n] || '') + '</svg>'; return sp.firstChild; }
   function shell() {
     var counts = S.cache.counts || {};
-    var side = h('nav', { class: 'side' }, NAV.filter(function (n) { return (n[0] !== 'users' || lvl() >= 80) && (n[0] !== 'reqdash' || lvl() >= 60) && (n[0] !== 'usage' || (S.real && S.real.role === 'Super Admin' && !S.viewAs)) && (!isHidden(n[0]) || showDev(n[0])); }).map(function (n) {
+    var side = h('nav', { class: 'side' }, NAV.filter(function (n) { return (n[0] !== 'users' || lvl() >= 80) && (n[0] !== 'reqdash' || lvl() >= 60) && ((n[0] !== 'usage' && n[0] !== 'assistant') || (S.real && S.real.role === 'Super Admin' && !S.viewAs)) && (!isHidden(n[0]) || showDev(n[0])); }).map(function (n) {
       var badge = n[0] === 'requests' && counts.req ? h('span', { class: 'n', style: 'background:var(--active)' }, counts.req) : n[0] === 'actions' && counts.overdue ? h('span', { class: 'n' }, counts.overdue) : null;
       var link = h('a', { href: '#/' + (n[0] === 'academies' ? 'academies/accreditation' : n[0]), class: (S.route === n[0] ? 'on' : '') + (isHidden(n[0]) ? ' devhidden' : ''), title: isHidden(n[0]) ? 'Hidden from the team (HIDE_TABS in config.js)' : null }, icon(n[0]), h('span', { class: 'l' }, t(n[0])), badge);
       if (n[0] !== 'academies') return link;
@@ -1402,6 +1403,179 @@
           h('div', {}, h('div', { style: 'font-size:34px;font-weight:700' }, d.count ? d.avg.toFixed(2) + ' / 5' : '-'), h('p', { class: 'sub' }, d.count + ' response' + (d.count === 1 ? '' : 's') + (d.byMonth.length ? ' · latest month ' + d.byMonth[d.byMonth.length - 1].month + ': ' + d.byMonth[d.byMonth.length - 1].avg.toFixed(2) : '')), h('div', { style: 'display:flex;flex-direction:column;gap:6px;margin-top:8px' }, dist)),
           h('div', {}, h('h4', {}, 'Latest comments'), d.recent.length ? h('div', { style: 'display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto' }, d.recent.slice(0, 20).map(function (x) { return h('div', { style: 'border-top:1px solid var(--line);padding-top:6px;font-size:13px' }, h('b', {}, FACES[x.rating - 1] + ' ' + x.rating + '/5'), ' ', h('span', { class: 'sub' }, x.user + ' · ' + String(x.at).slice(0, 10)), h('div', {}, x.comment)); })) : h('p', { class: 'sub' }, 'No comments yet.'))));
     }).catch(function (e) { card.replaceChildren(h('h3', {}, 'User satisfaction'), h('p', { class: 'sub' }, /Unknown action/i.test(e.message) ? 'Update the backend to v3.9 to collect feedback.' : e.message)); });
+  }
+
+  // ---------- v1.1: Assistant control page (Super Admin only). Talks to the assistant backend (ASSISTANT_URL), not to the Hub API.
+  function aapi(action, params) {
+    if (!CFG.ASSISTANT_URL) return Promise.reject(new Error('ASSISTANT_URL is empty in config.js, so this page cannot reach the assistant.'));
+    busy(1);
+    return fetch(CFG.ASSISTANT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action, token: S.token }, params || {})), redirect: 'follow' })
+      .then(function (r) { return r.json(); }, function () { throw new Error('Could not reach the assistant. Check the connection.'); })
+      .then(function (j) {
+        if (!j || j.ok === false) { var m = (j && j.error) || 'Request failed'; if (/Unknown action/i.test(m)) m = 'The assistant backend is older than v1.1. Paste the new Chatbot.gs and deploy a new version.'; throw new Error(m); }
+        return j;
+      })
+      .then(function (d) { busy(-1); return d; }, function (e) { busy(-1); throw e; });
+  }
+  var AS_CATS = { hub_howto: 'Using the Hub', requests_process: 'Training requests', platforms_data: 'Platforms and data', access: 'Access', bug: 'Bug', data: 'Data issue', feature: 'Suggestion', out_of_scope: 'Not answered', ai_error: 'AI error' };
+  function asCat(c) { var bad = c === 'ai_error', warn = ['access', 'bug', 'data', 'feature', 'out_of_scope'].indexOf(c) >= 0; return h('span', { class: 'tag ' + (bad ? 'bad' : warn ? 'warn' : 'ok') }, AS_CATS[c] || c); }
+  function asWhen(iso) { return iso ? String(iso).replace('T', ' ').slice(0, 16) : '-'; }
+  function asCheck(label, checked, hint) { var cb = h('input', { type: 'checkbox', style: 'width:auto;margin-inline-end:8px' }); cb.checked = !!checked; return { el: h('label', { style: 'display:flex;align-items:flex-start;gap:0;margin:8px 0;color:var(--text);font-size:14px;cursor:pointer' }, cb, h('span', {}, label, hint ? h('div', { class: 'sub', style: 'font-size:12.5px;line-height:1.4;margin-top:3px' }, hint) : null)), cb: cb }; }
+  function asBars(list, key, labelKey, fmt) {
+    var mx = Math.max.apply(null, list.map(function (x) { return x[key]; }).concat([1]));
+    return h('div', { style: 'display:flex;flex-direction:column;gap:6px' }, list.map(function (x) {
+      return h('div', { style: 'display:flex;align-items:center;gap:8px;font-size:13px' }, h('span', { style: 'width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', title: String(fmt ? fmt(x[labelKey]) : x[labelKey]) }, fmt ? fmt(x[labelKey]) : String(x[labelKey])),
+        h('div', { style: 'flex:1;background:var(--line);border-radius:6px;height:10px;overflow:hidden' }, h('i', { style: 'display:block;height:100%;width:' + Math.round(x[key] / mx * 100) + '%;background:var(--accent, #1f8a9e)' })), h('b', { style: 'width:40px;text-align:end' }, String(x[key])));
+    }));
+  }
+  function asDaily(list) {
+    var ns = 'http://www.w3.org/2000/svg', W = 640, H = 120, pad = 22, n = list.length, mx = Math.max.apply(null, list.map(function (x) { return x.n; }).concat([1])), bw = (W - pad) / n;
+    var svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Questions per day'); svg.setAttribute('style', 'width:100%;height:auto;display:block');
+    function add(tag, attrs, text) { var e = document.createElementNS(ns, tag); Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (text != null) e.textContent = text; svg.appendChild(e); return e; }
+    list.forEach(function (x, i) { var bh = Math.round((H - 26) * x.n / mx); var r = add('rect', { x: pad + i * bw + 1, y: H - 18 - bh, width: Math.max(1, bw - 2), height: Math.max(bh, x.n ? 1 : 0), rx: 2, fill: 'var(--accent, #1f8a9e)' }); r.appendChild(document.createElementNS(ns, 'title')).textContent = x.d + ': ' + x.n; });
+    add('text', { x: pad, y: H - 4, 'font-size': 10, fill: 'var(--muted)' }, list[0].d.slice(5)); add('text', { x: W - 2, y: H - 4, 'font-size': 10, 'text-anchor': 'end', fill: 'var(--muted)' }, list[n - 1].d.slice(5)); add('text', { x: 0, y: 10, 'font-size': 10, fill: 'var(--muted)' }, String(mx));
+    return svg;
+  }
+  function asCsv(rows, cols, name) {
+    var q = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var txt = '﻿' + cols.map(function (c) { return q(c.h); }).join(',') + '\n' + rows.map(function (r) { return cols.map(function (c) { return q(c.f ? c.f(r) : r[c.k]); }).join(','); }).join('\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  PAGES.assistant = function (box) {
+    if (!(S.real && S.real.role === 'Super Admin' && !S.viewAs)) { box.appendChild(h('div', { class: 'empty' }, 'Not allowed for your role')); return; }
+    var tab = S.asTab || 'settings';
+    box.appendChild(head(t('assistant'), 'Control the Hub assistant: switch it on or off, who can use it, what it knows, and what people ask. Super Admin only.'));
+    box.appendChild(h('div', { class: 'tabs' }, [['settings', 'Settings'], ['knowledge', 'Knowledge'], ['questions', 'Questions'], ['insights', 'Insights']].map(function (x) { return h('button', { class: tab === x[0] ? 'on' : '', onclick: function () { S.asTab = x[0]; render(true); } }, x[1]); })));
+    var body = h('div'); box.appendChild(body);
+    ({ settings: asSettings, knowledge: asKnowledge, questions: asQuestions, insights: asInsights })[tab](body);
+  };
+
+  function asSettings(body) {
+    var ph = skeleton(); body.appendChild(ph);
+    aapi('adm_get').then(function (d) { ph.remove(); draw(d); }).catch(fail(body, ph));
+    function draw(d) {
+      var st = d.settings, mode = st.mode, f = {};
+      function txt(k, ph2, max) { var e = h('input', { value: st[k] || '', placeholder: ph2 || '', maxlength: max || 60 }); f[k] = e; return e; }
+      function area(k, rows, max, ph2) { var e = h('textarea', { rows: String(rows), maxlength: String(max), placeholder: ph2 || '' }); e.value = st[k] || ''; f[k] = e; return e; }
+      function num2(k) { var e = h('input', { type: 'number', min: '0', value: st[k] }); f[k] = e; return e; }
+      var segs = [['off', 'Off', 'Hidden for everyone'], ['maintenance', 'Maintenance', 'Visible, shows your notice'], ['on', 'On', 'Working']];
+      var segEls = segs.map(function (x) { return h('button', { type: 'button', class: (mode === x[0] ? 'on ' : '') + 'm-' + x[0], 'aria-pressed': mode === x[0] ? 'true' : 'false', title: x[2], onclick: function () { mode = x[0]; segEls.forEach(function (b, i) { b.classList.toggle('on', segs[i][0] === mode); b.setAttribute('aria-pressed', segs[i][0] === mode ? 'true' : 'false'); }); segNote.textContent = segs.filter(function (y) { return y[0] === mode; })[0][2]; } }, x[1]); });
+      var segNote = h('span', { class: 'sub', style: 'margin-inline-start:10px' }, segs.filter(function (y) { return y[0] === mode; })[0][2]);
+      var roleCbs = d.roles.map(function (r) { return asCheck(r, String(st.roles).split(',').indexOf(r) >= 0); });
+      var guest = asCheck('Visitors before sign in', st.guest_enabled === 'true', 'Sign in help only. No AI answers, the request goes to you.');
+      var em = asCheck('Email me when a question is escalated', st.email_enabled === 'true', 'The row is always saved in the Escalations tab, with or without email.');
+      var lg = asCheck('Save every question with the person\'s name', st.log_questions === 'true', 'Shown in the Questions tab. The assistant tells people their questions are saved.');
+      var T = d.today, err = h('div', { class: 'err' });
+      var save = h('button', { class: 'btn p', onclick: function () {
+        err.textContent = '';
+        var v = { mode: mode, guest_enabled: guest.cb.checked, email_enabled: em.cb.checked, log_questions: lg.cb.checked, roles: d.roles.filter(function (r, i) { return roleCbs[i].cb.checked; }).join(',') };
+        ['notify_email', 'daily_cap', 'email_cap', 'guest_cap', 'hourly_user', 'bot_name', 'bot_name_ar', 'wa', 'welcome_en', 'welcome_ar', 'maint_en', 'maint_ar', 'extra'].forEach(function (k) { v[k] = f[k].value; });
+        save.disabled = true;
+        aapi('adm_set', { values: v }).then(function (r) { save.disabled = false; toast('Saved. People see the change within a minute.'); body.replaceChildren(); draw(Object.assign({}, d, { settings: r.settings })); }).catch(function (e) { save.disabled = false; err.textContent = e.message; });
+      } }, 'Save settings');
+      body.appendChild(h('div', { class: 'grid g2' },
+        h('div', { class: 'card' }, h('h3', {}, 'Status'), h('div', { class: 'tabs sm', style: 'margin:0' }, segEls), segNote,
+          h('p', { class: 'sub' }, 'Off hides the assistant for everyone straight away. Maintenance keeps the icon and shows your notice. The code stays in the Hub either way.'),
+          h('h3', { style: 'margin-top:18px' }, 'Who can use it'), h('div', { class: 'f' }, roleCbs.map(function (x) { return x.el; }), guest.el)),
+        h('div', { class: 'card' }, h('h3', {}, 'Emails and logging'), h('div', { class: 'f' }, em.el, h('label', {}, 'Send escalation emails to'), txt('notify_email', d.scriptEmail ? 'Empty = the address in the Script properties' : 'Email address', 120), lg.el),
+          h('h3', { style: 'margin-top:18px' }, 'Limits'), h('div', { class: 'f' }, h('div', { class: 'two' }, h('div', {}, h('label', {}, 'AI answers per day (today ' + T.ai + ')'), num2('daily_cap')), h('div', {}, h('label', {}, 'Emails per day (today ' + T.email + ')'), num2('email_cap'))), h('div', { class: 'two' }, h('div', {}, h('label', {}, 'Visitor requests per day (today ' + T.guest + ')'), num2('guest_cap')), h('div', {}, h('label', {}, 'Questions per person per hour'), num2('hourly_user')))),
+          h('p', { class: 'sub', style: 'margin-top:14px' }, 'Model: ' + d.model + ' (set in the Script properties). Backend v' + d.version + '.'))));
+      body.appendChild(h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'Name and messages'), h('div', { class: 'f' },
+        h('div', { class: 'two' }, h('div', {}, h('label', {}, 'Name (English)'), txt('bot_name', 'Spark', 30)), h('div', {}, h('label', {}, 'Name (Arabic)'), txt('bot_name_ar', 'سبارك', 30))),
+        h('label', {}, 'WhatsApp number (optional, digits with country code)'), txt('wa', '201001234567', 20),
+        h('div', { class: 'two' }, h('div', {}, h('label', {}, 'Welcome message (English). Use {name} for the first name'), area('welcome_en', 3, 400, 'Empty = the default welcome')), h('div', {}, h('label', {}, 'Welcome message (Arabic)'), area('welcome_ar', 3, 400))),
+        h('div', { class: 'two' }, h('div', {}, h('label', {}, 'Maintenance notice (English)'), area('maint_en', 2, 300, 'Empty = the default notice')), h('div', {}, h('label', {}, 'Maintenance notice (Arabic)'), area('maint_ar', 2, 300))))));
+      body.appendChild(h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'Extra instructions'), h('p', { class: 'sub' }, 'Added to every conversation, for tone or rules, for example: "Always mention the Training Kit when someone asks about materials." It cannot override the safety and escalation rules. Put facts in the Knowledge tab, not here.'), h('div', { class: 'f' }, area('extra', 4, 1500))));
+      body.appendChild(h('div', { style: 'display:flex;gap:12px;align-items:center;margin-bottom:30px' }, save, err));
+    }
+  }
+
+  function asKbForm(rec, hint, done) {
+    rec = rec || {}; var err = h('div', { class: 'err' }), topic = h('input', { value: rec.topic || '', maxlength: '100', placeholder: 'For example: Ramadan support hours' }), cont = h('textarea', { rows: '9', maxlength: '4000', placeholder: 'Write it as a plain fact the assistant can repeat. One topic per row.' }); cont.value = rec.content || '';
+    var act = asCheck('Active (the assistant uses it)', rec.active !== false), m;
+    var del = rec.id ? h('button', { class: 'btn', style: 'color:var(--bad)', onclick: function () { if (!confirm('Delete this topic? You can restore built-in topics later, but not your own.')) return; aapi('adm_kb_delete', { id: rec.id }).then(function () { m.remove(); toast('Deleted'); done(); }).catch(function (e) { err.textContent = e.message; }); } }, 'Delete') : null;
+    m = modal(h('div', { class: 'f' }, h('h3', {}, rec.id ? 'Edit topic' : 'Add topic'), hint ? h('div', { class: 'card', style: 'margin:8px 0' }, hint) : null, h('label', {}, 'Topic'), topic, h('label', {}, 'Content'), cont, act.el, err,
+      h('div', { style: 'margin-top:14px;display:flex;gap:8px;justify-content:space-between' }, h('div', {}, del), h('div', { style: 'display:flex;gap:8px' }, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Cancel'), h('button', { class: 'btn p', onclick: function () {
+        err.textContent = ''; aapi('adm_kb_save', { record: { id: rec.id, topic: topic.value, content: cont.value, active: act.cb.checked } }).then(function () { m.remove(); toast('Saved. The assistant uses it from the next question.'); done(); }).catch(function (e) { err.textContent = e.message; });
+      } }, 'Save')))));
+    return m;
+  }
+
+  function asKnowledge(body) {
+    var ph = skeleton(), q = ''; body.appendChild(ph);
+    function load2() { aapi('adm_kb_list').then(function (d) { ph.remove(); body.replaceChildren(); draw(d); }).catch(fail(body, ph)); }
+    load2();
+    function draw(d) {
+      var pctUsed = Math.round(100 * d.chars / d.max), list = h('div'), search = h('input', { type: 'search', placeholder: 'Search topics', 'aria-label': 'Search topics', style: 'max-width:280px', value: q });
+      body.appendChild(h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'How to control what the assistant knows'),
+        h('ul', { style: 'margin:0;padding-inline-start:20px;line-height:1.7' },
+          h('li', {}, 'Each row is one fact. Every active row is sent to the assistant with each question, so it answers only from these rows.'),
+          h('li', {}, 'Edit a row to fix a wrong answer. Switch a row off to hide it without deleting. Add a topic when people ask something that is missing.'),
+          h('li', {}, 'Changes apply from the next question. Use Questions, then "Not answered only", to see what to add.'),
+          h('li', {}, 'Keep each row short and factual. Do not paste passwords, personal data or client records.'))));
+      body.appendChild(h('div', { class: 'filters', style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px' }, search, h('button', { class: 'btn p', onclick: function () { asKbForm({}, null, function () { q = ''; load2(); }); } }, '+ Add topic'),
+        h('button', { class: 'btn', title: 'Brings back built-in topics you deleted. Topics you edited are not changed.', onclick: function () { aapi('adm_kb_restore').then(function (r) { toast(r.added ? r.added + ' built-in topics restored' : 'Nothing to restore'); load2(); }).catch(function (e) { toast(e.message, true); }); } }, 'Restore built-in topics'),
+        h('span', { class: 'tag ' + (pctUsed > 90 ? 'bad' : pctUsed > 75 ? 'warn' : 'ok') }, d.chars.toLocaleString() + ' of ' + d.max.toLocaleString() + ' characters used'), h('span', { class: 'sub' }, d.rows.length + ' topics')));
+      body.appendChild(list);
+      function paint() {
+        var key = q.toLowerCase(), rows = d.rows.filter(function (r) { return !key || (r.topic + ' ' + r.content).toLowerCase().indexOf(key) >= 0; });
+        list.replaceChildren(h('div', { class: 'card' }, rows.length ? table([{ h: 'Topic', k: 'topic' }, { h: 'Content', f: function (r) { return h('span', { class: 'sub', title: r.content }, r.content.length > 110 ? r.content.slice(0, 110) + '...' : r.content); } }, { h: 'Source', k: 'source' }, { h: 'Updated', f: function (r) { return asWhen(r.updated); } }, { h: 'Status', f: function (r) { return h('span', { class: 'tag ' + (r.active ? 'ok' : '') }, r.active ? 'Active' : 'Off'); } }], rows, function (r) { asKbForm(r, null, load2); }) : h('div', { class: 'empty' }, 'No topics match')));
+      }
+      search.addEventListener('input', function () { q = search.value; paint(); }); paint();
+    }
+  }
+
+  function asQuestions(body) {
+    var F = S.asQ || (S.asQ = { days: 14, q: '', cat: '', fb: '', user: '', unanswered: false }), rows = [], total = 0;
+    function ctl(el, k, ev) { el.addEventListener(ev || 'change', function () { F[k] = el.type === 'checkbox' ? el.checked : el.value; if (k === 'q' || k === 'user') return; run(true); }); return el; }
+    var sel = function (k, opts) { return ctl(h('select', { 'aria-label': k, class: 'viewas' }, opts.map(function (o) { return h('option', { value: o[0], selected: String(F[k]) === String(o[0]) }, o[1]); })), k); };
+    var qi = h('input', { type: 'search', placeholder: 'Search question or answer', value: F.q, style: 'min-width:220px' }), ui = h('input', { type: 'search', placeholder: 'Person', value: F.user, style: 'width:140px' });
+    [[qi, 'q'], [ui, 'user']].forEach(function (p) { ctl(p[0], p[1], 'input'); p[0].addEventListener('keydown', function (e) { if (e.key === 'Enter') run(true); }); });
+    var un = h('input', { type: 'checkbox' }); un.checked = F.unanswered; ctl(un, 'unanswered');
+    body.appendChild(h('div', { class: 'filters', style: 'display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px' },
+      sel('days', [[1, 'Last day'], [7, 'Last 7 days'], [14, 'Last 14 days'], [30, 'Last 30 days'], [90, 'Last 90 days']]),
+      sel('cat', [['', 'All categories']].concat(Object.keys(AS_CATS).map(function (k) { return [k, AS_CATS[k]]; }))), sel('fb', [['', 'Any feedback'], ['up', 'Helpful'], ['down', 'Not helpful']]),
+      qi, ui, h('label', { style: 'display:flex;gap:6px;align-items:center;font-size:13px' }, un, 'Not answered only'), h('button', { class: 'btn', onclick: function () { run(true); } }, 'Search'),
+      h('button', { class: 'btn', onclick: function () { asCsv(rows, [{ h: 'Time', k: 'time' }, { h: 'Name', k: 'name' }, { h: 'Username', k: 'username' }, { h: 'Role', k: 'role' }, { h: 'Page', k: 'page' }, { h: 'Question', k: 'question' }, { h: 'Answer', k: 'reply' }, { h: 'Category', k: 'category' }, { h: 'Feedback', k: 'fb' }], 'assistant-questions.csv'); } }, t('export'))));
+    var out = h('div'); body.appendChild(out);
+    function detail(r) {
+      var m = modal(h('div', {}, h('h3', {}, 'Question'), h('p', { style: 'white-space:pre-wrap' }, r.question), h('h3', {}, 'Assistant answer'), h('div', { class: 'card', style: 'white-space:pre-wrap;margin-bottom:10px' }, r.reply),
+        h('p', { class: 'sub' }, (r.name || 'Visitor') + (r.role ? ' · ' + r.role : '') + ' · ' + asWhen(r.time) + ' · page ' + (r.page || '-') + ' · ' + r.lang.toUpperCase() + (r.escId ? ' · ' + r.escId : '')),
+        h('div', { style: 'display:flex;gap:8px;align-items:center' }, asCat(r.category), r.fb ? h('span', { class: 'tag ' + (r.fb === 'up' ? 'ok' : 'bad') }, r.fb === 'up' ? 'Helpful' : 'Not helpful') : null),
+        h('div', { style: 'margin-top:14px;display:flex;gap:8px;justify-content:flex-end' }, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Close'),
+          h('button', { class: 'btn p', onclick: function () { m.remove(); asKbForm({ topic: r.question.slice(0, 100), content: '' }, h('div', {}, h('b', {}, 'The assistant answered: '), r.reply.slice(0, 400)), function () { S.asTab = 'knowledge'; render(true); }); } }, 'Add to knowledge'))));
+    }
+    function paint() {
+      out.replaceChildren(h('p', { class: 'sub' }, total + ' question' + (total === 1 ? '' : 's') + (total > rows.length ? ', showing the newest ' + rows.length : '')),
+        h('div', { class: 'card' }, rows.length ? table([{ h: 'When', f: function (r) { return asWhen(r.time); }, nw: true }, { h: 'Person', f: function (r) { return (r.name || 'Visitor') + (r.role && r.mode !== 'guest' ? ' (' + r.role + ')' : ''); } }, { h: 'Question', f: function (r) { return h('span', { title: r.question }, r.question.length > 90 ? r.question.slice(0, 90) + '...' : r.question); } }, { h: 'Category', f: function (r) { return asCat(r.category); } }, { h: 'Feedback', f: function (r) { return r.fb ? h('span', { class: 'tag ' + (r.fb === 'up' ? 'ok' : 'bad') }, r.fb === 'up' ? 'Helpful' : 'Not helpful') : ''; } }], rows, detail, { sortable: false }) : h('div', { class: 'empty' }, 'No questions match these filters')),
+        total > rows.length ? h('div', { style: 'text-align:center;margin:12px' }, h('button', { class: 'btn', onclick: function () { run(false); } }, 'Load more')) : null);
+    }
+    function run(reset) {
+      if (reset) { rows = []; }
+      out.replaceChildren(skeleton());
+      aapi('adm_questions', { days: Number(F.days), q: F.q, cat: F.cat, fb: F.fb, user: F.user, unanswered: !!F.unanswered, offset: rows.length, limit: 100 }).then(function (d) { rows = rows.concat(d.rows); total = d.total; paint(); }).catch(function (e) { out.replaceChildren(h('div', { class: 'card' }, h('b', {}, 'Could not load questions'), h('p', { class: 'sub' }, e.message))); });
+    }
+    run(true);
+  }
+
+  function asInsights(body) {
+    var days = S.asDays || 30, sel = h('select', { class: 'viewas', 'aria-label': 'Period', onchange: function () { S.asDays = Number(sel.value); render(true); } }, [7, 30, 90].map(function (d) { return h('option', { value: d, selected: d === days }, 'Last ' + d + ' days'); }));
+    body.appendChild(h('div', { style: 'display:flex;justify-content:flex-end;margin:-6px 0 10px' }, sel));
+    var ph = skeleton(); body.appendChild(ph);
+    aapi('adm_stats', { days: days }).then(function (d) {
+      ph.remove(); var T = d.totals, votes = T.up + T.down;
+      body.appendChild(h('div', { class: 'grid g4 strip' }, kpi('Questions', num(T.questions), 'last ' + d.days + ' days'), kpi('People', num(T.people), T.guests ? num(T.guests) + ' from the login page' : 'who asked'),
+        kpi('Helpful', T.helpful == null ? '-' : Math.round(T.helpful * 100) + '%', votes ? num(votes) + ' vote' + (votes === 1 ? '' : 's') : 'no votes yet'), kpi('Escalated to you', num(T.escalated), T.questions ? Math.round(100 * T.escalated / T.questions) + '% of questions' : '')));
+      if (!T.questions) { body.appendChild(h('div', { class: 'card' }, h('div', { class: 'empty' }, 'No questions yet in this period. Turn the assistant on in Settings and ask it something.'))); return; }
+      body.appendChild(h('div', { class: 'grid g2' }, h('div', { class: 'card' }, h('h3', {}, 'Questions per day'), asDaily(d.daily)), h('div', { class: 'card' }, h('h3', {}, 'What people ask about'), asBars(d.categories, 'n', 'c', function (c) { return AS_CATS[c] || c; }))));
+      body.appendChild(h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'Most asked questions'), table([{ h: 'Times', f: function (r) { return String(r.n); } }, { h: 'Question', k: 'q' }, { h: 'Category', f: function (r) { return asCat(r.cat); } }, { h: 'Last asked', f: function (r) { return asWhen(r.last); }, nw: true }], d.top)));
+      body.appendChild(h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'Not answered: add these to the knowledge'), d.unanswered.length ? table([{ h: 'Times', f: function (r) { return String(r.n); } }, { h: 'Question', k: 'q' }, { h: '', f: function (r) { return h('button', { class: 'btn', onclick: function (e) { e.stopPropagation(); asKbForm({ topic: r.q.slice(0, 100), content: '' }, null, function () { S.asTab = 'knowledge'; render(true); }); } }, 'Add to knowledge'); } }], d.unanswered) : h('div', { class: 'empty' }, 'Every question was answered')));
+      body.appendChild(h('div', { class: 'grid g2' },
+        h('div', { class: 'card' }, h('h3', {}, 'Marked not helpful'), d.thumbsDown.length ? table([{ h: 'When', f: function (r) { return asWhen(r.time); }, nw: true }, { h: 'Person', k: 'name' }, { h: 'Question', k: 'q' }], d.thumbsDown) : h('div', { class: 'empty' }, 'Nothing marked not helpful')),
+        h('div', { class: 'card' }, h('h3', {}, 'Who asks the most'), table([{ h: 'Person', f: function (r) { return r.name; } }, { h: 'Role', k: 'role' }, { h: 'Questions', f: function (r) { return String(r.n); } }, { h: 'Last', f: function (r) { return asWhen(r.last); }, nw: true }], d.users))));
+      body.appendChild(h('div', { class: 'card', style: 'margin-bottom:30px' }, h('h3', {}, 'Pages where people ask'), asBars(d.pages, 'n', 'page'), d.note ? h('p', { class: 'sub' }, d.note) : null));
+    }).catch(fail(body, ph));
   }
 
   // ---------- router / render
