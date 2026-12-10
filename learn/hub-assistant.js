@@ -124,6 +124,7 @@
     '.rtl .bub{padding:10px 12px 10px 30px}',
     '.w.l .bub{right:auto;left:0;border-bottom-right-radius:14px;border-bottom-left-radius:4px}',
     '.bub[hidden]{display:none}',
+    '.ib[hidden]{display:none}',
     '.bub .x{position:absolute;top:4px;inset-inline-end:4px;width:22px;height:22px;border:0;background:none;color:var(--mu);border-radius:6px;font-size:16px;line-height:1}',
     '.bub .x:hover{background:var(--tn);color:var(--tx)}',
     '@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}',
@@ -243,13 +244,20 @@
     list.forEach(function (q) { var b = el('button', 'chip', q); b.type = 'button'; b.addEventListener('click', function () { ask(q); }); box.appendChild(b); });
     parent.appendChild(box); return box;
   }
-  function suggestions() { var t = tx(), extra = S.user && t.role[S.user.role]; return (extra ? [extra] : []).concat(t.chips); }
+  // Suggested questions: the server lists (Settings page) win; built-in lists are the fallback for an old backend or an empty list.
+  function sv(k) { var a = CFGS && CFGS[k + (lang() === 'ar' ? 'Ar' : 'En')]; return a; }
+  function chipsOff() { return !!(CFGS && CFGS.chipsOn === false); }
+  function listOr(k, dflt) { var a = sv(k); return (a && a.length) ? a : dflt; }
+  function mainChips() { return chipsOff() ? [] : listOr('chips', tx().chips); }
+  function moreChips() { return chipsOff() ? [] : listOr('more', tx().more); }
+  function guestChip() { var g = CFGS && (lang() === 'ar' ? CFGS.guestChipAr : CFGS.guestChipEn); return g || tx().chips[4]; }
+  function suggestions() { var t = tx(), rm = sv('role'), q = S.user && ((rm && rm[S.user.role]) || (!rm || !Object.keys(rm).length ? t.role[S.user.role] : '')); return chipsOff() ? [] : (q ? [q] : []).concat(mainChips()); }
   function renderLog() {
     var t = tx(); log.textContent = '';
     if (state() === 'maintenance') { var mb = el('div', 'm b note'); md(mb, (CFGS && (lang() === 'ar' ? CFGS.maintAr : CFGS.maintEn)) || t.maintDef); log.appendChild(mb); return; }
     var g = el('div', 'm b'), wc = CFGS && (lang() === 'ar' ? CFGS.welcomeAr : CFGS.welcomeEn);
     md(g, wc ? wc.replace(/\{name\}/g, S.mode === 'user' ? who() : '').replace(/\s+([,!.،])/g, '$1').replace(/\s{2,}/g, ' ').trim() : (S.mode === 'user' ? t.hi(nm(), who()) : t.hiGuest(nm()))); log.appendChild(g);
-    if (!S.msgs.length) { var holder = el('div'); log.appendChild(holder); addChips(holder, S.mode === 'user' ? suggestions() : [t.chips[4]]); }
+    if (!S.msgs.length) { var holder = el('div'); log.appendChild(holder); addChips(holder, S.mode === 'user' ? suggestions() : [guestChip()]); }
     S.msgs.forEach(function (m) { renderMsg(m); });
     if (S.busy) { var d = el('div', 'dots'); d.setAttribute('role', 'status'); d.setAttribute('aria-label', t.typing); d.appendChild(el('i')); d.appendChild(el('i')); d.appendChild(el('i')); log.appendChild(d); }
     log.scrollTop = log.scrollHeight;
@@ -290,9 +298,9 @@
   }
   function drawTray() {
     tray.textContent = ''; tray.classList.toggle('on', S.tray); bulbBtn.setAttribute('aria-expanded', S.tray ? 'true' : 'false');
-    if (S.tray) addChips(tray, (S.mode === 'user' ? suggestions().concat(tx().more) : [tx().chips[4]]));
+    if (S.tray) addChips(tray, (S.mode === 'user' ? suggestions().concat(moreChips()) : [guestChip()]));
   }
-  function renderAll() { labels(); renderLog(); drawTray(); var mt = state() === 'maintenance'; ta.disabled = mt; sendBtn.disabled = S.busy || mt; bulbBtn.hidden = mt; fab.classList.toggle('think', S.busy); w.classList.toggle('think', S.busy); }
+  function renderAll() { labels(); renderLog(); drawTray(); var mt = state() === 'maintenance'; ta.disabled = mt; sendBtn.disabled = S.busy || mt; bulbBtn.hidden = mt || (S.mode === 'user' && chipsOff()); fab.classList.toggle('think', S.busy); w.classList.toggle('think', S.busy); }
 
   /* ---------- network ---------- */
   function call(body) {

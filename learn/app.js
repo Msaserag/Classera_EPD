@@ -1466,11 +1466,13 @@
       var guest = asCheck('Visitors before sign in', st.guest_enabled === 'true', 'Sign in help only. No AI answers, the request goes to you.');
       var em = asCheck('Email me when a question is escalated', st.email_enabled === 'true', 'The row is always saved in the Escalations tab, with or without email.');
       var lg = asCheck('Save every question with the person\'s name', st.log_questions === 'true', 'Shown in the Questions tab. The assistant tells people their questions are saved.');
+      var chipsOn = asCheck('Show suggested questions', st.chips_enabled !== 'false', 'Off hides the question buttons and the lightbulb list for signed-in people. Visitors still see the sign in help button.');
       var T = d.today, err = h('div', { class: 'err' });
       var save = h('button', { class: 'btn p', onclick: function () {
         err.textContent = '';
         var v = { mode: mode, guest_enabled: guest.cb.checked, email_enabled: em.cb.checked, log_questions: lg.cb.checked, roles: d.roles.filter(function (r, i) { return roleCbs[i].cb.checked; }).join(',') };
-        ['notify_email', 'daily_cap', 'email_cap', 'guest_cap', 'hourly_user', 'bot_name', 'bot_name_ar', 'wa', 'welcome_en', 'welcome_ar', 'maint_en', 'maint_ar', 'extra'].forEach(function (k) { v[k] = f[k].value; });
+        ['notify_email', 'daily_cap', 'email_cap', 'guest_cap', 'hourly_user', 'bot_name', 'bot_name_ar', 'wa', 'welcome_en', 'welcome_ar', 'maint_en', 'maint_ar', 'extra', 'chips_en', 'chips_ar', 'more_en', 'more_ar', 'roleq_en', 'roleq_ar', 'guestchip_en', 'guestchip_ar'].forEach(function (k) { v[k] = f[k].value; });
+        v.chips_enabled = chipsOn.cb.checked;
         save.disabled = true;
         aapi('adm_set', { values: v }).then(function (r) { save.disabled = false; toast('Saved. People see the change within a minute.'); body.replaceChildren(); draw(Object.assign({}, d, { settings: r.settings })); }).catch(function (e) { save.disabled = false; err.textContent = e.message; });
       } }, 'Save settings');
@@ -1486,6 +1488,17 @@
         h('label', {}, 'WhatsApp number (optional, digits with country code)'), txt('wa', '201001234567', 20),
         h('div', { class: 'two' }, h('div', {}, h('label', {}, 'Welcome message (English). Use {name} for the first name'), area('welcome_en', 3, 400, 'Empty = the default welcome')), h('div', {}, h('label', {}, 'Welcome message (Arabic)'), area('welcome_ar', 3, 400))),
         h('div', { class: 'two' }, h('div', {}, h('label', {}, 'Maintenance notice (English)'), area('maint_en', 2, 300, 'Empty = the default notice')), h('div', {}, h('label', {}, 'Maintenance notice (Arabic)'), area('maint_ar', 2, 300))))));
+      var qKeys = ['chips_en', 'chips_ar', 'more_en', 'more_ar', 'roleq_en', 'roleq_ar', 'guestchip_en', 'guestchip_ar'];
+      var resetQ = h('button', { type: 'button', class: 'btn', onclick: function () { if (!confirm('Fill the boxes with the built-in questions? Nothing changes until you press Save settings.')) return; qKeys.forEach(function (k) { f[k].value = d.defaults[k] || ''; }); } }, 'Reset to the built-in questions');
+      body.appendChild(h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'Suggested questions'),
+        h('p', { class: 'sub' }, 'The buttons people see when they open the assistant. One question per line. Short and specific questions work best. An empty box falls back to the built-in questions; to hide them all, switch the option below off.'),
+        h('div', { class: 'f' }, chipsOn.el,
+          h('div', { class: 'two' },
+            h('div', {}, h('label', {}, 'Shown first (English, up to 8)'), area('chips_en', 5, 1000), h('label', {}, 'In the lightbulb list (English, up to 12)'), area('more_en', 7, 1500), h('label', {}, 'Per role (English). Format: Role = question'), area('roleq_en', 5, 800), h('label', {}, 'Visitor button before sign in (English)'), txt('guestchip_en', '', 100)),
+            h('div', {}, h('label', {}, 'Shown first (Arabic, up to 8)'), area('chips_ar', 5, 1000), h('label', {}, 'In the lightbulb list (Arabic, up to 12)'), area('more_ar', 7, 1500), h('label', {}, 'Per role (Arabic). Format: Role = question'), area('roleq_ar', 5, 800), h('label', {}, 'Visitor button before sign in (Arabic)'), txt('guestchip_ar', '', 100))),
+          h('p', { class: 'sub', style: 'margin-top:10px' }, 'Roles: ' + d.roles.join(', ') + '. Keep the English role names in both languages.'),
+          h('div', {}, resetQ))));
+      qKeys.forEach(function (k) { if (/_ar$/.test(k)) f[k].setAttribute('dir', 'auto'); });
       body.appendChild(h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'Extra instructions'), h('p', { class: 'sub' }, 'Added to every conversation, for tone or rules, for example: "Always mention the Training Kit when someone asks about materials." It cannot override the safety and escalation rules. Put facts in the Knowledge tab, not here.'), h('div', { class: 'f' }, area('extra', 4, 1500))));
       body.appendChild(h('div', { style: 'display:flex;gap:12px;align-items:center;margin-bottom:30px' }, save, err));
     }
