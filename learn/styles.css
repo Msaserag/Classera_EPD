@@ -437,3 +437,9 @@ body.is-busy{cursor:progress}
 .tabs.sm button.m-on.on{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
 .tabs.sm button.m-maintenance.on{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
 .tabs.sm button.m-off.on{color:var(--text)}
+
+/* Sidebar group headings (v1.3) */
+.side .navsec{padding:14px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--muted);opacity:.8}
+.side .navsec:first-child{padding-top:4px}
+.shell.collapsed .side .navsec{padding:0;height:1px;min-height:1px;margin:8px 10px;background:var(--line);overflow:hidden}
+.shell.collapsed .side .navsec span{display:none}
