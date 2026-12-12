@@ -1,4 +1,4 @@
-/* PS Hub Assistant (Spark) v1.1. v1.1: reads its settings from the server (on, maintenance or off, name, welcome text, WhatsApp), thumbs up/down on answers, and stays hidden unless the server says it is on. One file, no dependencies. Renders in a Shadow DOM.
+/* PS Hub Assistant (Spark) v1.3. v1.3: shows what is waiting on the person (from the Hub) with next steps, and a guided answer. v1.1. v1.1: reads its settings from the server (on, maintenance or off, name, welcome text, WhatsApp), thumbs up/down on answers, and stays hidden unless the server says it is on. One file, no dependencies. Renders in a Shadow DOM.
  * Load once per page:  <script src="hub-assistant.js" defer></script>
  * Settings (config.js):  window.PSHUB.ASSISTANT_URL  (Apps Script /exec URL, empty = assistant is off)
  *                        window.PSHUB.ASSISTANT_WA   (WhatsApp number, digits only with country code, optional)
@@ -26,7 +26,7 @@
       hi: function (n, who) { return 'Hi' + (who ? ' ' + who : '') + '! I\'m ' + n + ', your guide in the PS Training HUB. Ask me how something works, or what a status or number means.'; },
       hiGuest: function (n) { return 'Hi, I\'m ' + n + '. I can\'t see the Hub until you sign in, but if you can\'t sign in, tell me and I will pass it to the Hub owner.'; },
       bubble: function (n) { return 'Hi, I\'m ' + n + '. Stuck anywhere in the Hub? Ask me.'; }, bubbleGuest: 'Trouble signing in? Tell me and I will pass it on.',
-      foot: 'Answers come from the Hub guide and can be wrong. Do not share passwords or client personal data.', typing: 'Thinking', logNote: 'Your questions are saved so the Hub owner can improve the answers.', helpful: 'Was this helpful?', thanks: 'Thanks for the feedback', yes: 'Helpful', no: 'Not helpful', maintDef: 'The assistant is being updated and will be back soon. For urgent help, contact the Hub owner.', eOff: 'The assistant is not available right now.',
+      foot: 'Answers come from the Hub guide and can be wrong. Do not share passwords or client personal data.', typing: 'Thinking', pendTitle: function (n) { return 'Waiting on you (' + n + ')'; }, pendMiss: 'Still missing', pendGo: 'Walk me through it', pendQ: 'What is waiting on me, and what should I do first?', pendMore: function (n) { return '+' + n + ' more'; }, logNote: 'Your questions are saved so the Hub owner can improve the answers.', helpful: 'Was this helpful?', thanks: 'Thanks for the feedback', yes: 'Helpful', no: 'Not helpful', maintDef: 'The assistant is being updated and will be back soon. For urgent help, contact the Hub owner.', eOff: 'The assistant is not available right now.',
       contactIn: 'Phone or email', contactGo: 'Send', contactOk: 'Saved. The Hub owner can now reach you.', contactBad: 'Enter a valid phone number or email.',
       escUser: 'The Hub owner was notified. Add a phone or email if you want the reply outside the Hub (optional).', escGuest: 'Leave a phone or email so the Hub owner can reach you.',
       wa: 'Message on WhatsApp', waText: function (who, q, page, id) { return 'Hi Mahmoud, ' + (who ? 'I am ' + who + ' from the PS Training HUB. ' : 'I am using the PS Training HUB. ') + q + (page ? ' (page ' + page + ')' : '') + (id ? ' Ref ' + id : ''); },
@@ -41,7 +41,7 @@
       hi: function (n, who) { return 'أهلاً' + (who ? ' ' + who : '') + '! أنا ' + n + '، دليلك في PS Training HUB. اسألني عن طريقة عمل أي شيء أو معنى أي حالة أو رقم.'; },
       hiGuest: function (n) { return 'أهلاً، أنا ' + n + '. لا أستطيع رؤية الـ Hub قبل تسجيل الدخول، لكن لو عندك مشكلة في الدخول قل لي وسأبلغ بها صاحب الـ Hub.'; },
       bubble: function (n) { return 'أهلاً، أنا ' + n + '. محتاج مساعدة في الـ Hub؟ اسألني.'; }, bubbleGuest: 'مشكلة في تسجيل الدخول؟ قل لي وسأبلغ بها.',
-      foot: 'الإجابات من دليل الـ Hub وقد تكون خاطئة. لا تشارك كلمات المرور أو بيانات العملاء الشخصية.', typing: 'جارٍ التفكير', logNote: 'يتم حفظ أسئلتك ليتمكن صاحب الـ Hub من تحسين الإجابات.', helpful: 'هل كانت الإجابة مفيدة؟', thanks: 'شكرًا على رأيك', yes: 'مفيدة', no: 'غير مفيدة', maintDef: 'المساعد قيد التحديث وسيعود قريبًا. للمساعدة العاجلة تواصل مع صاحب الـ Hub.', eOff: 'المساعد غير متاح الآن.',
+      foot: 'الإجابات من دليل الـ Hub وقد تكون خاطئة. لا تشارك كلمات المرور أو بيانات العملاء الشخصية.', typing: 'جارٍ التفكير', pendTitle: function (n) { return 'مستنيّك (' + n + ')'; }, pendMiss: 'لسه ناقص', pendGo: 'اشرحلي الخطوات', pendQ: 'إيه المطلوب مني وأعمل إيه الأول؟', pendMore: function (n) { return '+' + n + ' كمان'; }, logNote: 'يتم حفظ أسئلتك ليتمكن صاحب الـ Hub من تحسين الإجابات.', helpful: 'هل كانت الإجابة مفيدة؟', thanks: 'شكرًا على رأيك', yes: 'مفيدة', no: 'غير مفيدة', maintDef: 'المساعد قيد التحديث وسيعود قريبًا. للمساعدة العاجلة تواصل مع صاحب الـ Hub.', eOff: 'المساعد غير متاح الآن.',
       contactIn: 'رقم هاتف أو إيميل', contactGo: 'إرسال', contactOk: 'تم الحفظ. يستطيع صاحب الـ Hub التواصل معك الآن.', contactBad: 'اكتب رقم هاتف أو إيميل صحيح.',
       escUser: 'تم إبلاغ صاحب الـ Hub. أضف رقم هاتف أو إيميل إن أردت الرد خارج الـ Hub (اختياري).', escGuest: 'اترك رقم هاتف أو إيميل ليتواصل معك صاحب الـ Hub.',
       wa: 'راسلنا على واتساب', waText: function (who, q, page, id) { return 'أهلاً محمود، ' + (who ? 'أنا ' + who + ' من PS Training HUB. ' : 'أستخدم PS Training HUB. ') + q + (page ? ' (صفحة ' + page + ')' : '') + (id ? ' رقم ' + id : ''); },
@@ -85,7 +85,8 @@
   }
 
   /* ---------- state ---------- */
-  var S = { open: false, mode: authed() ? 'user' : 'guest', sid: '', msgs: [], busy: false, epoch: 0, user: null, tk: '', tray: false, helloFor: '' };
+  var PEND_KEY = 'hubbot.pend';
+  var S = { pend: null, open: false, mode: authed() ? 'user' : 'guest', sid: '', msgs: [], busy: false, epoch: 0, user: null, tk: '', tray: false, helloFor: '' };
   function save() { store(STORE, JSON.stringify({ sid: S.sid, mode: S.mode, tk: S.tk, user: S.user, msgs: S.msgs.slice(-60) })); }
   function load() { try { var o = JSON.parse(store(STORE) || 'null'); if (o && o.sid && o.mode === S.mode && o.tk === tkey()) { S.sid = o.sid; S.msgs = o.msgs || []; S.user = o.user || null; } } catch (e) { } if (!S.sid) fresh(true); S.tk = tkey(); }
   function tkey() { var t = token(); return S.mode === 'user' ? t.slice(-10) : 'guest'; }
@@ -107,6 +108,9 @@
     '.fab{position:relative;width:68px;height:68px;border:0;border-radius:50%;background:transparent;padding:0;display:block;animation:fl 3.4s ease-in-out infinite}',
     '.fab svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}',
     '.badge[hidden],.card[hidden]{display:none}',
+    '.badge.pb{background:#e5484d;top:-4px;right:-4px}',
+    '.pend{align-self:stretch;margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(240,138,36,.12);border:1px solid rgba(240,138,36,.45);font-size:13px;line-height:1.45}',
+    '.pend h4{margin:0 0 6px;font-size:13px}.pi{padding:6px 0;border-top:1px solid rgba(128,128,128,.25)}.pi:first-of-type{border-top:0}.pi small{display:block;opacity:.85}.pi .al{color:#e5484d;font-weight:700}.pend .chip{margin-top:8px}.pend small.more{display:block;margin-top:4px}',
     '.badge{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;border-radius:10px;background:#f08a24;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid var(--bg);padding:0 4px}',
     '.w.open .fab{display:none}',
     '@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}',
@@ -196,7 +200,7 @@
   };
 
   var w = el('div', 'w'); var style = el('style'); style.textContent = CSS; root.appendChild(style); root.appendChild(w);
-  var fab, bub, bubTx, badge, pnl, hdTitle, hdSub, log, tray, ta, sendBtn, dis, freshBtn, closeBtn, bulbBtn, hdAv;
+  var fab, bub, bubTx, badge, pbadge, pnl, hdTitle, hdSub, log, tray, ta, sendBtn, dis, freshBtn, closeBtn, bulbBtn, hdAv;
 
   function build() {
     w.textContent = '';
@@ -206,6 +210,7 @@
     bub.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     fab = el('button', 'fab'); fab.type = 'button'; fab.innerHTML = MASCOT(); fab.addEventListener('click', open);
     badge = el('span', 'badge', '1'); badge.setAttribute('aria-hidden', 'true'); fab.appendChild(badge);
+    pbadge = el('span', 'badge pb'); pbadge.setAttribute('aria-hidden', 'true'); pbadge.hidden = true; fab.appendChild(pbadge);
     pnl = el('section', 'pnl'); pnl.setAttribute('role', 'dialog'); pnl.setAttribute('aria-label', tx().title);
     var hd = el('div', 'hd'); hdAv = el('div', 'av'); hdAv.innerHTML = MASCOT();
     var tt = el('div', 'tt'); hdTitle = el('b'); hdSub = el('small'); tt.appendChild(hdTitle); tt.appendChild(hdSub);
@@ -257,10 +262,36 @@
     if (state() === 'maintenance') { var mb = el('div', 'm b note'); md(mb, (CFGS && (lang() === 'ar' ? CFGS.maintAr : CFGS.maintEn)) || t.maintDef); log.appendChild(mb); return; }
     var g = el('div', 'm b'), wc = CFGS && (lang() === 'ar' ? CFGS.welcomeAr : CFGS.welcomeEn);
     md(g, wc ? wc.replace(/\{name\}/g, S.mode === 'user' ? who() : '').replace(/\s+([,!.،])/g, '$1').replace(/\s{2,}/g, ' ').trim() : (S.mode === 'user' ? t.hi(nm(), who()) : t.hiGuest(nm()))); log.appendChild(g);
+    if (!S.msgs.length && S.mode === 'user' && S.pend && S.pend.count > 0) log.appendChild(pendCard());
     if (!S.msgs.length) { var holder = el('div'); log.appendChild(holder); addChips(holder, S.mode === 'user' ? suggestions() : [guestChip()]); }
     S.msgs.forEach(function (m) { renderMsg(m); });
     if (S.busy) { var d = el('div', 'dots'); d.setAttribute('role', 'status'); d.setAttribute('aria-label', t.typing); d.appendChild(el('i')); d.appendChild(el('i')); d.appendChild(el('i')); log.appendChild(d); }
-    log.scrollTop = log.scrollHeight;
+    log.scrollTop = S.msgs.length ? log.scrollHeight : 0;
+  }
+  /* v1.3: what is waiting on this person. Read from the server (it asks the Hub with the person's own token); shown only while the chat is empty. */
+  function pendCard() {
+    var t = tx(), p = S.pend, box = el('div', 'pend'); box.appendChild(el('h4', '', t.pendTitle(p.count)));
+    p.items.slice(0, 4).forEach(function (o) {
+      var r = el('div', 'pi'), h = el('b', o.level === 'alert' ? 'al' : '', o.id + (o.client ? ' · ' + o.client : '')); r.appendChild(h); r.appendChild(el('small', '', o.next || ''));
+      if (o.missing && o.missing.length) r.appendChild(el('small', '', t.pendMiss + ': ' + o.missing.join(lang() === 'ar' ? '، ' : ', ')));
+      box.appendChild(r);
+    });
+    if (p.count > 4) box.appendChild(el('small', 'more', t.pendMore(p.count - 4)));
+    var go = el('button', 'chip', t.pendGo); go.type = 'button'; go.addEventListener('click', function () { ask(t.pendQ, { askPending: true }); }); box.appendChild(go);
+    return box;
+  }
+  function pendBadge() { var n = S.pend && S.pend.count || 0; pbadge.textContent = n > 9 ? '9+' : String(n); pbadge.hidden = !(n > 0) || S.open; if (n > 0) badge.hidden = true; }
+  function pendReadCache() { try { var c = JSON.parse(store(PEND_KEY) || 'null'); return c && c.k === tkey() + lang() ? c : null; } catch (e) { return null; } }
+  var pendFlight = false;
+  function loadPending(force) {
+    if (S.mode !== 'user' || state() !== 'on' || !(CFGS && CFGS.pendingOn === true) || !token()) { S.pend = null; pendBadge(); return; }
+    var c = pendReadCache(); if (c && !S.pend) { S.pend = c.data; pendBadge(); }
+    if (!force && c && Date.now() - c.at < 150000) return;
+    if (pendFlight) return; pendFlight = true; var ep = S.epoch;
+    call({ action: 'pending', token: token(), lang: lang() }).then(function (r) {
+      pendFlight = false; if (ep !== S.epoch) return;
+      S.pend = { count: r.count || 0, items: r.items || [], updates: r.updates || [] }; store(PEND_KEY, JSON.stringify({ k: tkey() + lang(), at: Date.now(), data: S.pend })); pendBadge(); if (!S.msgs.length) renderLog();
+    }).catch(function () { pendFlight = false; });
   }
   function renderMsg(m) {
     var b = el('div', 'm ' + (m.role === 'user' ? 'u' : 'b') + (m.err ? ' err' : '')); if (m.role === 'user') b.textContent = m.text; else md(b, m.text); log.appendChild(b);
@@ -310,13 +341,13 @@
       .then(function (j) { clearTimeout(to); if (!j || j.ok === false) { var e = new Error((j && j.error) || 'error'); e.code = (j && j.code) || 'server_error'; throw e; } return j; }, function (e) { clearTimeout(to); if (!e.code) { e = new Error('network'); e.code = 'network'; } throw e; });
   }
   function errText(e) { var t = tx(); return { network: t.eNet, rate_limited: t.eRate, busy: t.eBusy, expired: t.eExp, disabled: t.eOff, maintenance: t.eOff }[e.code] || t.eGen; }
-  function ask(q) { if (S.busy || state() !== 'on') return; send(q); }
+  function ask(q, o) { if (S.busy || state() !== 'on') return; send(q, o); }
   function sendFromBox() { var v = ta.value.trim(); if (!v || S.busy || state() !== 'on') return; ta.value = ''; ta.style.height = 'auto'; send(v); }
-  function send(text) {
+  function send(text, opts) {
     text = text.slice(0, 1000); var ep = S.epoch, t = tx();
     S.msgs.push({ role: 'user', text: text }); S.busy = true; S.tray = false; save(); renderAll();
     var hist = S.msgs.filter(function (m) { return !m.err; }).slice(-10).map(function (m) { return { role: m.role === 'user' ? 'user' : 'assistant', text: m.text }; });
-    call({ action: 'chat', sessionId: S.sid, source: 'hub', lang: lang(), token: S.mode === 'user' ? token() : '', page: '#/' + pageLabel(), messages: hist }).then(function (r) {
+    call({ action: 'chat', sessionId: S.sid, source: 'hub', lang: lang(), token: S.mode === 'user' ? token() : '', page: '#/' + pageLabel(), messages: hist, askPending: !!(opts && opts.askPending) }).then(function (r) {
       if (ep !== S.epoch) return;
       if (r.user) S.user = r.user;
       hdAv.classList.add('flash'); setTimeout(function () { hdAv.classList.remove('flash'); }, 900);
@@ -332,7 +363,7 @@
   function applyState() {
     host.style.display = state() === 'off' ? 'none' : '';
     if (state() === 'off' && S.open) { S.open = false; w.classList.remove('open'); }
-    renderAll();
+    renderAll(); loadPending(false);
   }
   function loadCfg(force) {
     var key = tkey(), c = readCfgCache(), ep = S.epoch;
@@ -351,8 +382,8 @@
   /* ---------- open / close / greeting ---------- */
   var bubTimer = 0;
   function hideBubble() { bub.hidden = true; clearTimeout(bubTimer); }
-  function open() { S.open = true; w.classList.add('open'); hideBubble(); hdAv.classList.add('flash', 'wink'); setTimeout(function () { hdAv.classList.remove('flash', 'wink'); }, 900); store('hubbot.opened', '1'); badge.hidden = true; hello(); if (!CFGS || Date.now() - CFG_AT > 120000) loadCfg(true); renderAll(); setTimeout(function () { ta.focus(); }, 30); }
-  function close() { S.open = false; w.classList.remove('open'); try { fab.focus(); } catch (e) { } }
+  function open() { S.open = true; w.classList.add('open'); hideBubble(); hdAv.classList.add('flash', 'wink'); setTimeout(function () { hdAv.classList.remove('flash', 'wink'); }, 900); store('hubbot.opened', '1'); badge.hidden = true; hello(); loadPending(false); pendBadge(); if (!CFGS || Date.now() - CFG_AT > 120000) loadCfg(true); renderAll(); setTimeout(function () { ta.focus(); }, 30); }
+  function close() { S.open = false; w.classList.remove('open'); pendBadge(); try { fab.focus(); } catch (e) { } }
   function maybeGreet() {
     if (store('hubbot.greeted') || S.open) return;
     setTimeout(function () { if (store('hubbot.greeted') || S.open || state() !== 'on') return; store('hubbot.greeted', '1'); bub.hidden = false; labels(); bubTimer = setTimeout(hideBubble, 11000); }, 3500);
@@ -367,7 +398,7 @@
   /* ---------- login state, language and theme ---------- */
   function sync() {
     var m = authed() ? 'user' : 'guest', k = m === 'user' ? token().slice(-10) : 'guest';
-    if (m !== S.mode || (m === 'user' && S.tk && k !== S.tk)) { S.mode = m; S.user = null; S.helloFor = ''; fresh(true); S.tk = k; store(STORE, null); store(CFG_KEY, null); CFGS = null; applyState(); loadCfg(true); if (S.open) hello(); }
+    if (m !== S.mode || (m === 'user' && S.tk && k !== S.tk)) { S.mode = m; S.user = null; S.helloFor = ''; fresh(true); S.tk = k; store(STORE, null); store(CFG_KEY, null); store(PEND_KEY, null); S.pend = null; CFGS = null; applyState(); loadCfg(true); if (S.open) hello(); }
     else labels();
     if (m === 'guest' && S.msgs.length === 0 && !S.open) { /* keep greeting for the login page */ }
   }

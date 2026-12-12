@@ -1466,13 +1466,15 @@
       var guest = asCheck('Visitors before sign in', st.guest_enabled === 'true', 'Sign in help only. No AI answers, the request goes to you.');
       var em = asCheck('Email me when a question is escalated', st.email_enabled === 'true', 'The row is always saved in the Escalations tab, with or without email.');
       var lg = asCheck('Save every question with the person\'s name', st.log_questions === 'true', 'Shown in the Questions tab. The assistant tells people their questions are saved.');
+      var pendOn = asCheck('Show people what is waiting on them', st.pending_enabled !== 'false', 'The assistant reads the person\'s own requests from the Hub (read only, same view they have in the Hub) and shows the next step for each, with a Walk me through it button. Nothing is changed in the Hub.');
+      var pendNames = asCheck('Share client names with the AI', st.pending_names !== 'false', 'Needed to answer by client name. Staff names are never sent. Switch off to send request IDs and statuses only.');
       var chipsOn = asCheck('Show suggested questions', st.chips_enabled !== 'false', 'Off hides the question buttons and the lightbulb list for signed-in people. Visitors still see the sign in help button.');
       var T = d.today, err = h('div', { class: 'err' });
       var save = h('button', { class: 'btn p', onclick: function () {
         err.textContent = '';
         var v = { mode: mode, guest_enabled: guest.cb.checked, email_enabled: em.cb.checked, log_questions: lg.cb.checked, roles: d.roles.filter(function (r, i) { return roleCbs[i].cb.checked; }).join(',') };
         ['notify_email', 'daily_cap', 'email_cap', 'guest_cap', 'hourly_user', 'bot_name', 'bot_name_ar', 'wa', 'welcome_en', 'welcome_ar', 'maint_en', 'maint_ar', 'extra', 'chips_en', 'chips_ar', 'more_en', 'more_ar', 'roleq_en', 'roleq_ar', 'guestchip_en', 'guestchip_ar'].forEach(function (k) { v[k] = f[k].value; });
-        v.chips_enabled = chipsOn.cb.checked;
+        v.chips_enabled = chipsOn.cb.checked; v.pending_enabled = pendOn.cb.checked; v.pending_names = pendNames.cb.checked;
         save.disabled = true;
         aapi('adm_set', { values: v }).then(function (r) { save.disabled = false; toast('Saved. People see the change within a minute.'); body.replaceChildren(); draw(Object.assign({}, d, { settings: r.settings })); }).catch(function (e) { save.disabled = false; err.textContent = e.message; });
       } }, 'Save settings');
@@ -1483,6 +1485,7 @@
         h('div', { class: 'card' }, h('h3', {}, 'Emails and logging'), h('div', { class: 'f' }, em.el, h('label', {}, 'Send escalation emails to'), txt('notify_email', d.scriptEmail ? 'Empty = the address in the Script properties' : 'Email address', 120), lg.el),
           h('h3', { style: 'margin-top:18px' }, 'Limits'), h('div', { class: 'f' }, h('div', { class: 'two' }, h('div', {}, h('label', {}, 'AI answers per day (today ' + T.ai + ')'), num2('daily_cap')), h('div', {}, h('label', {}, 'Emails per day (today ' + T.email + ')'), num2('email_cap'))), h('div', { class: 'two' }, h('div', {}, h('label', {}, 'Visitor requests per day (today ' + T.guest + ')'), num2('guest_cap')), h('div', {}, h('label', {}, 'Questions per person per hour'), num2('hourly_user')))),
           h('p', { class: 'sub', style: 'margin-top:14px' }, 'Model: ' + d.model + ' (set in the Script properties). Backend v' + d.version + '.'))));
+      body.appendChild(h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'Training process help'), h('p', { class: 'sub' }, 'Guides each person through what is pending on their side in Training Requests (review, approval, scheduling, delivery, closing).'), pendOn.el, pendNames.el));
       body.appendChild(h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'Name and messages'), h('div', { class: 'f' },
         h('div', { class: 'two' }, h('div', {}, h('label', {}, 'Name (English)'), txt('bot_name', 'Spark', 30)), h('div', {}, h('label', {}, 'Name (Arabic)'), txt('bot_name_ar', 'سبارك', 30))),
         h('label', {}, 'WhatsApp number (optional, digits with country code)'), txt('wa', '201001234567', 20),
