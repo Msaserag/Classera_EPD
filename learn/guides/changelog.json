@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261212-1308-094e211",
+   "at": "2026-12-12T11:08:12.667Z",
+   "sha": "094e211",
+   "title": "Assistant v1.3: summary of what is waiting on each user",
+   "files": [
+    {
+     "src": "shots/20261212-1308-094e211/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261212-1308-094e211/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261212-1308-094e211/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261212-1308-094e211/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261212-1308-094e211/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261210-2343-ced7fb4",
    "at": "2026-12-10T21:43:12.916Z",
    "sha": "ced7fb4",
@@ -822,43 +865,7 @@
    "at": "2026-12-07T14:33:51.963Z",
    "sha": "332bf33",
    "title": "Training Requests: survey in the session and follow up, automatic screenshots in the guide What's new",
-   "files": [
-    {
-     "src": "shots/20261207-1633-332bf33/01-requests.jpg",
-     "caption": {
-      "en": "Training Requests page",
-      "ar": "صفحة طلبات التدريب"
-     }
-    },
-    {
-     "src": "shots/20261207-1633-332bf33/02-new-request.jpg",
-     "caption": {
-      "en": "New request form",
-      "ar": "نموذج طلب جديد"
-     }
-    },
-    {
-     "src": "shots/20261207-1633-332bf33/03-request-detail.jpg",
-     "caption": {
-      "en": "Request details and session record",
-      "ar": "تفاصيل الطلب وسجل الجلسة"
-     }
-    },
-    {
-     "src": "shots/20261207-1633-332bf33/04-trainer-checklist.jpg",
-     "caption": {
-      "en": "Trainer checklist",
-      "ar": "قائمة مراجعة المدرب"
-     }
-    },
-    {
-     "src": "shots/20261207-1633-332bf33/05-guide.jpg",
-     "caption": {
-      "en": "Guide page",
-      "ar": "صفحة الدليل"
-     }
-    }
-   ]
+   "files": []
   }
  ]
 }
