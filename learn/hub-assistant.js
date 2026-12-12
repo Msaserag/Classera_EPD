@@ -26,7 +26,7 @@
       hi: function (n, who) { return 'Hi' + (who ? ' ' + who : '') + '! I\'m ' + n + ', your guide in the PS Training HUB. Ask me how something works, or what a status or number means.'; },
       hiGuest: function (n) { return 'Hi, I\'m ' + n + '. I can\'t see the Hub until you sign in, but if you can\'t sign in, tell me and I will pass it to the Hub owner.'; },
       bubble: function (n) { return 'Hi, I\'m ' + n + '. Stuck anywhere in the Hub? Ask me.'; }, bubbleGuest: 'Trouble signing in? Tell me and I will pass it on.',
-      foot: 'Answers come from the Hub guide and can be wrong. Do not share passwords or client personal data.', typing: 'Thinking', pendTitle: function (n) { return 'Waiting on you (' + n + ')'; }, pendMiss: 'Still missing', pendGo: 'Walk me through it', pendQ: 'What is waiting on me, and what should I do first?', pendMore: function (n) { return '+' + n + ' more'; }, logNote: 'Your questions are saved so the Hub owner can improve the answers.', helpful: 'Was this helpful?', thanks: 'Thanks for the feedback', yes: 'Helpful', no: 'Not helpful', maintDef: 'The assistant is being updated and will be back soon. For urgent help, contact the Hub owner.', eOff: 'The assistant is not available right now.',
+      foot: 'Answers come from the Hub guide and can be wrong. Do not share passwords or client personal data.', typing: 'Thinking', pendTitle: function (n) { return 'Waiting on you (' + n + ')'; }, pendKinds: { passed: 'session date passed: enter attendees', schedule: 'add the meeting link', review: 'to review', approve: 'to approve', close: 'delivered: follow up and close', other: 'need your attention' }, pendUrgent: 'urgent', pendGo: 'Walk me through it', pendQ: 'What is waiting on me, and what should I do first?', logNote: 'Your questions are saved so the Hub owner can improve the answers.', helpful: 'Was this helpful?', thanks: 'Thanks for the feedback', yes: 'Helpful', no: 'Not helpful', maintDef: 'The assistant is being updated and will be back soon. For urgent help, contact the Hub owner.', eOff: 'The assistant is not available right now.',
       contactIn: 'Phone or email', contactGo: 'Send', contactOk: 'Saved. The Hub owner can now reach you.', contactBad: 'Enter a valid phone number or email.',
       escUser: 'The Hub owner was notified. Add a phone or email if you want the reply outside the Hub (optional).', escGuest: 'Leave a phone or email so the Hub owner can reach you.',
       wa: 'Message on WhatsApp', waText: function (who, q, page, id) { return 'Hi Mahmoud, ' + (who ? 'I am ' + who + ' from the PS Training HUB. ' : 'I am using the PS Training HUB. ') + q + (page ? ' (page ' + page + ')' : '') + (id ? ' Ref ' + id : ''); },
@@ -41,7 +41,7 @@
       hi: function (n, who) { return 'أهلاً' + (who ? ' ' + who : '') + '! أنا ' + n + '، دليلك في PS Training HUB. اسألني عن طريقة عمل أي شيء أو معنى أي حالة أو رقم.'; },
       hiGuest: function (n) { return 'أهلاً، أنا ' + n + '. لا أستطيع رؤية الـ Hub قبل تسجيل الدخول، لكن لو عندك مشكلة في الدخول قل لي وسأبلغ بها صاحب الـ Hub.'; },
       bubble: function (n) { return 'أهلاً، أنا ' + n + '. محتاج مساعدة في الـ Hub؟ اسألني.'; }, bubbleGuest: 'مشكلة في تسجيل الدخول؟ قل لي وسأبلغ بها.',
-      foot: 'الإجابات من دليل الـ Hub وقد تكون خاطئة. لا تشارك كلمات المرور أو بيانات العملاء الشخصية.', typing: 'جارٍ التفكير', pendTitle: function (n) { return 'مستنيّك (' + n + ')'; }, pendMiss: 'لسه ناقص', pendGo: 'اشرحلي الخطوات', pendQ: 'إيه المطلوب مني وأعمل إيه الأول؟', pendMore: function (n) { return '+' + n + ' كمان'; }, logNote: 'يتم حفظ أسئلتك ليتمكن صاحب الـ Hub من تحسين الإجابات.', helpful: 'هل كانت الإجابة مفيدة؟', thanks: 'شكرًا على رأيك', yes: 'مفيدة', no: 'غير مفيدة', maintDef: 'المساعد قيد التحديث وسيعود قريبًا. للمساعدة العاجلة تواصل مع صاحب الـ Hub.', eOff: 'المساعد غير متاح الآن.',
+      foot: 'الإجابات من دليل الـ Hub وقد تكون خاطئة. لا تشارك كلمات المرور أو بيانات العملاء الشخصية.', typing: 'جارٍ التفكير', pendTitle: function (n) { return 'مستنيّك (' + n + ')'; }, pendKinds: { passed: 'عدّى ميعادها: سجّل الحضور', schedule: 'ضيف لينك الاجتماع', review: 'للمراجعة', approve: 'للموافقة', close: 'تم التنفيذ: تابع واقفل', other: 'محتاجة تدخلك' }, pendUrgent: 'عاجل', pendGo: 'اشرحلي الخطوات', pendQ: 'إيه المطلوب مني وأعمل إيه الأول؟', logNote: 'يتم حفظ أسئلتك ليتمكن صاحب الـ Hub من تحسين الإجابات.', helpful: 'هل كانت الإجابة مفيدة؟', thanks: 'شكرًا على رأيك', yes: 'مفيدة', no: 'غير مفيدة', maintDef: 'المساعد قيد التحديث وسيعود قريبًا. للمساعدة العاجلة تواصل مع صاحب الـ Hub.', eOff: 'المساعد غير متاح الآن.',
       contactIn: 'رقم هاتف أو إيميل', contactGo: 'إرسال', contactOk: 'تم الحفظ. يستطيع صاحب الـ Hub التواصل معك الآن.', contactBad: 'اكتب رقم هاتف أو إيميل صحيح.',
       escUser: 'تم إبلاغ صاحب الـ Hub. أضف رقم هاتف أو إيميل إن أردت الرد خارج الـ Hub (اختياري).', escGuest: 'اترك رقم هاتف أو إيميل ليتواصل معك صاحب الـ Hub.',
       wa: 'راسلنا على واتساب', waText: function (who, q, page, id) { return 'أهلاً محمود، ' + (who ? 'أنا ' + who + ' من PS Training HUB. ' : 'أستخدم PS Training HUB. ') + q + (page ? ' (صفحة ' + page + ')' : '') + (id ? ' رقم ' + id : ''); },
@@ -110,7 +110,7 @@
     '.badge[hidden],.card[hidden]{display:none}',
     '.badge.pb{background:#e5484d;top:-4px;right:-4px}',
     '.pend{align-self:stretch;margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(240,138,36,.12);border:1px solid rgba(240,138,36,.45);font-size:13px;line-height:1.45}',
-    '.pend h4{margin:0 0 6px;font-size:13px}.pi{padding:6px 0;border-top:1px solid rgba(128,128,128,.25)}.pi:first-of-type{border-top:0}.pi small{display:block;opacity:.85}.pi .al{color:#e5484d;font-weight:700}.pend .chip{margin-top:8px}.pend small.more{display:block;margin-top:4px}',
+    '.pend h4{margin:0 0 6px;font-size:13px}.pi{padding:3px 0}.pi .al{color:#e5484d;font-weight:700}.pend .chip{margin-top:8px}',
     '.badge{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;border-radius:10px;background:#f08a24;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid var(--bg);padding:0 4px}',
     '.w.open .fab{display:none}',
     '@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}',
@@ -270,13 +270,12 @@
   }
   /* v1.3: what is waiting on this person. Read from the server (it asks the Hub with the person's own token); shown only while the chat is empty. */
   function pendCard() {
-    var t = tx(), p = S.pend, box = el('div', 'pend'); box.appendChild(el('h4', '', t.pendTitle(p.count)));
-    p.items.slice(0, 4).forEach(function (o) {
-      var r = el('div', 'pi'), h = el('b', o.level === 'alert' ? 'al' : '', o.id + (o.client ? ' · ' + o.client : '')); r.appendChild(h); r.appendChild(el('small', '', o.next || ''));
-      if (o.missing && o.missing.length) r.appendChild(el('small', '', t.pendMiss + ': ' + o.missing.join(lang() === 'ar' ? '، ' : ', ')));
-      box.appendChild(r);
+    var t = tx(), p = S.pend, box = el('div', 'pend'), k = p.kinds;
+    if (!k) { k = {}; (p.items || []).forEach(function (o) { k[o.kind] = (k[o.kind] || 0) + 1; }); }
+    box.appendChild(el('h4', '', t.pendTitle(p.count)));
+    ['passed', 'schedule', 'review', 'approve', 'close', 'other'].forEach(function (key) {
+      if (!k[key]) return; var r = el('div', 'pi'); r.appendChild(el('b', key === 'passed' ? 'al' : '', String(k[key]))); r.appendChild(document.createTextNode(' ' + (t.pendKinds[key] || key))); box.appendChild(r);
     });
-    if (p.count > 4) box.appendChild(el('small', 'more', t.pendMore(p.count - 4)));
     var go = el('button', 'chip', t.pendGo); go.type = 'button'; go.addEventListener('click', function () { ask(t.pendQ, { askPending: true }); }); box.appendChild(go);
     return box;
   }
@@ -290,7 +289,7 @@
     if (pendFlight) return; pendFlight = true; var ep = S.epoch;
     call({ action: 'pending', token: token(), lang: lang() }).then(function (r) {
       pendFlight = false; if (ep !== S.epoch) return;
-      S.pend = { count: r.count || 0, items: r.items || [], updates: r.updates || [] }; store(PEND_KEY, JSON.stringify({ k: tkey() + lang(), at: Date.now(), data: S.pend })); pendBadge(); if (!S.msgs.length) renderLog();
+      S.pend = { count: r.count || 0, kinds: r.kinds || null, urgent: r.urgent || 0, items: r.items || [], updates: r.updates || [] }; store(PEND_KEY, JSON.stringify({ k: tkey() + lang(), at: Date.now(), data: S.pend })); pendBadge(); if (!S.msgs.length) renderLog();
     }).catch(function () { pendFlight = false; });
   }
   function renderMsg(m) {
