@@ -708,6 +708,7 @@ function programKpis(){
        +'<div><small>L2 Gold (target 7%)</small><b class="l2"></b></div><div><small>L3 Diamond (target 2%)</small><b class="l3"></b></div></div></div>'
        +'<div class="pk-bar" aria-hidden="true"><i style="width:'+(ach*100)+'%"></i></div>'
        +'<p class="pk-note" style="margin:0">Team school accreditation KPI: average of L1, L2 and L3 achievement against target.</p>'
+       +'<p class="pk-note pk-how" style="margin:4px 0 0"></p>'
        +'<div class="pk-row pk-flex"><div class="pk-m"><small>Enrollments</small><b class="en"></b><em class="eme"></em></div>'
        +'<div class="pk-m"><small>Valid certificates</small><b class="vp"></b><em class="vpe"></em></div>'
        +'</div>';
@@ -715,6 +716,10 @@ function programKpis(){
       qq('h3',k.program+(k.audience?' · '+k.audience:'')); qq('.asof',A.asof?'Team KPI as of '+A.asof:'');
       qq('.pk-ring b',p1(ach,0)); qq('.sc',f1(A.schools));
       qq('.l1',f1(A.l1)+' ('+p1(A.l1pct,1)+')'); qq('.l2',f1(A.l2)+' ('+p1(A.l2pct,1)+')'); qq('.l3',f1(A.l3)+' ('+p1(A.l3pct,1)+')');
+      /* how the ring is built: 5% KPI weight split equally over the 3 levels, then scaled up to 100% */
+      var lv=[['L1',A.l1pct,.15],['L2',A.l2pct,.07],['L3',A.l3pct,.02]], part=[], sum=0, w=5/3;
+      lv.forEach(function(x){ var r=x[1]==null?0:Math.min(1,x[1]/x[2]); sum+=r*w; part.push(x[0]+' '+p1(x[1],1)+' of '+p1(x[2],0)+' = '+p1(r,0)) });
+      qq('.pk-how','How it is calculated: '+part.join(', ')+'. This KPI carries 5% of a supervisor\'s 100% KPIs, split equally over the three levels ('+w.toFixed(2)+'% each), so the levels add '+sum.toFixed(2)+'% of the 5%. Scaled up to 100%, that is the '+p1(ach,0)+' shown in the ring.');
       qq('.en',f1(k.enr)); qq('.eme',k.uniq!=null?f1(k.uniq)+' unique users':'');
       qq('.vp',p1(A.validpct,0)); qq('.vpe',f1(A.valid)+' of '+f1(A.people)+' people');
       box.appendChild(d); return;
