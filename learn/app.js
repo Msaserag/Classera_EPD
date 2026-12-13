@@ -5,7 +5,7 @@
   var MOCK = !CFG.API_URL || CFG.API_URL === 'mock';
   var FLOW = { 'Requested': ['Under review', 'Rejected'], 'Under review': ['Approved', 'Rejected', 'Requested'], 'Approved': ['Scheduled', 'Rejected'], 'Scheduled': ['Delivered', 'Rejected'], 'Delivered': ['Closed'], 'Closed': ['Completed'], 'Completed': [], 'Rejected': [] };
   var NEEDS = { 'Requested': 60, 'Under review': 60, 'Approved': 60, 'Rejected': 60, 'Scheduled': 40, 'Delivered': 40, 'Closed': 40, 'Completed': 60 };
-  var LEVEL = { 'Super Admin': 100, 'Admin': 80, 'Manager': 60, 'PS Supervisor': 40 };
+  var LEVEL = { 'Super Admin': 100, 'Admin': 80, 'Executive': 70, 'Manager': 60, 'PS Supervisor': 40 };
   var PATHS = ['Teacher', 'Admin', 'School', 'Other'];
   var PATH_NOTE = { Teacher: 'Teacher accreditation program', Admin: 'System administrator program', School: 'School program: Silver, Gold, Diamond Tech School', Other: 'Activation supervisor and trainer' };
 
@@ -47,6 +47,7 @@
     bg.setAttribute('stroke', 'var(--line)'); fg.setAttribute('stroke', color || 'var(--ok)'); fg.setAttribute('pathLength', 100); fg.setAttribute('stroke-linecap', 'round'); fg.setAttribute('transform', 'rotate(-90 18 18)'); fg.style.strokeDasharray = Math.max(0, Math.min(1, frac)) * 100 + ' 100';
     svg.appendChild(bg); svg.appendChild(fg); return svg;
   }
+  function ro() { return !!(S.user && S.user.role === 'Executive'); } /* Executive is view-only (same rule as the Hub backend) */
   function lvl() { return S.user ? (LEVEL[S.user.role] || 0) : 0; }
   function num(n) { return Number(n || 0).toLocaleString(); }
   function pct(n) { return (Number(n || 0) * 100).toFixed(1) + '%'; }
@@ -145,7 +146,7 @@
     if (mode === 'white') return h('span', { class: 'brandlogo' }, im('classera-logo-white-v1.png', 'lg-dark'));
     return h('span', { class: 'brandlogo' }, im('classera-logo-color-v1.png', 'lg-light'), im('classera-logo-white-v1.png', 'lg-dark'));
   }
-  function doLogout(silent) { if (S.token && !silent) api('logout').catch(function () { }); ls('pshub.user', null); S._meChecked = false; S.token = null; S.user = null; S.real = null; S.viewAs = null; S.lastTrack = null; S.online = null; S.onlineOpen = false; S.lastPing = 0; S.cache = {}; S.memo = {}; S.trainerList = null; ls('pshub.token', null); ss('pshub.token', null); render(); }
+  function doLogout(silent) { if (S.token && !silent) api('logout').catch(function () { }); ls('pshub.user', null); S._meChecked = false; S.token = null; S.user = null; S.real = null; S.viewAs = null; S.lastTrack = null; S.online = null; S.onlineOpen = false; S.lastPing = 0; S.cache = {}; S.memo = {}; S.trainerList = null; S.viewUsers = null; S.supLoading = false; ls('pshub.token', null); ss('pshub.token', null); render(); }
 
   var recaptchaId = null;
   function loginView() {
@@ -278,11 +279,11 @@
   function viewAsControl() {
     var own = LEVEL[S.real.role] || 0, sel = h('select', { class: 'viewas', title: 'View the portal as another role', 'aria-label': 'View as' });
     sel.appendChild(h('option', { value: '' }, 'View as: Myself (' + S.real.role + ')'));
-    ['Admin', 'Manager', 'PS Supervisor'].filter(function (r) { return LEVEL[r] <= own && r !== S.real.role; }).forEach(function (r) { sel.appendChild(h('option', { value: r + '|' }, 'View as: ' + r)); });
-    (S.supNames || []).forEach(function (n) { sel.appendChild(h('option', { value: 'PS Supervisor|' + n }, '   PS Supervisor: ' + n)); });
+    ['Admin', 'Executive', 'Manager', 'PS Supervisor'].filter(function (r) { return LEVEL[r] <= own && r !== S.real.role; }).forEach(function (r) { sel.appendChild(h('option', { value: r + '|' }, 'View as: ' + r)); });
+    (S.viewUsers || []).forEach(function (u) { sel.appendChild(h('option', { value: u.role + '|' + u.name }, '   ' + u.role + ': ' + u.name)); });
     sel.value = S.viewAs ? S.viewAs.role + '|' + (S.viewAs.name || '') : '';
     sel.addEventListener('change', function () { var v = sel.value; if (!v) return setView(null); var a = v.split('|'); setView({ role: a[0], name: a[1] || '' }); });
-    if (!S.supNames && !S.supLoading) { S.supLoading = true; api('users', { _noView: true }).then(function (u) { S.supNames = u.filter(function (x) { return x.role === 'PS Supervisor' && String(x.active).toUpperCase() !== 'FALSE'; }).map(function (x) { return x.name; }).sort(); render(true); }).catch(function () { S.supNames = []; }); }
+    if (!S.viewUsers && !S.supLoading) { S.supLoading = true; api('users', { _noView: true }).then(function (u) { S.viewUsers = u.filter(function (x) { return String(x.active).toUpperCase() !== 'FALSE' && LEVEL[x.role] && LEVEL[x.role] <= own && x.name && x.name !== S.real.name; }).map(function (x) { return { role: x.role, name: x.name }; }).sort(function (a, c) { return LEVEL[c.role] - LEVEL[a.role] || a.name.localeCompare(c.name); }); render(true); }).catch(function () { S.viewUsers = []; }); }
     return sel;
   }
   function setView(v) {
@@ -1169,7 +1170,7 @@
     } }, isEdit ? 'Save changes' : 'Submit'))));
   }
   function requestDetail(r) {
-    var note = h('input', { placeholder: 'Note (needed to reject, optional otherwise)' }), err = h('div', { class: 'err', style: 'color:var(--bad)' }), canEdit = lvl() >= 80 || (lvl() >= 40 && ['Approved', 'Scheduled', 'Delivered'].indexOf(r.status) >= 0), next = FLOW[r.status] || [], inputs = {}, pend = pendingItems(r);
+    var note = h('input', { placeholder: 'Note (needed to reject, optional otherwise)' }), err = h('div', { class: 'err', style: 'color:var(--bad)' }), canEdit = !ro() && (lvl() >= 80 || (lvl() >= 40 && ['Approved', 'Scheduled', 'Delivered'].indexOf(r.status) >= 0)), next = FLOW[r.status] || [], inputs = {}, pend = pendingItems(r);
         var sum = h('div', { class: 'dgrid' }, REQ_LABELS.filter(function (x) { return r[x[0]] !== '' && r[x[0]] != null; }).map(function (x) { return h('div', { class: 'dk' }, h('small', {}, x[1]), h('span', {}, x[0] === 'preferredStart' ? String(r[x[0]]).replace('T', ' ') : linkOrText(r[x[0]]))); }));
     var sess = h('div', { class: 'dgrid' }, SESSION_UI.map(function (x) {
       var k = x[0], v = r[k] == null ? '' : r[k], el;
@@ -1177,7 +1178,7 @@
       if (x[2] === 'check') { el = h('input', { type: 'checkbox', style: 'width:auto', checked: v === 'Yes' }); inputs[k] = el; return h('label', { class: 'dk chk' }, el, x[1]); }
       el = h('input', { type: x[2] === 'number' ? 'number' : 'text', value: v, min: x[2] === 'number' ? '0' : null, maxlength: x[2] === 'note' ? '500' : null, placeholder: x[2] === 'url' ? 'https://...' : x[2] === 'note' ? 'For example: saved in Teams, 45 minutes' : '' }); inputs[k] = el; return h('div', { class: 'dk' }, h('small', {}, x[1]), el);
     }));
-    var openStep = ['Requested', 'Under review'].indexOf(r.status) >= 0, canPick = lvl() >= 80 ? next.length > 0 : (lvl() >= 60 && openStep);
+    var openStep = ['Requested', 'Under review'].indexOf(r.status) >= 0, canPick = ro() ? false : lvl() >= 80 ? next.length > 0 : (lvl() >= 60 && openStep);
     var trSel = null, trBox = h('div', { class: 'dk' }, h('small', {}, 'Trainer'), h('span', {}, r.trainer || '-'));
     if (canPick) {
       trSel = h('select', {}, h('option', { value: '' }, 'Select trainer'));
@@ -1203,7 +1204,7 @@
     var m = modal(h('div', { class: 'f dtl' }, navRow, h('h3', {}, r.id + ' · ' + r.client), h('p', { class: 'sub' }, h('span', { class: 'tag blue' }, r.status), ' ', r.flag ? h('span', { class: 'tag warn' }, r.flag) : null, r.canEdit ? [' ', h('button', { class: 'btn', style: 'margin-inline-start:8px', onclick: function () { m.remove(); requestForm(r); } }, 'Edit request')] : null, lvl() >= 40 ? [' ', h('button', { class: 'btn', style: 'margin-inline-start:6px', onclick: function () { checklist(r); } }, 'Trainer checklist')] : null),
       sum, h('h4', {}, 'Trainer and session record'), canEdit ? null : h('p', { class: 'sub' }, ['Requested', 'Under review'].indexOf(r.status) >= 0 ? 'The manager reviews the request and chooses the trainer, which is required to pass the review. The supervisor enters the session details after the final approval.' : 'The session details are locked. Only the Training Unit can change them.'), pend.length && canEdit ? h('p', { class: 'sub', style: 'color:var(--warn,#b45309)' }, 'Pending: the request stays at ' + r.status + ' until the supervisor adds ' + pend.join(', ') + '.') : null, h('div', { class: 'dgrid', style: 'margin-bottom:10px' }, trBox), sess, oldRec ? h('div', { class: 'dgrid' }, oldRec) : null,
       canEdit ? h('div', { style: 'margin:8px 0' }, h('button', { class: 'btn', onclick: function () { err.textContent = ''; api('saveSession', { id: r.id, fields: collect() }).then(function () { done('Session details saved'); }).catch(function (e) { err.textContent = e.message; }); } }, 'Save session details')) : (trSel ? h('div', { style: 'margin:8px 0' }, h('button', { class: 'btn', onclick: function () { err.textContent = ''; if (!trSel.value) { err.textContent = 'Select a trainer first'; return; } api('setTrainer', { id: r.id, trainer: trSel.value }).then(function () { done('Trainer saved'); }).catch(function (e) { err.textContent = e.message; }); } }, 'Save trainer')) : null),
-      next.length ? [h('h4', {}, 'Move to'), note, err, h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' }, next.map(function (s2) { var fin = s2 === 'Approved' || s2 === 'Completed' || (s2 === 'Rejected' && (r.status === 'Approved' || r.status === 'Scheduled')), canAp = r.canApprove === undefined ? lvl() >= 80 : r.canApprove, ok = lvl() >= (NEEDS[s2] || 80) && (!fin || canAp); return h('button', { class: 'btn ' + (s2 === 'Rejected' ? 'd' : 'p'), disabled: !ok, title: ok ? '' : (fin ? 'Final approval: Mahmoud Serag or Dr. Reham' : 'Manager or above'), onclick: function () { err.textContent = ''; api('setRequestStatus', { id: r.id, status: s2, note: note.value, fields: moveFields() }).then(function () { done('Status: ' + s2); }).catch(function (e) { err.textContent = e.message; }); } }, s2); })),
+      next.length ? [h('h4', {}, 'Move to'), note, err, h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' }, next.map(function (s2) { var fin = s2 === 'Approved' || s2 === 'Completed' || (s2 === 'Rejected' && (r.status === 'Approved' || r.status === 'Scheduled')), canAp = r.canApprove === undefined ? lvl() >= 80 : r.canApprove, ok = !ro() && lvl() >= (NEEDS[s2] || 80) && (!fin || canAp); return h('button', { class: 'btn ' + (s2 === 'Rejected' ? 'd' : 'p'), disabled: !ok, title: ok ? '' : (fin ? 'Final approval: Mahmoud Serag or Dr. Reham' : 'Manager or above'), onclick: function () { err.textContent = ''; api('setRequestStatus', { id: r.id, status: s2, note: note.value, fields: moveFields() }).then(function () { done('Status: ' + s2); }).catch(function (e) { err.textContent = e.message; }); } }, s2); })),
         need.length ? h('p', { class: 'sub', style: 'margin-top:8px' }, 'Needed first: ' + need.join('. ')) : null] : h('p', { class: 'sub' }, 'No further steps.'),
       h('h4', {}, 'History'), hist,
       h('div', { style: 'margin-top:12px;display:flex;justify-content:' + (r.canDelete ? 'space-between' : 'flex-end') }, r.canDelete ? h('button', { class: 'btn d', title: 'Owner only: removes this request from the list', onclick: function () { m.remove(); deleteRequest(r); } }, 'Delete request') : null, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Close'))));
@@ -1225,7 +1226,7 @@
     box.appendChild(note); box.appendChild(fr);
   };
   PAGES.actions = function (box) {
-    box.appendChild(head(t('actions'), 'Follow-up tasks assigned by managers and supervisors.', [h('button', { class: 'btn p', onclick: function () { actionForm(); } }, '+ New action'), exportBtn('actions')]));
+    box.appendChild(head(t('actions'), 'Follow-up tasks assigned by managers and supervisors.', [ro() ? null : h('button', { class: 'btn p', onclick: function () { actionForm(); } }, '+ New action'), exportBtn('actions')]));
     var ph = skeleton(); box.appendChild(ph);
     load('actions', 'actions', null, true).then(function (rows) {
       ph.remove(); var today = new Date().toISOString().slice(0, 10);
