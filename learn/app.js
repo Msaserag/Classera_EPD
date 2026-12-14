@@ -1547,7 +1547,7 @@
         if (o.sgid) { var L = D.schoolOpts && D.schoolOpts.gid === o.sgid ? D.schoolOpts.list : null;
           if (!L) { third = h('span', { class: 'sub' }, 'Loading schools...'); api('schoolList', { gids: [o.sgid] }).then(function (r) { D.schoolOpts = { gid: o.sgid, list: r.schools }; setup(); }).catch(function (e) { third.textContent = e.message; }); }
           else if (!L.length) third = h('span', { class: 'sub' }, 'No school level data for this group yet. Ask an admin to run the three build functions after deploying v3.25.');
-          else { o.sf = o.sf || {}; o.sf.schools = (o.sids || []).map(function (x) { var m = L.filter(function (z) { return z.sid === x; })[0]; return m ? m.name + ' (' + m.sid + ')' : null; }).filter(Boolean); third = multiSel(o.sf, 'schools', 'Schools', L.map(function (z) { return z.name + ' (' + z.sid + ')'; }), 'All schools of the group', function () { o.sids = (o.sf.schools || []).map(function (x) { return (x.match(/\((\d+)\)\s*$/) || [])[1]; }).filter(Boolean); }); }
+          else { o.sf = { f: {} }; o.sf.f.schools = (o.sids || []).map(function (x) { var m = L.filter(function (z) { return z.sid === x; })[0]; return m ? m.name + ' (' + m.sid + ')' : null; }).filter(Boolean); third = multiSel(o.sf, 'schools', 'Schools', L.map(function (z) { return z.name + ' (' + z.sid + ')'; }), 'All schools of the group', function () { o.sids = (o.sf.f.schools || []).map(function (x) { return (x.match(/\((\d+)\)\s*$/) || [])[1]; }).filter(Boolean); }); }
         } }
       var schoolTbl = o.scope === 'groups' ? h('label', { style: 'display:flex;gap:6px;align-items:center' }, h('input', { type: 'checkbox', checked: !!o.schoolTable, onchange: function () { o.schoolTable = this.checked; } }), 'Add a school-by-school table (up to 10 groups)') : null;
       var ayS = h('select', { onchange: function () { o.ay = ayS.value; o.from = o.to = ''; ph2(); getData(o.ay).then(function (F) { D.F = F; setup(); }); } }, D.years.map(function (y) { return h('option', { value: y, selected: y === o.ay }, y); }));
@@ -1566,6 +1566,11 @@
         var manIn = h('input', { type: 'number', min: 0, placeholder: 'Auto', value: o.targets[k] || '', oninput: function () { o.targets[k] = Number(this.value) || 0; try { localStorage.setItem('psh.deck.targets', JSON.stringify(o.targets)); } catch (e) { } paint(); } });
         paint(); return h('div', { class: 'ff', style: 'grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px' }, h('b', {}, k), h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;margin-top:4px' }, h('label', { class: 'ff', style: 'min-width:130px' }, h('span', {}, 'Target % of ' + BASEDEF[k].en), pctIn), h('label', { class: 'ff', style: 'min-width:170px' }, h('span', {}, 'Manual target (overrides)'), manIn)), note);
       });
+      var fileBox = null;
+      if (o.scope === 'school' && o.sgid && D.schoolOpts && D.schoolOpts.gid === o.sgid && D.schoolOpts.list.length && S.user && S.user.role !== 'Executive') {
+        var fb = h('button', { class: 'btn', onclick: function () { downloadLearnerFile(fb); } }, 'Download learner file (Excel)');
+        fileBox = h('div', { class: 'card', style: 'margin:14px 0 4px;border-style:dashed' }, h('b', {}, 'School learner file'), h('p', { class: 'sub', style: 'margin:4px 0 8px' }, 'An Excel file with the names and details of the learners in the schools chosen above, one sheet per program, ready to share with the school. It contains personal data, including students. National ID and mobile numbers are never included, and every download is logged.'), fb);
+      }
       var err = h('p', { class: 'sub', style: 'color:var(--bad);margin:8px 0 0' });
       var go = h('button', { class: 'btn p', onclick: function () { go.disabled = true; err.textContent = ''; build().then(function () { D.step = 'preview'; preview(); }).catch(function (e) { err.textContent = e.message; }).then(function () { go.disabled = false; }); } }, 'Preview report');
       var asOf = (D.F.filter(Boolean)[0] || {}).aggTo || '';
@@ -1574,9 +1579,31 @@
         h('div', { style: 'display:flex;gap:8px;margin:-4px 0 14px;flex-wrap:wrap;align-items:center' }, h('span', { class: 'sub', style: 'margin:0' }, 'Quick period:'), h('button', { class: 'btn', onclick: function () { preset('ytd'); } }, 'Year to date'), h('button', { class: 'btn', onclick: function () { preset('q'); } }, 'Current quarter'), h('button', { class: 'btn', onclick: function () { preset('3'); } }, 'Last 3 months')),
         h('div', { class: 'fgrid' }, h('div', { class: 'ff' }, h('span', {}, 'Programs'), prog), h('div', { class: 'ff' }, h('span', {}, 'Language'), langs), h('label', { class: 'ff' }, h('span', {}, 'Contact line'), contactIn)),
         h('h3', { style: 'margin:6px 0 4px' }, 'Enrollment targets (optional)'), h('p', { class: 'sub' }, 'Target = population x target %, using the Client data numbers for the schools in scope (eLearning: teachers, Accreditation: all staff, Enrichment: students). Type a manual target to override. With no target, the target slides are skipped.'), h('div', { class: 'fgrid' }, tin),
+        fileBox,
         h('div', { style: 'display:flex;gap:10px;align-items:center' }, go, h('span', { class: 'sub', style: 'margin:0' }, 'The report only includes school groups you can already see in the Hub.')), err));
     }
 
+    /* ---- v3.28: named learner file for the schools chosen in the school scope */
+    function downloadLearnerFile(btn) {
+      var gid = o.sgid, sids = (o.sids && o.sids.length) ? o.sids : null, nSch = sids ? sids.length : D.schoolOpts.list.length, gname = (groupMap()[gid] || ['Group ' + gid])[0];
+      var m = modal(h('div', {}, h('h3', {}, 'Download learner file'), h('p', {}, 'The file lists learners by name for ' + (sids ? nSch + ' school' + (nSch > 1 ? 's' : '') + ' in ' : 'all ' + nSch + ' schools in ') + gname + ', including students. Share it only with the school or group that owns the data. This download is recorded in the audit log.'),
+        h('div', { style: 'display:flex;gap:8px;justify-content:flex-end;margin-top:12px' }, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Cancel'), h('button', { class: 'btn p', onclick: function () { go(); } }, 'Download'))));
+      function go() {
+        var card = m.querySelector('.card'); card.replaceChildren(h('h3', {}, 'Preparing the file...'), skeleton());
+        Promise.all([api('schoolFile', { gid: gid, sids: sids || [] }), loadScript('vendor/xlsx.mini.min.js')]).then(function (r) {
+          var d = r[0], wb = XLSX.utils.book_new(), head = ['School', 'Role', 'Name', 'Email', 'Course', 'Category', 'Status', 'Progress', 'Enrolled', 'Last progress', 'Certificate'], pick = [3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], sum = [['Learner file', gname], ['Academic year', (d.platforms.eLearning[0] || d.platforms.Enrichment[0] || d.platforms.Accreditation[0] || [])[0] || o.ay], [], ['Program', 'Enrollments', 'Learners', 'Certified', 'Passed', 'In progress', 'Inactive', 'Not started']];
+          ['eLearning', 'Accreditation', 'Enrichment'].forEach(function (k) {
+            var rows = d.platforms[k] || [], st = {}, who = {}; rows.forEach(function (x) { st[x[11]] = (st[x[11]] || 0) + 1; who[x[7] + '|' + x[8] + '|' + x[1]] = 1; });
+            sum.push([k, rows.length, Object.keys(who).length, st.Certified || 0, st.Passed || 0, st['In progress'] || 0, st.Inactive || 0, st['Not started'] || 0]);
+            var ws = XLSX.utils.aoa_to_sheet([head].concat(rows.map(function (x) { return pick.map(function (i) { return x[i]; }); }))); ws['!cols'] = [34, 14, 30, 30, 40, 24, 12, 10, 12, 13, 11].map(function (w) { return { wch: w }; }); XLSX.utils.book_append_sheet(wb, ws, k);
+          });
+          var ws0 = XLSX.utils.aoa_to_sheet(sum); ws0['!cols'] = [{ wch: 18 }, { wch: 26 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 10 }, { wch: 12 }]; wb.SheetNames.unshift('Summary'); wb.Sheets.Summary = ws0;
+          if (!d.total) throw new Error('No learner rows were found for these schools. Ask an admin to run the learner builds after deploying v3.28.');
+          XLSX.writeFile(wb, 'Learners - ' + (sids && sids.length === 1 && D.schoolOpts.list.filter(function (z) { return z.sid === sids[0]; })[0] ? D.schoolOpts.list.filter(function (z) { return z.sid === sids[0]; })[0].name : gname).replace(/[\\/:*?"<>|]/g, ' ') + ' - ' + new Date().toISOString().slice(0, 10) + '.xlsx');
+          m.remove(); toast(d.total + ' learner rows downloaded');
+        }).catch(function (e) { m.remove(); toast(e.message, true); });
+      }
+    }
     /* ---- gather data for the chosen scope */
     function scopeInfo() {
       var gm = groupMap(), ids = Object.keys(gm), pick = null, name = '', certF = [{}];
@@ -2142,6 +2169,10 @@
       summary: function () { return { clients: 462, byPath: [{ path: 'Teacher', people: 30893, valid: 15228, expired: 15665, validPct: 0.493, asOf: '2026-11-09' }, { path: 'Admin', people: 2416, valid: 1128, expired: 1288, validPct: 0.467, asOf: '2026-11-09' }, { path: 'School', people: 486, valid: 274, expired: 212, validPct: 0.564, asOf: '2026-11-09' }, { path: 'Other', people: 67, valid: 18, expired: 49, validPct: 0.269, asOf: '2026-11-09' }], bySupervisor: [].concat.apply([], PATHS.map(function (pp, i) { return sup.map(function (s, j) { var v = 200 + j * 80 + i * 10, e = 150 + j * 20; return { supervisor: s, path: pp, people: v + e, valid: v, expired: e, validPct: v / (v + e) }; }); })), kpi: sup.map(function (s, j) { return { supervisor: s, schools: 60 - j * 8, L1: 9 - j * 2, L2: 4 - j, L3: Math.max(0, 1 - j + 1), L1pct: (9 - j * 2) / (60 - j * 8), L2pct: (4 - j) / (60 - j * 8), L3pct: Math.max(0, 2 - j) / (60 - j * 8), score5pct: Math.max(0, 0.05 - j * 0.014) }; }) }; },
       hub: function () { return { summary: D.summary(), links: [{ group: 'Training', title: 'Training requests', url: '#/requests', minRole: 'PS Supervisor' }, { group: 'Platforms', title: 'Accreditation admin', url: 'https://accreditation.classera.com', minRole: 'PS Supervisor' }, { group: 'Platforms', title: 'PS CRM', url: 'https://ps-crm.classera.com', minRole: 'PS Supervisor' }] }; },
       clients: function () { return sup.map(function (s, i) { return { 'Project Name': 'Demo School ' + (i + 1), 'Assigned To': s, Country: i % 2 ? 'Egypt' : 'Saudi Arabia', Status: 'In Progress', 'Classera Plan': 'Classera Pro', Students: 800 + i * 50, Teachers: 70 + i, 'School Group ID': 5600 + i }; }); },
+      schoolFile: function () {
+        var cols = 16, mk = function (plat, n) { var rows = []; for (var i = 0; i < n; i++) rows.push(['2026-27', String(p.gid * 10), p.gid, 'Al Noor Boys School', 'Demo group', 'Saudi Arabia', i % 5 ? 'Student' : 'Teacher', 'Demo learner ' + (i + 1), i % 5 ? '' : 'teacher' + i + '@example.com', plat + ' course ' + (1 + i % 3), 'General', ['Certified', 'Passed', 'In progress', 'Inactive'][i % 4], (i * 7 % 100) + '%', '2026-10-' + ('0' + (1 + i % 28)).slice(-2), '', i % 4 === 0 ? 'Yes' : '']); return rows; };
+        return { cols: [], platforms: { eLearning: mk('eLearning', 12), Enrichment: mk('Enrichment', 20), Accreditation: mk('Accreditation', 4) }, gid: p.gid, groupName: 'Demo group', total: 36 };
+      },
       schoolList: function () {
         var out = [], gid = (p.gids || [])[0] || '1001', nm = ['Al Noor Boys', 'Al Noor Girls', 'Al Noor Primary', 'Al Noor Secondary', 'Al Noor International']; nm.forEach(function (n, i) { out.push({ sid: String(gid * 10 + i), name: n + ' School', gid: String(gid), group: 'Demo group', country: 'Saudi Arabia' }); }); return { schools: out };
       },
