@@ -10,8 +10,8 @@
   var PATH_NOTE = { Teacher: 'Teacher accreditation program', Admin: 'System administrator program', School: 'School program: Silver, Gold, Diamond Tech School', Other: 'Activation supervisor and trainer' };
 
   var I18N = {
-    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Events', clients: 'Clients', requests: 'Training Requests', reqdash: 'Requests Dashboard', actions: 'Actions', reports: 'Reports', users: 'Users', settings: 'Settings', usage: 'Usage', assistant: 'Assistant', sec_training: 'Training', sec_data: 'Data', sec_admin: 'Admin', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
-    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'الفعاليات', clients: 'العملاء', requests: 'طلبات التدريب', reqdash: 'لوحة الطلبات', actions: 'الإجراءات', reports: 'التقارير', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', assistant: 'المساعد', sec_training: 'التدريب', sec_data: 'البيانات', sec_admin: 'الإدارة', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
+    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Programs', clients: 'Clients', requests: 'Training Requests', reqdash: 'Requests Dashboard', actions: 'Actions', reports: 'Reports', users: 'Users', settings: 'Settings', usage: 'Usage', assistant: 'Assistant', sec_training: 'Training', sec_data: 'Data', sec_admin: 'Admin', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
+    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'البرامج', clients: 'العملاء', requests: 'طلبات التدريب', reqdash: 'لوحة الطلبات', actions: 'الإجراءات', reports: 'التقارير', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', assistant: 'المساعد', sec_training: 'التدريب', sec_data: 'البيانات', sec_admin: 'الإدارة', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
   };
   var S = { token: null, user: null, real: null, viewAs: null, theme: 'dark', lang: 'en', route: 'dashboard', cache: {}, collapsed: false };
   function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) || I18N.en[k] || k; }
@@ -365,8 +365,16 @@
   }
   var CERT_COLS = [{ id: 'name', h: 'Name', k: 'name' }, { id: 'userId', h: 'User ID', k: 'userId', def: false }, { id: 'path', h: 'Path', k: 'path' }, { id: 'role', h: 'Role', k: 'role', def: false }, { id: 'school', h: 'School', k: 'school' }, { id: 'schoolId', h: 'School ID', k: 'schoolId' }, { id: 'group', h: 'Group', k: 'groupName' }, { id: 'groupId', h: 'Group ID', k: 'groupId' }, { id: 'country', h: 'Country', k: 'country', def: false }, { id: 'course', h: 'Course', k: 'course' }, { id: 'issued', h: 'Issued', k: 'issueDate' }, { id: 'expires', h: 'Expires', k: 'expiresOn' }, { id: 'rank', h: 'Certificate', k: 'rank' }, { id: 'status', h: 'Status', k: 'status', f: function (r) { return h('span', { class: 'tag ' + (r.status === 'Valid' ? 'ok' : 'bad') }, r.status); } }, { id: 'supervisor', h: 'Supervisor', k: 'supervisor' }];
   var ENR_COLS = [{ id: 'name', h: 'Name', k: 'name' }, { id: 'path', h: 'Path', k: 'path' }, { id: 'role', h: 'Role', k: 'role', def: false }, { id: 'school', h: 'School', k: 'school' }, { id: 'schoolId', h: 'School ID', k: 'schoolId' }, { id: 'group', h: 'Group', k: 'groupName' }, { id: 'groupId', h: 'Group ID', k: 'groupId' }, { id: 'country', h: 'Country', k: 'country', def: false }, { id: 'course', h: 'Course', k: 'course' }, { id: 'enrolled', h: 'Enrolled', k: 'enrollDate' }, { id: 'last', h: 'Last progress', k: 'lastProgress' }, { id: 'state', h: 'Status', k: 'state', f: function (r) { return h('span', { class: 'tag ' + (r.state === 'Certified' ? 'ok' : r.state === 'Enrolled' ? 'bad' : 'warn') }, r.state); } }, { id: 'certDate', h: 'Certificate date', k: 'certDate', def: false }, { id: 'supervisor', h: 'Supervisor', k: 'supervisor' }];
+  /** v1.x: rows per page for every long table. Default 100, remembered in this browser. The backend accepts 10 to 200 rows per request. */
+  var PER_OPTS = [25, 50, 100, 200];
+  function perOf(st) { if (!st.per) { var v = Number(ls('hubPer')); st.per = PER_OPTS.indexOf(v) >= 0 ? v : 100; } return st.per; }
+  function perSel(st, go) {
+    var el = h('select', { class: 'viewas', 'aria-label': 'Rows per page', title: 'Rows per page', onchange: function () { st.per = Number(el.value); ls('hubPer', String(st.per)); st.page = 1; go(); } },
+      PER_OPTS.map(function (n) { return h('option', { value: n, selected: n === perOf(st) }, n + ' per page'); }));
+    return el;
+  }
   function pager(state, total, per, redraw) {
-    var pages = Math.max(1, Math.ceil(total / per)); return h('div', { class: 'pager' }, h('button', { class: 'btn', disabled: state.page <= 1, onclick: function () { state.page--; redraw(); } }, '‹'), 'Page ' + state.page + ' of ' + pages + ' · ' + num(total) + ' rows', h('button', { class: 'btn', disabled: state.page >= pages, onclick: function () { state.page++; redraw(); } }, '›'));
+    var pages = Math.max(1, Math.ceil(total / per)); return h('div', { class: 'pager' }, h('button', { class: 'btn', disabled: state.page <= 1, onclick: function () { state.page--; redraw(); } }, '‹'), 'Page ' + state.page + ' of ' + pages + ' · ' + num(total) + ' rows', h('button', { class: 'btn', disabled: state.page >= pages, onclick: function () { state.page++; redraw(); } }, '›'), perSel(state, redraw));
   }
 
   // ---------- pages
@@ -637,7 +645,7 @@
     }
     function fetchRows(first) {
       var my = ++seq; tbl.style.opacity = '.55'; stat.on(first ? 'Loading data' : 'Applying filters');
-      memoApi('certs', { filter: cleanF(st.f), page: st.page, per: 50, facets: !S.cache.certFacets }).then(function (d) {
+      memoApi('certs', { filter: cleanF(st.f), page: st.page, per: perOf(st), facets: !S.cache.certFacets }).then(function (d) {
         if (my !== seq) return; tbl.style.opacity = ''; stat.off();
         if (d.facets) S.cache.certFacets = d.facets;
         if (ph.parentNode) ph.remove();
@@ -688,7 +696,7 @@
     function drawTable(d) {
       S.lastCertD = d; tbl.replaceChildren(h('div', { style: 'display:flex;justify-content:flex-end;margin-bottom:8px' }, colChooser('certs', CERT_COLS, function () { drawTable(S.lastCertD); })), h('div', { class: 'card' }, table(visibleCols('certs', CERT_COLS), d.rows, null, { sortable: false })));
       var pages = Math.max(1, Math.ceil(d.total / d.per));
-      pg.replaceChildren(h('div', { class: 'pager' }, h('button', { class: 'btn', disabled: st.page <= 1, onclick: function () { st.page--; fetchRows(false); } }, '‹'), 'Page ' + st.page + ' of ' + pages + ' · ' + num(d.total) + ' rows', h('button', { class: 'btn', disabled: st.page >= pages, onclick: function () { st.page++; fetchRows(false); } }, '›')));
+      pg.replaceChildren(h('div', { class: 'pager' }, h('button', { class: 'btn', disabled: st.page <= 1, onclick: function () { st.page--; fetchRows(false); } }, '‹'), 'Page ' + st.page + ' of ' + pages + ' · ' + num(d.total) + ' rows', h('button', { class: 'btn', disabled: st.page >= pages, onclick: function () { st.page++; fetchRows(false); } }, '›'), perSel(st, function () { fetchRows(false); })));
     }
     box.appendChild(tabsBar); box.appendChild(sumBox); box.appendChild(filt); box.appendChild(stat.el); box.appendChild(ph); box.appendChild(tbl); box.appendChild(pg);
     fetchRows(true);
@@ -898,7 +906,7 @@
     }
     function fetchRows(first) {
       var my = ++seq; tbl.style.opacity = '.55'; stat.on(first ? 'Loading data' : 'Applying filters');
-      memoApi('enrolls', { filter: cleanF(st.f), page: st.page, per: 50, facets: !S.cache.enrFacets }).then(function (d) {
+      memoApi('enrolls', { filter: cleanF(st.f), page: st.page, per: perOf(st), facets: !S.cache.enrFacets }).then(function (d) {
         if (my !== seq) return; tbl.style.opacity = ''; stat.off();
         if (d.facets) S.cache.enrFacets = d.facets;
         if (ph.parentNode) ph.remove();
@@ -946,7 +954,7 @@
     function drawTable(d) {
       S.lastEnrD = d; tbl.replaceChildren(h('div', { style: 'display:flex;justify-content:flex-end;margin-bottom:8px' }, colChooser('enr', ENR_COLS, function () { drawTable(S.lastEnrD); })), h('div', { class: 'card' }, table(visibleCols('enr', ENR_COLS), d.rows, null, { sortable: false })));
       var pages = Math.max(1, Math.ceil(d.total / d.per));
-      pg.replaceChildren(h('div', { class: 'pager' }, h('button', { class: 'btn', disabled: st.page <= 1, onclick: function () { st.page--; fetchRows(false); } }, '‹'), 'Page ' + st.page + ' of ' + pages + ' · ' + num(d.total) + ' rows', h('button', { class: 'btn', disabled: st.page >= pages, onclick: function () { st.page++; fetchRows(false); } }, '›')));
+      pg.replaceChildren(h('div', { class: 'pager' }, h('button', { class: 'btn', disabled: st.page <= 1, onclick: function () { st.page--; fetchRows(false); } }, '‹'), 'Page ' + st.page + ' of ' + pages + ' · ' + num(d.total) + ' rows', h('button', { class: 'btn', disabled: st.page >= pages, onclick: function () { st.page++; fetchRows(false); } }, '›'), perSel(st, function () { fetchRows(false); })));
     }
     box.appendChild(tabsBar); box.appendChild(sumBox); box.appendChild(filt); box.appendChild(stat.el); box.appendChild(ph); box.appendChild(tbl); box.appendChild(pg);
     fetchRows(true);
@@ -960,9 +968,9 @@
     function draw(all) {
       var rows = all.filter(function (r) { return (!st.sup || r['Assigned To'] === st.sup) && (!st.country || r.Country === st.country) && (!st.q || JSON.stringify(r).toLowerCase().indexOf(st.q.toLowerCase()) >= 0); });
       if (st.sort) rows = rows.slice().sort(function (a, b) { var x = a[st.sort.k], y = b[st.sort.k], nx = parseFloat(x), ny = parseFloat(y); return st.sort.dir * ((!isNaN(nx) && !isNaN(ny)) ? nx - ny : String(x == null ? '' : x).localeCompare(String(y == null ? '' : y), undefined, { numeric: true })); });
-      tbl.replaceChildren(table([{ h: 'Project', k: 'Project Name' }, { h: 'Supervisor', k: 'Assigned To' }, { h: 'Country', k: 'Country' }, { h: 'Status', k: 'Status' }, { h: 'Plan', k: 'Classera Plan' }, { h: 'Students', k: 'Students', f: function (r) { return num(r.Students); } }, { h: 'Teachers', k: 'Teachers', f: function (r) { return num(r.Teachers); } }, { h: 'Group ID', k: 'School Group ID' }], rows.slice((st.page - 1) * 50, st.page * 50), function (r) {
+      tbl.replaceChildren(table([{ h: 'Project', k: 'Project Name' }, { h: 'Supervisor', k: 'Assigned To' }, { h: 'Country', k: 'Country' }, { h: 'Status', k: 'Status' }, { h: 'Plan', k: 'Classera Plan' }, { h: 'Students', k: 'Students', f: function (r) { return num(r.Students); } }, { h: 'Teachers', k: 'Teachers', f: function (r) { return num(r.Teachers); } }, { h: 'Group ID', k: 'School Group ID' }], rows.slice((st.page - 1) * perOf(st), st.page * perOf(st)), function (r) {
         modal(h('div', {}, h('h3', {}, r['Project Name']), h('div', { class: 'tw', style: 'max-height:60vh' }, h('table', {}, Object.keys(r).filter(function (k) { return r[k] !== '' && r[k] != null; }).map(function (k) { return h('tr', {}, h('th', {}, k), h('td', {}, String(r[k]))); })))));
-      }, { sort: st.sort, onSort: function (c) { st.sort = st.sort && st.sort.k === c.k ? { k: c.k, dir: -st.sort.dir } : { k: c.k, dir: 1 }; st.page = 1; draw(all); } }), pager(st, rows.length, 50, function () { draw(all); }));
+      }, { sort: st.sort, onSort: function (c) { st.sort = st.sort && st.sort.k === c.k ? { k: c.k, dir: -st.sort.dir } : { k: c.k, dir: 1 }; st.page = 1; draw(all); } }), pager(st, rows.length, perOf(st), function () { draw(all); }));
     }
     load('clients', 'clients').then(function (all) {
       ph.remove(); function uniq(k) { return Object.keys(all.reduce(function (a, r) { if (r[k]) a[r[k]] = 1; return a; }, {})).sort(); }
@@ -1090,7 +1098,7 @@
     var stale = !S.cache.requests || !S.reqAt || Date.now() - S.reqAt > 90000; // reuse the list for 90 seconds, so coming back to this page is instant
     load('requests', 'requests', null, stale).then(function (rows) {
       if (stale) S.reqAt = Date.now();
-      ph.remove(); var statuses = Object.keys(FLOW), st = S.rq = S.rq || { page: 1, size: 25, sort: { k: 'id', dir: -1 }, q: '', status: '' };
+      ph.remove(); var statuses = Object.keys(FLOW), st = S.rq = S.rq || { page: 1, size: 100, sort: { k: 'id', dir: -1 }, q: '', status: '' };
       S.rqSel = S.rqSel || {}; var flow = h('div', { class: 'flow', role: 'list' }), tools = h('div', { class: 'rqtools' }), holder = h('div', { class: 'card' }), top = h('div', {}), bottom = h('div', {});
       function filtered() {
         var q = st.q.trim().toLowerCase();
