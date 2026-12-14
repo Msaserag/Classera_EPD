@@ -10,8 +10,8 @@
   var PATH_NOTE = { Teacher: 'Teacher accreditation program', Admin: 'System administrator program', School: 'School program: Silver, Gold, Diamond Tech School', Other: 'Activation supervisor and trainer' };
 
   var I18N = {
-    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Programs', clients: 'Clients', groups: 'School Groups', requests: 'Training Requests', reqdash: 'Requests Dashboard', actions: 'Actions', reports: 'Reports', deck: 'Presentations', users: 'Users', settings: 'Settings', usage: 'Usage', assistant: 'Assistant', sec_training: 'Training', sec_data: 'Data', sec_admin: 'Admin', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
-    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'البرامج', clients: 'العملاء', groups: 'مجموعات المدارس', requests: 'طلبات التدريب', reqdash: 'لوحة الطلبات', actions: 'الإجراءات', reports: 'التقارير', deck: 'العروض التقديمية', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', assistant: 'المساعد', sec_training: 'التدريب', sec_data: 'البيانات', sec_admin: 'الإدارة', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
+    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Programs', clients: 'Client data', groups: 'School Groups', requests: 'Training Requests', reqdash: 'Requests Dashboard', actions: 'Actions', reports: 'Reports', deck: 'Presentations', users: 'Users', settings: 'Settings', usage: 'Usage', assistant: 'Assistant', sec_training: 'Training', sec_data: 'Data', sec_admin: 'Admin', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
+    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'البرامج', clients: 'بيانات العملاء', groups: 'مجموعات المدارس', requests: 'طلبات التدريب', reqdash: 'لوحة الطلبات', actions: 'الإجراءات', reports: 'التقارير', deck: 'العروض التقديمية', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', assistant: 'المساعد', sec_training: 'التدريب', sec_data: 'البيانات', sec_admin: 'الإدارة', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
   };
   var S = { token: null, user: null, real: null, viewAs: null, theme: 'dark', lang: 'en', route: 'dashboard', cache: {}, collapsed: false };
   function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) || I18N.en[k] || k; }
@@ -1033,26 +1033,98 @@
   }
 
 
+  // ---------- v3.24: Client data (populations per CRM project: students, teachers, admins, others). Edit in the table or in bulk from Excel; every change is reviewed before it is saved.
+  var POPF = [['students', 'Students'], ['teachers', 'Teachers'], ['admins', 'Admins'], ['others', 'Others']];
   PAGES.clients = function (box) {
-    var st = S.clientState = S.clientState || { page: 1, q: '', sup: '', country: '' };
-    box.appendChild(head(t('clients'), 'Projects from the CRM. Supervisors only see their own clients. Export includes every row that matches the filters, not only the page shown.', [filteredExport(function () { return S.clRows || []; }, 'clients')]));
-    var tbl = h('div'), ph = skeleton();
-    function draw(all) {
-      var rows = all.filter(function (r) { return (!st.sup || r['Assigned To'] === st.sup) && (!st.country || r.Country === st.country) && (!st.q || JSON.stringify(r).toLowerCase().indexOf(st.q.toLowerCase()) >= 0); });
-      if (st.sort) rows = rows.slice().sort(function (a, b) { var x = a[st.sort.k], y = b[st.sort.k], nx = parseFloat(x), ny = parseFloat(y); return st.sort.dir * ((!isNaN(nx) && !isNaN(ny)) ? nx - ny : String(x == null ? '' : x).localeCompare(String(y == null ? '' : y), undefined, { numeric: true })); });
-      S.clRows = rows;
-      tbl.replaceChildren(table([{ h: 'Project', k: 'Project Name' }, { h: 'Supervisor', k: 'Assigned To' }, { h: 'Country', k: 'Country' }, { h: 'Status', k: 'Status' }, { h: 'Plan', k: 'Classera Plan' }, { h: 'Students', k: 'Students', f: function (r) { return num(r.Students); } }, { h: 'Teachers', k: 'Teachers', f: function (r) { return num(r.Teachers); } }, { h: 'Group ID', k: 'School Group ID' }], rows.slice((st.page - 1) * perOf(st), st.page * perOf(st)), function (r) {
-        modal(h('div', {}, h('h3', {}, r['Project Name']), h('div', { class: 'tw', style: 'max-height:60vh' }, h('table', {}, Object.keys(r).filter(function (k) { return r[k] !== '' && r[k] != null; }).map(function (k) { return h('tr', {}, h('th', {}, k), h('td', {}, String(r[k]))); })))));
-      }, { sort: st.sort, onSort: function (c) { st.sort = st.sort && st.sort.k === c.k ? { k: c.k, dir: -st.sort.dir } : { k: c.k, dir: 1 }; st.page = 1; draw(all); } }), pager(st, rows.length, perOf(st), function () { draw(all); }));
+    var st = S.cpState = S.cpState || { page: 1, q: '', sup: '', country: '', edited: false, sort: { k: 'name', dir: 1 } }, dirty = {}, data = null, shown = [];
+    var tblBox = h('div'), sumBox = h('div'), bar = h('div'), ph = skeleton(), cardEl = h('div', { class: 'card' }, ph, tblBox);
+    function eff(r, f) { var d = dirty[r.projectId]; return d && d[f] !== undefined ? d[f] : r.eff[f]; }
+    function allOf(r) { return POPF.reduce(function (a, f) { return a + (Number(eff(r, f[0])) || 0); }, 0); }
+    function nDirty() { return Object.keys(dirty).length; }
+    function paintBar() {
+      var n = nDirty();
+      bar.replaceChildren(h('div', { class: 'card', style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px' },
+        h('span', { class: 'sub', style: 'flex:1;min-width:220px' }, n ? n + ' unsaved change' + (n > 1 ? 's' : '') + '. Review them before saving.' : (data.canEdit ? 'Type in the white cells, or use Excel for many schools at once. Nothing is saved until you review and confirm.' : 'View only for your role.')),
+        n ? h('button', { class: 'btn', onclick: function () { dirty = {}; paintBar(); draw(); } }, 'Discard') : null,
+        n ? h('button', { class: 'btn p', onclick: function () { review(Object.keys(dirty).map(function (id) { var o = { projectId: id }; POPF.forEach(function (f) { if (dirty[id][f[0]] !== undefined) o[f[0]] = dirty[id][f[0]]; }); return o; })); } }, 'Review changes') : null));
     }
-    load('clients', 'clients').then(function (all) {
-      ph.remove(); function uniq(k) { return Object.keys(all.reduce(function (a, r) { if (r[k]) a[r[k]] = 1; return a; }, {})).sort(); }
-      var q = h('input', { placeholder: 'Search', value: st.q, oninput: function () { st.q = q.value; st.page = 1; draw(all); } });
-      var fs = h('select', { onchange: function () { st.sup = fs.value; st.page = 1; draw(all); } }, h('option', { value: '' }, 'All supervisors'), uniq('Assigned To').map(function (v) { return h('option', { value: v, selected: st.sup === v }, v); }));
-      var fc = h('select', { onchange: function () { st.country = fc.value; st.page = 1; draw(all); } }, h('option', { value: '' }, 'All countries'), uniq('Country').map(function (v) { return h('option', { value: v, selected: st.country === v }, v); }));
-      box.insertBefore(h('div', { class: 'filters' }, q, fs, fc), box.lastChild); draw(all);
+    function paintSum() {
+      var rows = data.rows, tot = { students: 0, teachers: 0, admins: 0, others: 0, ed: 0 };
+      rows.forEach(function (r) { POPF.forEach(function (f) { tot[f[0]] += Number(r.eff[f[0]]) || 0; }); if (r.edited) tot.ed++; });
+      var all = tot.students + tot.teachers + tot.admins + tot.others;
+      function k(l, v, s) { return h('div', { class: 'kpi' }, h('div', { class: 'lb' }, l), h('div', { class: 'v' }, num(v)), h('div', { class: 's' }, s || '')); }
+      sumBox.replaceChildren(h('div', { class: 'grid strip', style: 'margin-bottom:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))' }, k('Projects', rows.length, num(tot.ed) + ' edited by the team'), k('Students', tot.students, 'Target base for Enrichment'), k('Teachers', tot.teachers, 'Target base for eLearning'), k('All staff', tot.teachers + tot.admins + tot.others, 'Teachers, admins, others. Target base for Accreditation'), k('All users', all, 'Students and staff')));
+    }
+    function draw() {
+      var rows = data.rows.filter(function (r) { return (!st.sup || r.supervisor === st.sup) && (!st.country || r.country === st.country) && (!st.edited || r.edited || dirty[r.projectId]) && (!st.q || (r.name + ' ' + r.gid + ' ' + r.projectId).toLowerCase().indexOf(st.q.toLowerCase()) >= 0); });
+      var key = st.sort.k, dir = st.sort.dir;
+      rows.sort(function (a, b) { var x = key === 'all' ? allOf(a) : POPF.some(function (f) { return f[0] === key; }) ? eff(a, key) : a[key], y = key === 'all' ? allOf(b) : POPF.some(function (f) { return f[0] === key; }) ? eff(b, key) : b[key]; return dir * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x == null ? '' : x).localeCompare(String(y == null ? '' : y), undefined, { numeric: true })); });
+      shown = rows; var per = perOf(st), pg = rows.slice((st.page - 1) * per, st.page * per);
+      function th(l, k) { var on = st.sort.k === k; return h('th', { class: 'sortable' + (on ? ' sorted' + (dir < 0 ? ' desc' : '') : ''), onclick: function () { st.sort = on ? { k: k, dir: -dir } : { k: k, dir: 1 }; st.page = 1; draw(); } }, l, h('span', { class: 'arr' }, '↑')); }
+      function cellIn(r, f) {
+        var can = data.canEdit && r.canEdit, v = eff(r, f);
+        if (!can) return h('td', {}, num(v));
+        var inp = h('input', { type: 'number', min: 0, step: 1, value: v, class: 'cpin' + (dirty[r.projectId] && dirty[r.projectId][f] !== undefined ? ' dirty' : ''), title: 'CRM: ' + num(r.crm[f]), 'aria-label': f + ' for ' + r.name, oninput: function () {
+          var n = inp.value === '' ? NaN : Number(inp.value), d = dirty[r.projectId] = dirty[r.projectId] || {};
+          if (isNaN(n) || n === r.eff[f]) { delete d[f]; inp.classList.remove('dirty'); } else { d[f] = n; inp.classList.add('dirty'); }
+          if (!Object.keys(d).length) delete dirty[r.projectId];
+          var tr = inp.closest('tr'); if (tr) tr.querySelector('.cpall').textContent = num(allOf(r)); paintBar();
+        } });
+        return h('td', {}, inp);
+      }
+      var head = h('tr', {}, th('Project', 'name'), th('Supervisor', 'supervisor'), th('Group ID', 'gid'), th('Country', 'country'), th('Students', 'students'), th('Teachers', 'teachers'), th('Admins', 'admins'), th('Others', 'others'), th('All users', 'all'), h('th', {}, 'Source'));
+      var body = h('tbody', {}, pg.length ? pg.map(function (r) {
+        var src = r.edited ? h('span', { class: 'edtag', title: 'Edited by ' + (r.updatedBy || '') + ' on ' + String(r.updatedAt || '').slice(0, 10) }, 'Edited') : h('span', { class: 'sub' }, 'CRM');
+        var reset = r.edited && data.canEdit && r.canEdit ? h('button', { class: 'btn', style: 'margin-inline-start:6px;padding:2px 8px', title: 'Go back to the CRM numbers', onclick: function () { review([{ projectId: r.projectId, reset: true }]); } }, 'Reset') : null;
+        return h('tr', {}, h('td', {}, r.name), h('td', {}, r.supervisor), h('td', { class: 'nw' }, r.gid), h('td', {}, r.country), POPF.map(function (f) { return cellIn(r, f[0]); }), h('td', { class: 'cpall' }, num(allOf(r))), h('td', { class: 'nw' }, src, reset));
+      }) : [h('tr', {}, h('td', { colspan: 10, class: 'empty' }, 'No projects match the filters.'))]);
+      tblBox.replaceChildren(h('div', { class: 'tw' }, h('table', {}, h('thead', {}, head), body)), pager(st, rows.length, per, draw));
+    }
+    // ----- review dialog (used by inline edits, resets and Excel upload)
+    function review(rows) {
+      var m = modal(h('div', {}, h('h3', {}, 'Checking changes...'), skeleton()));
+      api('saveClientPop', { rows: rows, dryRun: true }).then(function (res) {
+        var ch = res.changes, rej = res.rejected, mini = { students: 'Students', teachers: 'Teachers', admins: 'Admins', others: 'Others' };
+        var list = h('div', { class: 'tw', style: 'max-height:42vh' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Project'), h('th', {}, 'Field'), h('th', {}, 'Now'), h('th', {}, 'New'))), h('tbody', {}, ch.length ? [].concat.apply([], ch.map(function (c) { return c.diff.map(function (d, i) { return h('tr', {}, h('td', {}, i ? '' : c.name + (c.reset ? ' (reset to CRM)' : '')), h('td', {}, mini[d.field]), h('td', {}, num(d.from)), h('td', { style: 'font-weight:600' }, num(d.to))); }); })) : [h('tr', {}, h('td', { colspan: 4, class: 'empty' }, 'No differences found.'))])));
+        var go = h('button', { class: 'btn p', disabled: !!(!ch.length || (rej.length && S.user && S.user.role === 'PS Supervisor' && rej.some(function (x) { return x.reason === 'Not one of your schools'; }))), onclick: function () {
+          go.disabled = true; go.textContent = 'Saving...';
+          api('saveClientPop', { rows: rows }).then(function (r2) { m.remove(); toast(r2.saved + ' project' + (r2.saved > 1 ? 's' : '') + ' updated'); dirty = {}; return load('clientPop', 'clientPop', {}, true); }).then(function (d) { data = d; paintSum(); paintBar(); draw(); }).catch(function (e) { toast(e.message, true); go.disabled = false; go.textContent = 'Confirm and save'; });
+        } }, 'Confirm and save');
+        m.querySelector('.card').replaceChildren(h('button', { class: 'mx', type: 'button', 'aria-label': 'Close', onclick: function () { m.remove(); } }, '×'), h('div', {}, h('h3', {}, 'Review changes'),
+          h('p', { class: 'sub' }, ch.length + ' project' + (ch.length === 1 ? '' : 's') + ' will change, ' + res.unchanged + ' unchanged' + (rej.length ? ', ' + rej.length + ' skipped.' : '.')), list,
+          rej.length ? h('div', { style: 'margin-top:10px' }, h('b', {}, 'Skipped rows'), h('ul', { class: 'sub', style: 'max-height:120px;overflow:auto;margin:4px 0 0 16px' }, rej.slice(0, 30).map(function (x) { return h('li', {}, (x.name || x.projectId) + ': ' + x.reason); }))) : null,
+          h('div', { style: 'display:flex;gap:8px;justify-content:flex-end;margin-top:12px' }, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Cancel'), go)));
+      }).catch(function (e) { m.remove(); toast(e.message, true); });
+    }
+    // ----- Excel / CSV
+    function sheetRows(r) { return r.map(function (x) { return { 'Project ID': x.projectId, 'Project Name': x.name, Supervisor: x.supervisor, 'Group ID': x.gid, Students: x.eff.students, Teachers: x.eff.teachers, Admins: x.eff.admins, Others: x.eff.others, 'All users (calculated)': x.eff.students + x.eff.teachers + x.eff.admins + x.eff.others, 'CRM Students': x.crm.students, 'CRM Teachers': x.crm.teachers, 'CRM Admins': x.crm.admins }; }); }
+    function readFile(file) {
+      return loadScript('vendor/xlsx.mini.min.js').then(function () { return file.arrayBuffer(); }).then(function (buf) {
+        var wb = XLSX.read(buf, { type: 'array' }), ws = wb.Sheets[wb.SheetNames[0]], raw = XLSX.utils.sheet_to_json(ws, { defval: '' }), out = [];
+        raw.forEach(function (x) {
+          var k = {}; Object.keys(x).forEach(function (c) { k[String(c).toLowerCase().replace(/[^a-z]/g, '')] = x[c]; });
+          var id = String(k.projectid || '').trim(); if (!id) return;
+          var o = { projectId: id }; POPF.forEach(function (f) { var v = k[f[0]]; o[f[0]] = v === '' || v == null ? '' : String(v).replace(/,/g, '').trim(); }); out.push(o);
+        });
+        if (!out.length) throw new Error('No rows with a Project ID were found. Download the current sheet and keep its column names.');
+        return out;
+      });
+    }
+    var fileIn = h('input', { type: 'file', accept: '.xlsx,.xls,.csv', style: 'display:none', onchange: function () { var f = fileIn.files[0]; fileIn.value = ''; if (!f) return; readFile(f).then(review).catch(function (e) { toast(e.message, true); }); } });
+    var acts = [h('button', { class: 'btn', title: 'Every project that matches the filters, with the current numbers', onclick: function () { if (!data) return; xlsx(sheetRows(shown), 'client-data'); } }, 'Download Excel (filtered)'),
+      h('button', { class: 'btn', onclick: function () { if (!data) return; csv(sheetRows(shown), 'client-data'); } }, 'CSV'),
+      h('button', { class: 'btn p', onclick: function () { if (data && !data.canEdit) return toast('Your role is view only', true); fileIn.click(); } }, 'Upload changes'), fileIn];
+    box.appendChild(head(t('clients'), 'Number of students, teachers, admins and others for each CRM project. Targets, coverage and the Presentations page use these numbers. The measured user counts on the platform pages come from the weekly exports and are not changed here.', acts));
+    box.appendChild(sumBox); box.appendChild(bar);
+    load('clientPop', 'clientPop').then(function (d) {
+      ph.remove(); data = d; function uniq(k) { return Object.keys(d.rows.reduce(function (a, r) { if (r[k]) a[r[k]] = 1; return a; }, {})).sort(); }
+      var q = h('input', { placeholder: 'Search project, group ID or project ID', value: st.q, oninput: function () { st.q = q.value; st.page = 1; draw(); } });
+      var fs = h('select', { onchange: function () { st.sup = fs.value; st.page = 1; draw(); } }, h('option', { value: '' }, 'All supervisors'), uniq('supervisor').map(function (v) { return h('option', { value: v, selected: st.sup === v }, v); }));
+      var fc = h('select', { onchange: function () { st.country = fc.value; st.page = 1; draw(); } }, h('option', { value: '' }, 'All countries'), uniq('country').map(function (v) { return h('option', { value: v, selected: st.country === v }, v); }));
+      var fe = h('label', { class: 'sub', style: 'display:inline-flex;gap:6px;align-items:center' }, h('input', { type: 'checkbox', checked: st.edited, onchange: function () { st.edited = fe.querySelector('input').checked; st.page = 1; draw(); } }), 'Edited only');
+      box.insertBefore(h('div', { class: 'filters' }, q, fs, fc, fe), cardEl); paintSum(); paintBar(); draw();
     }).catch(fail(box, ph));
-    box.appendChild(h('div', { class: 'card' }, ph, tbl));
+    box.appendChild(cardEl);
   };
 
     // ---------- v3.23: School Groups (who looks after each school group). Manager and above; Executive can look but not change.
@@ -1438,8 +1510,8 @@
   function loadScript(src) { S.scripts = S.scripts || {}; if (S.scripts[src]) return S.scripts[src]; return S.scripts[src] = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { delete S.scripts[src]; no(new Error('Could not load ' + src)); }; document.head.appendChild(s); }); }
   function loadDeckEngine() { return loadScript('report-assets.js').then(function () { return loadScript('report.js'); }); }
   PAGES.deck = function (box) {
-    var D = S.deck = S.deck || { step: 'setup', o: { scope: 'all', ay: '', from: '', to: '', programs: ['eLearning', 'Accreditation', 'Enrichment'], lang: 'en', targets: {}, contact: '', client: '', f: { groups: [] }, off: {}, edits: {} } };
-    var o = D.o; try { var tg = JSON.parse(localStorage.getItem('psh.deck.targets') || '{}'); if (!Object.keys(o.targets).length) o.targets = tg; } catch (e) { }
+    var D = S.deck = S.deck || { step: 'setup', o: { scope: 'all', ay: '', from: '', to: '', programs: ['eLearning', 'Accreditation', 'Enrichment'], lang: 'en', targets: {}, pct: { eLearning: 0, Accreditation: 5, Enrichment: 2 }, contact: '', client: '', f: { groups: [] }, off: {}, edits: {} } };
+    var o = D.o; try { var tg = JSON.parse(localStorage.getItem('psh.deck.targets') || '{}'); if (!Object.keys(o.targets).length) o.targets = tg; var pg0 = JSON.parse(localStorage.getItem('psh.deck.pct') || 'null'); if (pg0 && !D.pctLoaded) o.pct = Object.assign({}, o.pct, pg0); D.pctLoaded = true; } catch (e) { }
     var isAr = S.lang === 'ar';
     box.appendChild(head(t('deck'), 'Build a client-ready Programs Report from the Hub numbers. You preview it before anything is exported.', []));
     var ph = skeleton(); box.appendChild(ph);
@@ -1450,6 +1522,13 @@
     function rowsOf(f) { return f ? f.rows.map(function (r) { return { ym: r[1], gid: String(r[2]), role: r[3], certified: r[4], passed: r[5], in_progress: r[6], inactive: r[7], not_started: r[8] }; }) : []; }
     function groupMap() { var g = {}; D.F.forEach(function (f) { if (f) Object.keys(f.groups).forEach(function (k) { g[k] = f.groups[k]; }); }); return g; }
     function monthsAll() { var m = {}; D.F.forEach(function (f) { rowsOf(f).forEach(function (r) { m[r.ym] = 1; }); }); return Object.keys(m).sort(); }
+    /* ---- v3.24: population base per program from Client data (platfact returns pop per group) */
+    var BASEDEF = { eLearning: { en: 'teachers', ar: 'معلم', f: [1] }, Accreditation: { en: 'staff members', ar: 'موظف', f: [1, 2, 3] }, Enrichment: { en: 'students', ar: 'طالب', f: [0] } };
+    function popMap() { var m = {}; D.F.forEach(function (f) { if (f && f.pop) Object.keys(f.pop).forEach(function (g) { m[g] = f.pop[g]; }); }); return m; }
+    function baseFor(k, gids) { var pm = popMap(), n = 0, any = false; Object.keys(groupMap()).forEach(function (g) { if (gids && !gids[g]) return; var p = pm[g]; if (!p) return; any = true; BASEDEF[k].f.forEach(function (i) { n += Number(p[i]) || 0; }); }); return any ? n : 0; }
+    function autoTarget(k, gids) { var b = baseFor(k, gids), p = Number(o.pct[k]) || 0; return b > 0 && p > 0 ? Math.round(b * p / 100) : 0; }
+    function effTargets(gids) { var out = {}; ORD.forEach(function (k) { var man = Number(o.targets[k]) || 0; out[k] = man > 0 ? man : autoTarget(k, gids); }); return out; }
+    function scopeGidsSafe() { try { return scopeInfo().gids; } catch (e) { return undefined; } }
     function show() { if (D.step === 'preview' && D.model) preview(); else setup(); }
 
     /* ---- step 1: setup */
@@ -1459,8 +1538,8 @@
       var gopts = Object.keys(gm).map(function (k) { return gm[k][0] + ' (' + k + ')'; }).sort();
       var scopeSel = h('select', { onchange: function () { o.scope = scopeSel.value; setup(); } }, [['all', 'All my school groups'], ['sup', 'One supervisor'], ['country', 'One country'], ['groups', 'Specific school groups']].map(function (x) { return h('option', { value: x[0], selected: o.scope === x[0] }, x[1]); }));
       var second = null;
-      if (o.scope === 'sup') second = h('select', { onchange: function () { o.supv = this.value; } }, h('option', { value: '' }, 'Choose a supervisor'), sups.map(function (x) { return h('option', { value: x, selected: o.supv === x }, x); }));
-      if (o.scope === 'country') second = h('select', { onchange: function () { o.country = this.value; } }, h('option', { value: '' }, 'Choose a country'), cts.map(function (x) { return h('option', { value: x, selected: o.country === x }, x); }));
+      if (o.scope === 'sup') second = h('select', { onchange: function () { o.supv = this.value; setup(); } }, h('option', { value: '' }, 'Choose a supervisor'), sups.map(function (x) { return h('option', { value: x, selected: o.supv === x }, x); }));
+      if (o.scope === 'country') second = h('select', { onchange: function () { o.country = this.value; setup(); } }, h('option', { value: '' }, 'Choose a country'), cts.map(function (x) { return h('option', { value: x, selected: o.country === x }, x); }));
       if (o.scope === 'groups') { var wrap = h('div'); second = multiSel(o.f.gw = { f: o.f }, 'groups', 'Groups', gopts, 'Choose school groups', function () { }); }
       var ayS = h('select', { onchange: function () { o.ay = ayS.value; o.from = o.to = ''; ph2(); getData(o.ay).then(function (F) { D.F = F; setup(); }); } }, D.years.map(function (y) { return h('option', { value: y, selected: y === o.ay }, y); }));
       function ph2() { area.replaceChildren(skeleton()); }
@@ -1471,7 +1550,13 @@
       var langs = [['en', 'English'], ['ar', 'العربية (right to left)'], ['both', 'Bilingual (English with Arabic subtitles)']].map(function (x) { return h('label', { style: 'display:flex;gap:6px;align-items:center' }, h('input', { type: 'radio', name: 'dklang', value: x[0], checked: o.lang === x[0], onchange: function () { o.lang = x[0]; } }), x[1]); });
       var nameIn = h('input', { type: 'text', placeholder: 'Defaults from the scope', value: o.client || '', oninput: function () { o.client = this.value; } });
       var contactIn = h('input', { type: 'text', placeholder: 'Optional, shown on the closing slide', value: o.contact || '', oninput: function () { o.contact = this.value; } });
-      var tin = ORD.map(function (k) { return h('label', { class: 'ff' }, h('span', {}, k + ' target'), h('input', { type: 'number', min: 0, placeholder: 'Optional', value: o.targets[k] || '', oninput: function () { o.targets[k] = Number(this.value) || 0; try { localStorage.setItem('psh.deck.targets', JSON.stringify(o.targets)); } catch (e) { } } })); });
+      var gSel = scopeGidsSafe(), tin = ORD.map(function (k) {
+        var base = gSel === undefined ? baseFor(k, null) : baseFor(k, gSel), auto = autoTarget(k, gSel === undefined ? null : gSel), note = h('span', { class: 'sub', style: 'margin:0' });
+        function paint() { var man = Number(o.targets[k]) || 0, p = Number(o.pct[k]) || 0; note.textContent = base > 0 ? 'Population ' + num(base) + ' ' + BASEDEF[k].en + (p > 0 ? ' x ' + p + '% = ' + num(Math.round(base * p / 100)) : '') + (man > 0 ? '. Using your manual target ' + num(man) + '.' : (p > 0 ? '. Used as the target.' : '. Enter a target % to compute a target.')) : 'No Client data numbers for this scope yet. Enter a target below, or fill the Client data page.'; }
+        var pctIn = h('input', { type: 'number', min: 0, max: 100, step: 0.5, value: o.pct[k] || '', placeholder: '%', oninput: function () { o.pct[k] = Number(this.value) || 0; try { localStorage.setItem('psh.deck.pct', JSON.stringify(o.pct)); } catch (e) { } paint(); } });
+        var manIn = h('input', { type: 'number', min: 0, placeholder: 'Auto', value: o.targets[k] || '', oninput: function () { o.targets[k] = Number(this.value) || 0; try { localStorage.setItem('psh.deck.targets', JSON.stringify(o.targets)); } catch (e) { } paint(); } });
+        paint(); return h('div', { class: 'ff', style: 'grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px' }, h('b', {}, k), h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;margin-top:4px' }, h('label', { class: 'ff', style: 'min-width:130px' }, h('span', {}, 'Target % of ' + BASEDEF[k].en), pctIn), h('label', { class: 'ff', style: 'min-width:170px' }, h('span', {}, 'Manual target (overrides)'), manIn)), note);
+      });
       var err = h('p', { class: 'sub', style: 'color:var(--bad);margin:8px 0 0' });
       var go = h('button', { class: 'btn p', onclick: function () { go.disabled = true; err.textContent = ''; build().then(function () { D.step = 'preview'; preview(); }).catch(function (e) { err.textContent = e.message; }).then(function () { go.disabled = false; }); } }, 'Preview report');
       var asOf = (D.F.filter(Boolean)[0] || {}).aggTo || '';
@@ -1479,7 +1564,7 @@
         h('div', { class: 'fgrid' }, h('label', { class: 'ff' }, h('span', {}, 'Scope'), scopeSel), second ? h('label', { class: 'ff' }, h('span', {}, o.scope === 'groups' ? 'School groups' : o.scope === 'sup' ? 'Supervisor' : 'Country'), second) : null, h('label', { class: 'ff' }, h('span', {}, 'Report for (name on the cover)'), nameIn), h('label', { class: 'ff' }, h('span', {}, 'Academic year'), ayS), h('label', { class: 'ff' }, h('span', {}, 'From month'), fromS), h('label', { class: 'ff' }, h('span', {}, 'To month'), toS)),
         h('div', { style: 'display:flex;gap:8px;margin:-4px 0 14px;flex-wrap:wrap;align-items:center' }, h('span', { class: 'sub', style: 'margin:0' }, 'Quick period:'), h('button', { class: 'btn', onclick: function () { preset('ytd'); } }, 'Year to date'), h('button', { class: 'btn', onclick: function () { preset('q'); } }, 'Current quarter'), h('button', { class: 'btn', onclick: function () { preset('3'); } }, 'Last 3 months')),
         h('div', { class: 'fgrid' }, h('div', { class: 'ff' }, h('span', {}, 'Programs'), prog), h('div', { class: 'ff' }, h('span', {}, 'Language'), langs), h('label', { class: 'ff' }, h('span', {}, 'Contact line'), contactIn)),
-        h('h3', { style: 'margin:6px 0 4px' }, 'Enrollment targets (optional)'), h('p', { class: 'sub' }, 'Targets are not stored per group yet. Enter them to add target slides, or leave blank to skip them.'), h('div', { class: 'fgrid' }, tin),
+        h('h3', { style: 'margin:6px 0 4px' }, 'Enrollment targets (optional)'), h('p', { class: 'sub' }, 'Target = population x target %, using the Client data numbers for the schools in scope (eLearning: teachers, Accreditation: all staff, Enrichment: students). Type a manual target to override. With no target, the target slides are skipped.'), h('div', { class: 'fgrid' }, tin),
         h('div', { style: 'display:flex;gap:10px;align-items:center' }, go, h('span', { class: 'sub', style: 'margin:0' }, 'The report only includes school groups you can already see in the Hub.')), err));
     }
 
@@ -1509,7 +1594,7 @@
     }
     function remodel() {
       var sc = D.scope, ed = o.edits || {};
-      var opts = { lang: o.lang, client: o.client || (o.scope === 'all' ? (o.lang === 'ar' ? 'جميع مجموعات المدارس' : 'All school groups') : sc.name), ay: o.ay, from: o.from, to: o.to, programs: ORD.filter(function (k) { return o.programs.indexOf(k) >= 0; }), targets: o.targets, gids: sc.gids, contact: o.contact };
+      var opts = { lang: o.lang, client: o.client || (o.scope === 'all' ? (o.lang === 'ar' ? 'جميع مجموعات المدارس' : 'All school groups') : sc.name), ay: o.ay, from: o.from, to: o.to, programs: ORD.filter(function (k) { return o.programs.indexOf(k) >= 0; }), targets: effTargets(sc.gids), base: (function () { var b = {}; ORD.forEach(function (k) { var n = baseFor(k, sc.gids); if (n > 0) b[k] = { n: n, en: BASEDEF[k].en, ar: BASEDEF[k].ar }; }); return b; })(), gids: sc.gids, contact: o.contact };
       var m = PSReport.build(D.data, opts); // default next steps, then apply edits for the main language
       m.next.forEach(function (a, i) { var e = ed[a.k]; if (e) { var L = o.lang === 'ar' ? 'ar' : 'en'; if (e.title != null) a.title = Object.assign({}, a.title, (function (x) { x[L] = e.title; return x; })({})); if (e.text != null) a.text = Object.assign({}, a.text, (function (x) { x[L] = e.text; return x; })({})); if (e.when != null) a.when = e.when; } });
       opts.next = m.next; D.model = PSReport.build(D.data, opts); D.opts = opts;
@@ -2029,6 +2114,18 @@
       summary: function () { return { clients: 462, byPath: [{ path: 'Teacher', people: 30893, valid: 15228, expired: 15665, validPct: 0.493, asOf: '2026-11-09' }, { path: 'Admin', people: 2416, valid: 1128, expired: 1288, validPct: 0.467, asOf: '2026-11-09' }, { path: 'School', people: 486, valid: 274, expired: 212, validPct: 0.564, asOf: '2026-11-09' }, { path: 'Other', people: 67, valid: 18, expired: 49, validPct: 0.269, asOf: '2026-11-09' }], bySupervisor: [].concat.apply([], PATHS.map(function (pp, i) { return sup.map(function (s, j) { var v = 200 + j * 80 + i * 10, e = 150 + j * 20; return { supervisor: s, path: pp, people: v + e, valid: v, expired: e, validPct: v / (v + e) }; }); })), kpi: sup.map(function (s, j) { return { supervisor: s, schools: 60 - j * 8, L1: 9 - j * 2, L2: 4 - j, L3: Math.max(0, 1 - j + 1), L1pct: (9 - j * 2) / (60 - j * 8), L2pct: (4 - j) / (60 - j * 8), L3pct: Math.max(0, 2 - j) / (60 - j * 8), score5pct: Math.max(0, 0.05 - j * 0.014) }; }) }; },
       hub: function () { return { summary: D.summary(), links: [{ group: 'Training', title: 'Training requests', url: '#/requests', minRole: 'PS Supervisor' }, { group: 'Platforms', title: 'Accreditation admin', url: 'https://accreditation.classera.com', minRole: 'PS Supervisor' }, { group: 'Platforms', title: 'PS CRM', url: 'https://ps-crm.classera.com', minRole: 'PS Supervisor' }] }; },
       clients: function () { return sup.map(function (s, i) { return { 'Project Name': 'Demo School ' + (i + 1), 'Assigned To': s, Country: i % 2 ? 'Egypt' : 'Saudi Arabia', Status: 'In Progress', 'Classera Plan': 'Classera Pro', Students: 800 + i * 50, Teachers: 70 + i, 'School Group ID': 5600 + i }; }); },
+      clientPop: function () {
+        if (!S.mockPop) { var gn = ['Al Noor Schools', 'Future Leaders Group', 'Nile Academy', 'Horizon Schools']; S.mockPop = []; for (var i = 0; i < 28; i++) { var g = 1 + (i % 4), st = 400 + (i * 137) % 900, te = Math.round(st / 12); S.mockPop.push({ projectId: 'PRJ-DEMO' + (100 + i), name: gn[g - 1] + ' - Campus ' + (Math.floor(i / 4) + 1), gid: String(g), supervisor: sup[i % 4], country: i % 2 ? 'Egypt' : 'Saudi Arabia', status: 'In Progress', plan: 'Classera Pro', schools: 1, crm: { students: st, teachers: te, admins: 3, others: 0 }, eff: { students: st, teachers: te, admins: 3, others: 0 }, edited: false, updatedBy: '', updatedAt: '', canEdit: true }); } }
+        return { rows: JSON.parse(JSON.stringify(S.mockPop)), canEdit: true, fields: ['students', 'teachers', 'admins', 'others'] };
+      },
+      saveClientPop: function () {
+        D.clientPop(); var F = ['students', 'teachers', 'admins', 'others'], res = { dryRun: !!p.dryRun, changes: [], rejected: [], unchanged: 0 }, by = {}; S.mockPop.forEach(function (r) { by[r.projectId] = r; });
+        (p.rows || []).forEach(function (x) { var r = by[x.projectId]; if (!r) { res.rejected.push({ projectId: x.projectId, reason: 'Project ID not found in the CRM list' }); return; }
+          var diff = []; F.forEach(function (f) { var v = x.reset ? r.crm[f] : x[f]; if (v === '' || v == null) return; var n = Number(v); if (isNaN(n) || n < 0) return; if (n !== r.eff[f]) diff.push({ field: f, from: r.eff[f], to: n }); });
+          if (!diff.length) { res.unchanged++; return; } res.changes.push({ projectId: x.projectId, name: r.name, reset: !!x.reset, diff: diff });
+          if (!p.dryRun) { diff.forEach(function (d) { r.eff[d.field] = d.to; }); r.edited = F.some(function (f) { return r.eff[f] !== r.crm[f]; }); r.updatedBy = 'demo'; r.updatedAt = new Date().toISOString(); } });
+        if (!p.dryRun) res.saved = res.changes.length; return res;
+      },
       certs: function () {
         if (!S.mockCerts) { var P = ['Teacher', 'Teacher', 'Teacher', 'Admin', 'School', 'Other'], C = ['Saudi Arabia', 'Egypt', 'Iraq'], R = ['Teacher', 'System Admin', 'Principal'], CO = { Teacher: 'Classera Accreditation Program - Novice teacher', Admin: 'Accreditation Certificate - Practitioner Admin', School: 'Silver Tech School', Other: 'Activation Supervisor' }, rows = [];
           for (var i = 0; i < 900; i++) { var pth = P[i % 6], y = 2022 + (i % 5), mo = 1 + (i * 7) % 12, d = new Date(Date.UTC(y, mo - 1, 10)), ex = new Date(Date.UTC(y + 3, mo - 1, 10)); var crs = pth === 'School' ? ['Silver', 'Gold', 'Diamond'][i % 3] + ' Tech School' : CO[pth]; rows.push({ name: 'Person ' + i, role: R[i % 3], path: pth, schoolId: 'S' + (i % 120), school: 'Demo School ' + (i % 120), country: C[i % 3], course: crs, issueDate: d.toISOString().slice(0, 10), expiresOn: ex.toISOString().slice(0, 10), status: ex > new Date() ? 'Valid' : 'Expired', supervisor: sup[i % 4] }); }
@@ -2061,7 +2158,7 @@
       platfact: function () { var plat = p.platform || 'Accreditation', base = { eLearning: [150, 230, 700, 880, 860, 700], Accreditation: [420, 560, 1300, 1750, 1700, 1420], Enrichment: [70, 90, 350, 470, 460, 370] }[plat] || [100, 100, 100, 100, 100, 100], gids = ['1001', '1002', '1003', '1004'], rows = [], mons = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'], sh = [0.4, 0.28, 0.18, 0.14], roles = ['Teacher', 'Admin', 'School leader'], rs = [0.6, 0.25, 0.15];
         mons.forEach(function (m, mi) { gids.forEach(function (g, gi) { roles.forEach(function (r, ri) { var tot = Math.round(base[mi] * sh[gi] * rs[ri]), c = Math.round(tot * 0.26), ps = Math.round(tot * 0.08), ip = Math.round(tot * 0.38), ia = Math.round(tot * 0.07); rows.push(['2026-27', m, g, r, c, ps, ip, ia, Math.max(tot - c - ps - ip - ia, 0)]); }); }); });
         var groups = {}; [['1001', 'Al Noor Schools', 'Saudi Arabia', sup[0]], ['1002', 'Future Academy', 'Egypt', sup[1]], ['1003', 'Bright Minds', 'Kuwait', sup[0]], ['1004', 'Horizon Group', 'UAE', sup[2]]].forEach(function (g) { groups[g[0]] = [g[1], g[2], g[3]]; });
-        return { platform: plat, ay: '2026-27', years: ['2026-27'], rows: rows, groups: groups, aggTo: '2026-12-13' }; },
+        return { platform: plat, ay: '2026-27', years: ['2026-27'], rows: rows, groups: groups, pop: { '1001': [9200, 780, 90, 20], '1002': [6100, 520, 60, 10], '1003': [3300, 270, 30, 5], '1004': [2400, 190, 25, 5] }, aggTo: '2026-12-13' }; },
       track: function () { return true; },
       feedbackMine: function () { return { lastAt: '' }; }, submitFeedback: function () { return { ok: true }; },
       feedbackSummary: function () { return { count: 12, avg: 4.4, byRating: { 1: 0, 2: 1, 3: 1, 4: 4, 5: 6 }, byMonth: [{ month: '2026-12', count: 12, avg: 4.4 }], recent: [{ id: 'F0001', at: '2026-12-09T10:00:00Z', user: 'Demo', role: 'Supervisor', rating: 5, comment: 'Easy to use', page: 'requests' }] }; },
