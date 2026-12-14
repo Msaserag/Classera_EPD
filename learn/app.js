@@ -10,8 +10,8 @@
   var PATH_NOTE = { Teacher: 'Teacher accreditation program', Admin: 'System administrator program', School: 'School program: Silver, Gold, Diamond Tech School', Other: 'Activation supervisor and trainer' };
 
   var I18N = {
-    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Programs', clients: 'Clients', requests: 'Training Requests', reqdash: 'Requests Dashboard', actions: 'Actions', reports: 'Reports', users: 'Users', settings: 'Settings', usage: 'Usage', assistant: 'Assistant', sec_training: 'Training', sec_data: 'Data', sec_admin: 'Admin', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
-    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'البرامج', clients: 'العملاء', requests: 'طلبات التدريب', reqdash: 'لوحة الطلبات', actions: 'الإجراءات', reports: 'التقارير', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', assistant: 'المساعد', sec_training: 'التدريب', sec_data: 'البيانات', sec_admin: 'الإدارة', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
+    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Programs', clients: 'Clients', groups: 'School Groups', requests: 'Training Requests', reqdash: 'Requests Dashboard', actions: 'Actions', reports: 'Reports', users: 'Users', settings: 'Settings', usage: 'Usage', assistant: 'Assistant', sec_training: 'Training', sec_data: 'Data', sec_admin: 'Admin', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
+    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'البرامج', clients: 'العملاء', groups: 'مجموعات المدارس', requests: 'طلبات التدريب', reqdash: 'لوحة الطلبات', actions: 'الإجراءات', reports: 'التقارير', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', assistant: 'المساعد', sec_training: 'التدريب', sec_data: 'البيانات', sec_admin: 'الإدارة', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
   };
   var S = { token: null, user: null, real: null, viewAs: null, theme: 'dark', lang: 'en', route: 'dashboard', cache: {}, collapsed: false };
   function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) || I18N.en[k] || k; }
@@ -209,14 +209,15 @@
   function vis(n) { return !isHidden(n) || showDev(n); }
   function linkOk(l) { var u = String(l.url || ''); if (u.charAt(0) !== '#') return true; return vis(u.replace(/^#\//, '').split('/')[0]); }
   function showDev(n) { return isHidden(n) && S.real && S.real.role === 'Super Admin' && !S.viewAs; }
-  var NAV = [['dashboard'], ['events'], ['requests'], ['reqdash'], ['actions'], ['academies'], ['clients'], ['reports'], ['users'], ['usage'], ['assistant'], ['settings']];
+  var NAV = [['dashboard'], ['events'], ['requests'], ['reqdash'], ['actions'], ['academies'], ['clients'], ['groups'], ['reports'], ['users'], ['usage'], ['assistant'], ['settings']];
   // Sidebar groups. Only the order and the headings are new: who sees which tab is decided by the same filter as before.
-  var NAVSEC = { events: 'training', requests: 'training', reqdash: 'training', actions: 'training', academies: 'data', clients: 'data', reports: 'data', users: 'admin', usage: 'admin', assistant: 'admin' };
+  var NAVSEC = { events: 'training', requests: 'training', reqdash: 'training', actions: 'training', academies: 'data', clients: 'data', groups: 'data', reports: 'data', users: 'admin', usage: 'admin', assistant: 'admin' };
   var ICON = {
     dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
     platforms: '<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>',
     events: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
     academies: '<path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/><path d="M22 9v6"/>',
+    groups: '<circle cx="7" cy="8" r="2.5"/><circle cx="17" cy="8" r="2.5"/><circle cx="12" cy="16" r="2.5"/><path d="M9 9.5l2 4M15 9.5l-2 4"/>',
     clients: '<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/>',
     bell: '<path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
     requests: '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 11l1.5 1.5L13 10M9 16h6"/>',
@@ -234,7 +235,7 @@
   function svgIcon(n) { var sp = document.createElement('span'); sp.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;display:block">' + (ICON[n] || '') + '</svg>'; return sp.firstChild; }
   function shell() {
     var counts = S.cache.counts || {};
-    var side = h('nav', { class: 'side' }, NAV.filter(function (n) { return (n[0] !== 'users' || lvl() >= 80) && (n[0] !== 'reqdash' || lvl() >= 60) && ((n[0] !== 'usage' && n[0] !== 'assistant') || (S.real && S.real.role === 'Super Admin' && !S.viewAs)) && (!isHidden(n[0]) || showDev(n[0])); }).map(function (n) {
+    var side = h('nav', { class: 'side' }, NAV.filter(function (n) { return (n[0] !== 'users' || lvl() >= 80) && (n[0] !== 'reqdash' || lvl() >= 60) && (n[0] !== 'groups' || lvl() >= 60) && ((n[0] !== 'usage' && n[0] !== 'assistant') || (S.real && S.real.role === 'Super Admin' && !S.viewAs)) && (!isHidden(n[0]) || showDev(n[0])); }).map(function (n) {
       var badge = n[0] === 'requests' && counts.req ? h('span', { class: 'n', style: 'background:var(--active)' }, counts.req) : n[0] === 'actions' && counts.overdue ? h('span', { class: 'n' }, counts.overdue) : null;
       var link = h('a', { href: '#/' + (n[0] === 'academies' ? 'academies/accreditation' : n[0]), class: (S.route === n[0] ? 'on' : '') + (isHidden(n[0]) ? ' devhidden' : ''), title: isHidden(n[0]) ? 'Hidden from the team (HIDE_TABS in config.js)' : null }, icon(n[0]), h('span', { class: 'l' }, t(n[0])), badge);
       link._sec = NAVSEC[n[0]] || '';
@@ -260,7 +261,7 @@
     var menu = null;
     var chip = h('div', { class: 'chip', onclick: function () {
       if (menu) { menu.remove(); menu = null; return; }
-      menu = h('div', { class: 'menu' }, h('button', { onclick: function () { passwordDialog(false); } }, t('changepw')), h('button', { onclick: function () { feedbackDialog(); } }, S.lang === 'ar' ? 'قيّم تجربتك' : 'Rate your experience'), h('button', { onclick: function () { doLogout(); } }, t('logout'))); chip.appendChild(menu);
+      menu = h('div', { class: 'menu' }, h('button', { onclick: function () { passwordDialog(false); } }, t('changepw')), h('button', { onclick: function () { menu.remove(); menu = null; startTour(true); } }, (TOUR_TXT[S.lang] || TOUR_TXT.en).menu), h('button', { onclick: function () { feedbackDialog(); } }, S.lang === 'ar' ? 'قيّم تجربتك' : 'Rate your experience'), h('button', { onclick: function () { doLogout(); } }, t('logout'))); chip.appendChild(menu);
     } }, h('div', { class: 'av' }, (S.user.name || '?').charAt(0).toUpperCase()), h('span', {}, S.user.email || S.user.username, ' — ' + S.user.role));
     var q = h('input', { id: 'gsearch', placeholder: t('search'), 'aria-label': t('search'), onkeydown: function (e) { if (e.key === 'Enter' && q.value.trim()) { S.search = q.value.trim(); location.hash = '#/academies/accreditation'; render(); } } });
     var top = h('header', { class: 'top' },
@@ -275,6 +276,61 @@
     if (S.real && (LEVEL[S.real.role] || 0) >= 80) top.insertBefore(viewAsControl(), chip);
     if (S.viewAs) main.appendChild(h('div', { class: 'vbar' }, h('span', {}, 'Viewing as ' + S.viewAs.role + (S.viewAs.name ? ' · ' + S.viewAs.name : '') + '. Read-only preview of what this role sees.'), h('button', { class: 'btn', onclick: function () { setView(null); } }, 'Exit preview')));
     return { el: h('div', { class: 'shell' + (S.collapsed ? ' collapsed' : '') }, top, side, main), main: main };
+  }
+
+  // ---------- v3.22: guided tour (first sign in, and "Take the tour" in the account menu)
+  var TOUR_TXT = {
+    en: { next: 'Next', back: 'Back', skip: 'Skip tour', done: 'Finish', of: 'of', menu: 'Take the tour' },
+    ar: { next: 'التالي', back: 'السابق', skip: 'تخطي الجولة', done: 'إنهاء', of: 'من', menu: 'ابدأ الجولة' }
+  };
+  /** Each stop: a selector to point at, a title and a text in both languages. A stop whose element is not on the page (the role does not see it) is skipped. */
+  var TOUR_STEPS = [
+    { sel: '.top .title', en: ['Welcome to PS Training HUB', 'One place for the training plan, requests, platform numbers and clients. This short tour shows where things are.'], ar: ['أهلا بك في PS Training HUB', 'مكان واحد لخطة التدريب والطلبات وأرقام المنصات والعملاء. هذه جولة قصيرة توضح أماكن كل شيء.'] },
+    { sel: '.side', en: ['Your menu', 'Pages are grouped by Training, Data and Admin. You only see the pages your role can use.'], ar: ['القائمة', 'الصفحات مقسمة إلى التدريب والبيانات والإدارة. تظهر لك فقط الصفحات المتاحة لدورك.'] },
+    { sel: '.side a[href="#/events"]', en: ['Programs', 'The Programs dashboard: KPI weight achieved per program, then the breakdown and every event.'], ar: ['البرامج', 'لوحة البرامج: نسبة تحقيق وزن المؤشرات لكل برنامج، ثم التفاصيل وكل الفعاليات.'] },
+    { sel: '.side a[href="#/requests"]', en: ['Training requests', 'Create a request in four short steps, follow it from review to closing, and record the session details.'], ar: ['طلبات التدريب', 'أنشئ الطلب في أربع خطوات قصيرة وتابعه من المراجعة حتى الإغلاق وسجل بيانات الجلسة.'] },
+    { sel: '.side a[href="#/actions"]', en: ['Actions', 'Follow up tasks given to you or by you. Overdue ones show a red number.'], ar: ['المهام', 'مهام المتابعة المسندة إليك أو منك. المتأخرة تظهر برقم أحمر.'] },
+    { sel: '.side .navgrp', en: ['Academies', 'Enrollments and certificates for eLearning, Accreditation and Enrichment. Hover to pick a platform, then filter and export.'], ar: ['الأكاديميات', 'التسجيلات والشهادات في التعلم الإلكتروني والاعتماد والإثراء. مرر للاختيار ثم صفِّ وصدّر.'] },
+    { sel: '.side a[href="#/clients"]', en: ['Clients', 'Your schools and groups from the CRM. Export gives every row that matches the filters.'], ar: ['العملاء', 'مدارسك ومجموعاتك من نظام العملاء. التصدير يشمل كل الصفوف المطابقة للفلاتر.'] },
+    { sel: '#gsearch', en: ['Search', 'Press / anywhere to search people, schools and courses.'], ar: ['البحث', 'اضغط / في أي مكان للبحث عن الأشخاص والمدارس والدورات.'] },
+    { sel: '.top .chip', en: ['Your account', 'Change your password, rate the HUB, or take this tour again from here.'], ar: ['حسابك', 'غيّر كلمة المرور أو قيّم المنصة أو أعد هذه الجولة من هنا.'] }
+  ];
+  function tourKey() { return 'psh.tour.v1.' + (S.real && S.real.username || (S.user && S.user.username) || 'u'); }
+  function startTour(manual) {
+    if (document.getElementById('tour')) return;
+    var L = TOUR_TXT[S.lang] || TOUR_TXT.en, rtl = S.lang === 'ar';
+    var steps = TOUR_STEPS.filter(function (x) { var el = document.querySelector(x.sel); return el && el.offsetParent !== null; });
+    if (!steps.length) return;
+    var i = 0, ring = h('div', { class: 'tour-ring' }), pop = h('div', { class: 'tour-pop', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'tour-t', dir: rtl ? 'rtl' : 'ltr' });
+    var root = h('div', { id: 'tour' }, ring, pop);
+    function finish() { ls(tourKey(), '1'); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', place); root.remove(); }
+    function onKey(e) { if (e.key === 'Escape') finish(); else if (e.key === 'ArrowRight') go(rtl ? -1 : 1); else if (e.key === 'ArrowLeft') go(rtl ? 1 : -1); }
+    function go(d) { var n = i + d; if (n < 0) return; if (n >= steps.length) { finish(); return; } i = n; place(); }
+    function place() {
+      var st = steps[i], el = document.querySelector(st.sel), tx = st[S.lang] || st.en;
+      if (!el) { go(1); return; }
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      var b = el.getBoundingClientRect(), pad = 6;
+      ring.style.cssText = 'top:' + (b.top - pad) + 'px;left:' + (b.left - pad) + 'px;width:' + (b.width + pad * 2) + 'px;height:' + (b.height + pad * 2) + 'px';
+      var last = i === steps.length - 1;
+      pop.replaceChildren(h('h3', { id: 'tour-t' }, tx[0]), h('p', {}, tx[1]),
+        h('div', { class: 'tour-foot' }, h('span', { class: 'sub', style: 'margin:0' }, (i + 1) + ' ' + L.of + ' ' + steps.length),
+          h('span', { class: 'tour-btns' }, last ? null : h('button', { class: 'btn', type: 'button', onclick: finish }, L.skip), i > 0 ? h('button', { class: 'btn', type: 'button', onclick: function () { go(-1); } }, L.back) : null, h('button', { class: 'btn p', type: 'button', onclick: function () { go(1); } }, last ? L.done : L.next))));
+      var pw = Math.min(330, window.innerWidth - 24), px, py;
+      pop.style.width = pw + 'px';
+      var side = b.right + 16 + pw <= window.innerWidth ? 'right' : (b.left - 16 - pw >= 0 ? 'left' : 'below');
+      if (side === 'right') { px = b.right + 16; py = Math.max(12, Math.min(window.innerHeight - 220, b.top)); }
+      else if (side === 'left') { px = b.left - 16 - pw; py = Math.max(12, Math.min(window.innerHeight - 220, b.top)); }
+      else { px = Math.max(12, Math.min(window.innerWidth - pw - 12, b.left)); py = Math.min(window.innerHeight - 220, b.bottom + 14); }
+      pop.style.left = px + 'px'; pop.style.top = py + 'px';
+      var nb = pop.querySelector('.btn.p'); if (nb) nb.focus({ preventScroll: true });
+    }
+    document.body.appendChild(root); document.addEventListener('keydown', onKey); window.addEventListener('resize', place); place();
+  }
+  function maybeStartTour() {
+    if (S.tourChecked || !S.user || S.user.mustChange || S.route !== 'dashboard') return; S.tourChecked = true;
+    if (ls(tourKey())) return;
+    setTimeout(function () { if (!document.querySelector('.modal') && !ls(tourKey())) startTour(false); }, 1800);
   }
   function viewAsControl() {
     var own = LEVEL[S.real.role] || 0, sel = h('select', { class: 'viewas', title: 'View the portal as another role', 'aria-label': 'View as' });
@@ -337,6 +393,11 @@
     var out = '﻿' + keys.map(esc).join(',') + '\n' + rows.map(function (r) { return keys.map(function (k) { return esc(r[k]); }).join(','); }).join('\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'text/csv;charset=utf-8' })); a.download = name + '-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
   }
+  /** Export of everything that matches the current filters (all pages), taken from the rows already loaded. getRows can be swapped for a column aware version. */
+  function filteredExport(getRows, name, shaped) {
+    function rows() { return shaped ? shaped() : getRows(); }
+    return h('span', { style: 'display:inline-flex;gap:6px' }, h('button', { class: 'btn', title: 'Every row that matches the filters, on all pages', onclick: function () { csv(rows(), name); } }, t('export') + ' (filtered)'), h('button', { class: 'btn', title: 'Every row that matches the filters, on all pages', onclick: function () { xlsx(rows(), name); } }, 'Excel (filtered)'));
+  }
   function exportBtn(dataset) { function go(fn) { return function () { api('export', { dataset: dataset }).then(function (r) { fn(r, dataset); }).catch(function (e) { toast(e.message, true); }); }; } return h('span', { style: 'display:inline-flex;gap:6px' }, h('button', { class: 'btn', onclick: go(csv) }, t('export')), h('button', { class: 'btn', onclick: go(function (r, d) { xlsx(r, d); }) }, 'Excel')); }
 
   // ---------- v2.1: show/hide columns (remembered per table in this browser) and column-aware CSV export
@@ -366,7 +427,7 @@
   var CERT_COLS = [{ id: 'name', h: 'Name', k: 'name' }, { id: 'userId', h: 'User ID', k: 'userId', def: false }, { id: 'path', h: 'Path', k: 'path' }, { id: 'role', h: 'Role', k: 'role', def: false }, { id: 'school', h: 'School', k: 'school' }, { id: 'schoolId', h: 'School ID', k: 'schoolId' }, { id: 'group', h: 'Group', k: 'groupName' }, { id: 'groupId', h: 'Group ID', k: 'groupId' }, { id: 'country', h: 'Country', k: 'country', def: false }, { id: 'course', h: 'Course', k: 'course' }, { id: 'issued', h: 'Issued', k: 'issueDate' }, { id: 'expires', h: 'Expires', k: 'expiresOn' }, { id: 'rank', h: 'Certificate', k: 'rank' }, { id: 'status', h: 'Status', k: 'status', f: function (r) { return h('span', { class: 'tag ' + (r.status === 'Valid' ? 'ok' : 'bad') }, r.status); } }, { id: 'supervisor', h: 'Supervisor', k: 'supervisor' }];
   var ENR_COLS = [{ id: 'name', h: 'Name', k: 'name' }, { id: 'path', h: 'Path', k: 'path' }, { id: 'role', h: 'Role', k: 'role', def: false }, { id: 'school', h: 'School', k: 'school' }, { id: 'schoolId', h: 'School ID', k: 'schoolId' }, { id: 'group', h: 'Group', k: 'groupName' }, { id: 'groupId', h: 'Group ID', k: 'groupId' }, { id: 'country', h: 'Country', k: 'country', def: false }, { id: 'course', h: 'Course', k: 'course' }, { id: 'enrolled', h: 'Enrolled', k: 'enrollDate' }, { id: 'last', h: 'Last progress', k: 'lastProgress' }, { id: 'state', h: 'Status', k: 'state', f: function (r) { return h('span', { class: 'tag ' + (r.state === 'Certified' ? 'ok' : r.state === 'Enrolled' ? 'bad' : 'warn') }, r.state); } }, { id: 'certDate', h: 'Certificate date', k: 'certDate', def: false }, { id: 'supervisor', h: 'Supervisor', k: 'supervisor' }];
   /** v1.x: rows per page for every long table. Default 100, remembered in this browser. The backend accepts 10 to 200 rows per request. */
-  var PER_OPTS = [25, 50, 100, 200];
+  var PER_OPTS = [25, 50, 100, 200, 500];
   function perOf(st) { if (!st.per) { var v = Number(ls('hubPer')); st.per = PER_OPTS.indexOf(v) >= 0 ? v : 100; } return st.per; }
   function perSel(st, go) {
     var el = h('select', { class: 'viewas', 'aria-label': 'Rows per page', title: 'Rows per page', onchange: function () { st.per = Number(el.value); ls('hubPer', String(st.per)); st.page = 1; go(); } },
@@ -963,11 +1024,12 @@
 
   PAGES.clients = function (box) {
     var st = S.clientState = S.clientState || { page: 1, q: '', sup: '', country: '' };
-    box.appendChild(head(t('clients'), 'Projects from the CRM. Supervisors only see their own clients.', [exportBtn('clients')]));
+    box.appendChild(head(t('clients'), 'Projects from the CRM. Supervisors only see their own clients. Export includes every row that matches the filters, not only the page shown.', [filteredExport(function () { return S.clRows || []; }, 'clients')]));
     var tbl = h('div'), ph = skeleton();
     function draw(all) {
       var rows = all.filter(function (r) { return (!st.sup || r['Assigned To'] === st.sup) && (!st.country || r.Country === st.country) && (!st.q || JSON.stringify(r).toLowerCase().indexOf(st.q.toLowerCase()) >= 0); });
       if (st.sort) rows = rows.slice().sort(function (a, b) { var x = a[st.sort.k], y = b[st.sort.k], nx = parseFloat(x), ny = parseFloat(y); return st.sort.dir * ((!isNaN(nx) && !isNaN(ny)) ? nx - ny : String(x == null ? '' : x).localeCompare(String(y == null ? '' : y), undefined, { numeric: true })); });
+      S.clRows = rows;
       tbl.replaceChildren(table([{ h: 'Project', k: 'Project Name' }, { h: 'Supervisor', k: 'Assigned To' }, { h: 'Country', k: 'Country' }, { h: 'Status', k: 'Status' }, { h: 'Plan', k: 'Classera Plan' }, { h: 'Students', k: 'Students', f: function (r) { return num(r.Students); } }, { h: 'Teachers', k: 'Teachers', f: function (r) { return num(r.Teachers); } }, { h: 'Group ID', k: 'School Group ID' }], rows.slice((st.page - 1) * perOf(st), st.page * perOf(st)), function (r) {
         modal(h('div', {}, h('h3', {}, r['Project Name']), h('div', { class: 'tw', style: 'max-height:60vh' }, h('table', {}, Object.keys(r).filter(function (k) { return r[k] !== '' && r[k] != null; }).map(function (k) { return h('tr', {}, h('th', {}, k), h('td', {}, String(r[k]))); })))));
       }, { sort: st.sort, onSort: function (c) { st.sort = st.sort && st.sort.k === c.k ? { k: c.k, dir: -st.sort.dir } : { k: c.k, dir: 1 }; st.page = 1; draw(all); } }), pager(st, rows.length, perOf(st), function () { draw(all); }));
@@ -982,6 +1044,61 @@
     box.appendChild(h('div', { class: 'card' }, ph, tbl));
   };
 
+    // ---------- v3.23: School Groups (who looks after each school group). Manager and above; Executive can look but not change.
+  PAGES.groups = function (box) {
+    var st = S.grp = S.grp || { page: 1, q: '', status: '', sup: '', country: '', sort: { k: 'users', dir: -1 } }, sel = {}, data = null;
+    box.appendChild(head(t('groups'), 'Every school group on the platforms and the supervisor who looks after it. Assign one or many groups at once.', [filteredExport(function () { return S.grpRows || []; }, 'school-groups'), h('button', { class: 'btn', onclick: function () { S.cache.groups = null; render(); } }, 'Refresh')]));
+    var ph = skeleton(); box.appendChild(ph);
+    var filt = h('div', { class: 'card fgrid' }), bar = h('div', { class: 'gbar' }), holder = h('div', { class: 'card' }), pg = h('div', {}), note = h('p', { class: 'sub', style: 'margin:8px 2px' });
+    function rowsNow() {
+      var q = st.q.trim().toLowerCase();
+      var list = data.groups.filter(function (g) { return (!st.status || g.source === st.status) && (!st.sup || g.supervisor === st.sup) && (!st.country || g.country === st.country) && (!q || [g.gid, g.gname, g.country, g.supervisor, g.crmOwners.join(' ')].join(' ').toLowerCase().indexOf(q) >= 0); });
+      var so = st.sort, re = /^-?\d+(\.\d+)?$/;
+      return list.sort(function (a, b) { var x = a[so.k] == null ? '' : String(a[so.k]), y = b[so.k] == null ? '' : String(b[so.k]); return so.dir * (re.test(x) && re.test(y) ? parseFloat(x) - parseFloat(y) : x.localeCompare(y)); });
+    }
+    function chosen() { return Object.keys(sel); }
+    function paintBar(list) {
+      var n = chosen().length;
+      if (!data.canEdit) { bar.replaceChildren(h('span', { class: 'sub', style: 'margin:0' }, 'View only for your role.')); return; }
+      var pick = h('select', { 'aria-label': 'Supervisor', class: 'viewas' }, h('option', { value: '' }, 'Choose supervisor'), data.supervisors.map(function (x) { return h('option', { value: x }, x); }), h('option', { value: '__clear__' }, 'Clear manual assignment (use the CRM)'));
+      var go = h('button', { class: 'btn p', disabled: !n, onclick: function () { apply(pick.value); } }, n ? 'Assign ' + n + ' group' + (n > 1 ? 's' : '') : 'Assign');
+      pick.addEventListener('change', function () { go.disabled = !n || !pick.value; }); go.disabled = true;
+      bar.replaceChildren.apply(bar, [h('span', { class: 'sub', style: 'margin:0' }, n + ' selected'), pick, go,
+        h('button', { class: 'btn', onclick: function () { list.forEach(function (g) { sel[g.gid] = 1; }); draw(); } }, 'Select all ' + list.length + ' filtered'), n ? h('button', { class: 'btn', onclick: function () { sel = {}; draw(); } }, 'Clear selection') : null].filter(Boolean));
+    }
+    function apply(v) {
+      var ids = chosen(), name = v === '__clear__' ? '' : v; if (!ids.length || (!v)) return;
+      var ok = window.confirm((name ? 'Assign ' + ids.length + ' group(s) to ' + name + '?' : 'Remove the manual assignment of ' + ids.length + ' group(s)? They go back to the CRM owner.') + '\n\n' + data.pipelineNote);
+      if (!ok) return;
+      api('saveGroupAssign', { gids: ids, supervisor: name }).then(function (r) { toast(r.changed + ' group(s) now ' + (name ? 'assigned to ' + name : 'on the CRM owner')); sel = {}; S.cache.groups = null; S.cache.notif = null; render(true); }).catch(function (e) { toast(e.message, true); });
+    }
+    var SRC = { Manual: 'blue', CRM: 'ok', Shared: 'warn', Unmapped: 'warn' };
+    function draw() {
+      var list = rowsNow(); S.grpRows = list.map(function (g) { return { 'Group ID': g.gid, 'Group': g.gname, Country: g.country, Supervisor: g.supervisor, Source: g.source, 'CRM owners': g.crmOwners.join(' / '), Users: g.users, Schools: g.schools, Platforms: g.platforms }; });
+      var size = perOf(st), pages = Math.max(1, Math.ceil(list.length / size)); if (st.page > pages) st.page = pages;
+      var part = list.slice((st.page - 1) * size, st.page * size), cols = [];
+      if (data.canEdit) {
+        var all = h('input', { type: 'checkbox', style: 'width:auto', title: 'Select all on this page', checked: part.length > 0 && part.every(function (g) { return sel[g.gid]; }), onchange: function () { part.forEach(function (g) { if (all.checked) sel[g.gid] = 1; else delete sel[g.gid]; }); draw(); } });
+        cols.push({ h: all, f: function (g) { return h('input', { type: 'checkbox', style: 'width:auto', 'aria-label': 'Select ' + g.gname, checked: !!sel[g.gid], onclick: function (e) { e.stopPropagation(); }, onchange: function (e) { if (e.target.checked) sel[g.gid] = 1; else delete sel[g.gid]; paintBar(list); } }); } });
+      }
+      cols = cols.concat([{ h: 'Group', k: 'gname' }, { h: 'ID', k: 'gid' }, { h: 'Country', k: 'country' }, { h: 'Supervisor', k: 'supervisor', f: function (g) { return h('b', {}, g.supervisor); } },
+        { h: 'Source', k: 'source', f: function (g) { return h('span', { class: 'tag ' + (SRC[g.source] || ''), title: g.source === 'Manual' ? 'Set here or in Group_Overrides. Wins over the CRM.' : g.source === 'CRM' ? 'One owner in the CRM.' : g.source === 'Shared' ? 'More than one CRM owner: ' + g.crmOwners.join(', ') : 'No owner in the CRM yet.' }, g.source); } },
+        { h: 'Users', k: 'users' }, { h: 'Schools', k: 'schools' }, { h: 'Platforms', k: 'platforms' }]);
+      paintBar(list);
+      holder.replaceChildren(table(cols, part, null, { sort: st.sort, onSort: function (c) { if (!c.k) return; st.sort = st.sort.k === c.k ? { k: c.k, dir: -st.sort.dir } : { k: c.k, dir: 1 }; st.page = 1; draw(); } }));
+      pg.replaceChildren(pager(st, list.length, size, draw));
+      var un = data.groups.filter(function (g) { return g.source === 'Unmapped' || g.source === 'Shared'; }).length;
+      note.textContent = list.length + ' of ' + data.groups.length + ' groups shown. ' + un + ' need an owner or a decision (Unmapped or Shared). ' + data.pipelineNote;
+    }
+    function filters() {
+      var uniq = function (k) { var m = {}; data.groups.forEach(function (g) { if (g[k]) m[g[k]] = 1; }); return Object.keys(m).sort(); };
+      function opt(key, label, vals, all) { var el = h('select', { onchange: function () { st[key] = el.value; st.page = 1; draw(); } }, h('option', { value: '' }, all), vals.map(function (v) { return h('option', { value: v, selected: st[key] === v }, v); })); return h('label', { class: 'ff' }, h('span', {}, label), el); }
+      var q = h('input', { type: 'text', placeholder: 'Group name, ID, supervisor...', value: st.q, oninput: function () { st.q = q.value; st.page = 1; draw(); } });
+      filt.replaceChildren(h('label', { class: 'ff' }, h('span', {}, 'Search'), q), opt('status', 'Source', ['Manual', 'CRM', 'Shared', 'Unmapped'], 'All'), opt('sup', 'Supervisor', uniq('supervisor'), 'All supervisors'), opt('country', 'Country', uniq('country'), 'All countries'));
+    }
+    api('groupsAdmin').then(function (d) { ph.remove(); data = d; filters(); box.appendChild(filt); box.appendChild(h('div', { style: 'margin:10px 0' }, bar)); box.appendChild(holder); box.appendChild(pg); box.appendChild(note); draw(); }).catch(fail(box, ph));
+  };
+
   // ---------- v2.4: Training Requests page (session record, enforced steps, history, notifications)
   var REQ_REQUIRES = { 'Rejected': ['_note'], 'Under review': ['trainer'], 'Scheduled': ['meetingLink', 'inviteSent'], 'Delivered': ['actualAttendees'], 'Closed': ['surveyDone'] };
   var SESSION_UI = [['meetingLink', 'Meeting link (the join link attendees use)', 'url'], ['inviteSent', 'Calendar invite sent to Mahmoud Serag and Dr. Reham', 'check'], ['recordingNote', 'Recording note (where it is saved, or why it was not recorded)', 'note'], ['actualAttendees', 'Actual attendees', 'number'], ['surveyDone', 'Survey filled in during the session and followed up', 'check']];
@@ -992,7 +1109,7 @@
     var nx = NEXT_STEP[r.status]; if (!nx) return [];
     return (REQ_REQUIRES[nx] || []).filter(function (k) { var v = r[k]; return k === 'inviteSent' || k === 'surveyDone' ? v !== 'Yes' : k === 'actualAttendees' ? !(Number(v) >= 1) : String(v == null ? '' : v).trim() === ''; }).map(function (k) { return SHORT[k] || k; });
   }
-  var REQ_LABELS = [['client', 'Client'], ['country', 'Country'], ['audience', 'Audience'], ['attendees', 'Expected attendees'], ['mode', 'Delivery mode'], ['language', 'Language'], ['preferredStart', 'Preferred Training Date'], ['hours', 'Duration (hours)'], ['requestedBy', 'Requested by'], ['supervisor', 'Supervisor'], ['noticeOk', '72h and 3 working days notice met'], ['exceptionReason', 'Exception reason'], ['approver', 'Approver'], ['approvalNote', 'Approval note'], ['createdAt', 'Created'], ['updatedAt', 'Last update']];
+  var REQ_LABELS = [['client', 'Client'], ['clientType', 'Client type'], ['country', 'Country'], ['audience', 'Audience'], ['attendees', 'Expected attendees'], ['mode', 'Delivery mode'], ['language', 'Language'], ['preferredStart', 'Preferred Training Date'], ['hours', 'Duration (hours)'], ['requestedBy', 'Requested by'], ['supervisor', 'Supervisor'], ['noticeOk', '72h and 3 working days notice met'], ['exceptionReason', 'Exception reason'], ['approver', 'Approver'], ['approvalNote', 'Approval note'], ['createdAt', 'Created'], ['updatedAt', 'Last update']];
   var ACT_LABEL = { trainer_set: 'Trainer chosen', request_created: 'Request created', request_updated: 'Request edited', session_updated: 'Session details updated' };
   function linkOrText(v) { v = v == null ? '' : String(v); return /^https:\/\//i.test(v) ? h('a', { href: v, target: '_blank', rel: 'noopener noreferrer' }, v.length > 48 ? v.slice(0, 45) + '...' : v) : v; }
   /** Trainers to choose from (Config key trainers, or the active Admins). Loaded once per sign in; supervisors can read it too, they choose the trainer on the request. */
@@ -1043,7 +1160,7 @@
     { id: 'trainer', h: 'Trainer', k: 'trainer', f: function (r) { return r.trainer || h('span', { class: 'sub' }, '-'); } }, { id: 'supervisor', h: 'Supervisor', k: 'supervisor' },
     { id: 'status', h: 'Status', k: 'status', f: function (r) { return h('span', { class: 'tag blue' }, r.status); } },
     { id: 'attn', h: 'Attention', k: 'flag', f: function (r) { var p = pendingItems(r); return r.flag ? h('span', { class: 'tag warn' }, r.flag) : (p.length ? h('span', { class: 'tag', title: 'The supervisor still has to enter this before the request can move on' }, 'Pending: ' + p.join(', ')) : ''); } },
-    { id: 'by', h: 'Requested by', k: 'requestedBy', def: false }, { id: 'created', h: 'Created', k: 'createdAt', def: false }, { id: 'updated', h: 'Last update', k: 'updatedAt', def: false },
+    { id: 'ctype', h: 'Client type', k: 'clientType', def: false }, { id: 'by', h: 'Requested by', k: 'requestedBy', def: false }, { id: 'created', h: 'Created', k: 'createdAt', def: false }, { id: 'updated', h: 'Last update', k: 'updatedAt', def: false },
     { id: 'approver', h: 'Approver', k: 'approver', def: false }, { id: 'exc', h: 'Exception reason', k: 'exceptionReason', def: false }, { id: 'survey', h: 'Survey followed up', k: 'surveyDone', def: false },
     { id: 'meet', h: 'Meeting link', k: 'meetingLink', def: false, f: function (r) { return linkOrText(r.meetingLink); } }
   ];
@@ -1091,7 +1208,7 @@
       h('div', { style: 'margin-top:14px;display:flex;justify-content:flex-end' }, h('button', { class: 'btn p', onclick: function () { m.remove(); render(); } }, 'Close'))));
   }
   PAGES.requests = function (box) {
-    box.appendChild(head(t('requests'), 'Request, 72-hour notice, approval, session, attendance, survey and certificate.', [h('button', { class: 'btn p', onclick: function () { requestForm(); } }, '+ New request'), h('button', { class: 'btn', onclick: function () { S.cache.requests = null; render(); } }, 'Refresh'), exportBtn('requests'), h('button', { class: 'btn', onclick: function () { checklist(null); } }, 'Trainer checklist'), h('a', { class: 'btn', href: '#/guide' }, 'Guide')]));
+    box.appendChild(head(t('requests'), 'Request, 72-hour notice, approval, session, attendance, survey and certificate.', [h('button', { class: 'btn p', onclick: function () { requestForm(); } }, '+ New request'), h('button', { class: 'btn', onclick: function () { S.cache.requests = null; render(); } }, 'Refresh'), filteredExport(function () { return S.rqRows || []; }, 'requests', function () { return exportCols(S.rqRows || [], 'requests', RQ_COLS); }), h('button', { class: 'btn', onclick: function () { checklist(null); } }, 'Trainer checklist'), h('a', { class: 'btn', href: '#/guide' }, 'Guide')]));
     box.appendChild(formsPanel());
     var ph = skeleton(); box.appendChild(ph);
     loadTrainers();
@@ -1119,7 +1236,7 @@
         flow.replaceChildren.apply(flow, statuses.map(function (s2) { var n = rows.filter(function (r) { return r.status === s2; }).length; return h('div', { class: 'st' + (n ? ' has' : '') + (st.status === s2 ? ' on' : ''), role: 'listitem', tabindex: '0', title: 'Show only ' + s2, onclick: function () { st.status = st.status === s2 ? '' : s2; st.page = 1; drawFlow(); draw(); }, onkeydown: function (e) { if (e.key === 'Enter') { st.status = st.status === s2 ? '' : s2; st.page = 1; drawFlow(); draw(); } } }, h('b', {}, n), h('span', {}, s2)); }));
       }
       function draw() {
-        var list = rqSort(filtered(), st.sort), pages = Math.max(1, Math.ceil(list.length / st.size)); if (st.page > pages) st.page = pages;
+        var list = rqSort(filtered(), st.sort); S.rqRows = list; var pages = Math.max(1, Math.ceil(list.length / st.size)); if (st.page > pages) st.page = pages;
         S.rqNav = list.map(function (r) { return r.id; });
         var part = list.slice((st.page - 1) * st.size, st.page * st.size), cols = visibleCols('requests', RQ_COLS);
         if (lvl() >= 80) cols = [selCol(part)].concat(cols);
@@ -1140,7 +1257,18 @@
     var f = {}, OTHER = '__other__', isEdit = !!(edit && edit.id);
     function inp(k, label, type, opts) { var dv = isEdit && edit[k] != null ? String(edit[k]) : ''; if (k === 'preferredStart') dv = dv.replace(' ', 'T'); var el = opts ? h('select', {}, opts.map(function (o) { return h('option', { value: o, selected: dv === o }, o); })) : h('input', { type: type || 'text', value: dv }); f[k] = el; return [h('label', {}, label), el]; }
     var warn = h('div', { class: 'warnbox', style: 'display:none' }, 'Less than 72 hours notice. An exception reason is required.'), err = h('div', { class: 'err', style: 'color:var(--bad)' });
-    var clientBox = h('div', {}, h('div', { class: 'sub' }, 'Loading clients...')), otherName = h('input', { placeholder: 'Type the client or school name', style: 'display:none;margin-top:8px' });
+    var clientBox = h('div', {}, h('div', { class: 'sub' }, 'Loading clients...')), otherName = h('input', { placeholder: 'Type the new client or school name', style: 'display:none;margin-top:8px' });
+    /* v3.22: the supervisor says whether the school is an existing client (pick from the CRM list) or a new client (type the name). */
+    var ctVal = isEdit ? (edit.clientType || '') : '', ctRef = { q: null, cl: null }, clientList = null;
+    function applyType() {
+      var nw = ctVal === 'New';
+      if (ctRef.q) { ctRef.q.style.display = nw ? 'none' : ''; ctRef.cl.style.display = nw ? 'none' : ''; }
+      otherName.style.display = ctVal === 'New' || (ctVal === '' && clientList === null) ? '' : 'none';
+      ctBtns.forEach(function (b) { var on = b.dataset.v === ctVal; b.classList.toggle('p', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      clientBox.style.display = ctVal ? '' : 'none';
+    }
+    var ctBtns = [['Existing', 'Existing client'], ['New', 'New client']].map(function (o) { return h('button', { type: 'button', class: 'btn', 'data-v': o[0], onclick: function () { ctVal = o[0]; applyType(); } }, o[1]); });
+    var typeBox = h('div', {}, h('label', {}, 'Is this school an existing client or a new client?'), h('div', { style: 'display:flex;gap:8px;margin-top:4px' }, ctBtns));
     var have = isEdit ? String(edit.audience || '').split(',').map(function (x) { return x.trim(); }) : [], countryBox = h('div', {}), roleBoxes = REQ_ROLES.map(function (r) { return h('input', { type: 'checkbox', value: r, style: 'width:auto', checked: have.indexOf(r) >= 0 }); });
     var roleGrid = h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:4px' }, roleBoxes.map(function (c) { return h('label', { style: 'display:flex;align-items:center;gap:8px;font-weight:400;margin:0;cursor:pointer' }, c, c.value); }));
     function countrySelect(list) { var cur = f.country ? f.country.value : (isEdit ? edit.country : ''); if (cur && list.indexOf(cur) < 0) list = list.slice(0, -1).concat([cur, 'Other']); var el = h('select', {}, [h('option', { value: '' }, 'Select country')].concat(list.map(function (c) { return h('option', { value: c, selected: c === cur }, c); }))); f.country = el; countryBox.replaceChildren(h('label', {}, 'Country'), el); }
@@ -1148,34 +1276,57 @@
     load('clients', 'clients').then(function (all) {
       var names = {}, seen = {}; all.forEach(function (r) { if (r['Project Name']) names[r['Project Name']] = r.Country || ''; if (r.Country) seen[r.Country] = 1; });
       var list = Object.keys(names).sort(function (x, y) { return x.localeCompare(y); });
-      var inList = isEdit && list.indexOf(edit.client) >= 0, cl = h('select', {}, [h('option', { value: '' }, 'Select client / school group')].concat(list.map(function (n) { return h('option', { value: n, selected: inList && n === edit.client }, n); }), [h('option', { value: OTHER, selected: isEdit && !inList }, 'Other (not in the list)')])); f.clientSel = cl; if (isEdit && !inList) { otherName.value = edit.client || ''; otherName.style.display = ''; }
+      var inList = isEdit && list.indexOf(edit.client) >= 0, cl = h('select', {}, [h('option', { value: '' }, 'Select client / school group')].concat(list.map(function (n) { return h('option', { value: n, selected: inList && n === edit.client }, n); }))); f.clientSel = cl; clientList = list; ctRef.cl = cl; if (isEdit && !inList) { otherName.value = edit.client || ''; if (!ctVal) ctVal = 'New'; } else if (isEdit && !ctVal) ctVal = 'Existing';
       var q = h('input', { placeholder: 'Search clients...', style: 'margin-bottom:6px' });
       q.addEventListener('input', function () { var v = q.value.toLowerCase(); Array.prototype.forEach.call(cl.options, function (o) { o.hidden = !!v && o.value !== OTHER && o.value !== '' && o.text.toLowerCase().indexOf(v) < 0; }); });
       var merged = REQ_COUNTRIES.slice(0, -1).concat(Object.keys(seen).filter(function (c) { return REQ_COUNTRIES.indexOf(c) < 0; })).sort(function (x, y) { return x.localeCompare(y); }).concat(['Other']); countrySelect(merged);
       cl.addEventListener('change', function () { var isO = cl.value === OTHER; otherName.style.display = isO ? '' : 'none'; if (!isO && names[cl.value]) { var c = names[cl.value]; if (merged.indexOf(c) >= 0) f.country.value = c; } });
-      clientBox.replaceChildren(h('label', {}, 'Client / school group'), q, cl, otherName);
-    }).catch(function (e) { clientBox.replaceChildren(h('label', {}, 'Client / school group'), h('div', { class: 'sub' }, 'Client list unavailable: type the name'), otherName); otherName.style.display = ''; if (isEdit) otherName.value = edit.client || ''; f.clientSel = { value: OTHER }; });
+      clientBox.replaceChildren(h('label', {}, ctVal === 'New' ? 'New client or school name' : 'Client / school group'), q, cl, otherName); ctRef.q = q; applyType();
+    }).catch(function (e) { clientBox.replaceChildren(h('label', {}, 'Client / school group'), h('div', { class: 'sub' }, 'Client list unavailable: type the name'), otherName); ctVal = 'New'; applyType(); if (isEdit) otherName.value = edit.client || ''; f.clientSel = { value: OTHER }; });
     var trSelF = h('select', {}, h('option', { value: '' }, 'Choose trainer')), trBoxF = h('div', {}, h('label', {}, 'Trainer'), trSelF, h('small', { class: 'sub' }, 'Required before the manager review ends. Your direct manager can change it.'));
     loadTrainers().then(function (list) { var names = list.slice(), cur = isEdit ? String(edit.trainer || '') : ''; if (cur && names.indexOf(cur) < 0) names.push(cur); names.forEach(function (n) { trSelF.appendChild(h('option', { value: n, selected: n === cur }, n)); }); });
-    var body = h('div', { class: 'f' }, h('h3', {}, isEdit ? 'Edit ' + edit.id : 'New training request'), isEdit ? h('p', { class: 'sub' }, 'Change what you need and save. The status and approval do not change.') : null, clientBox,
-      h('div', { class: 'two' }, countryBox, h('div', {}, inp('attendees', 'Expected attendees', 'number'))),
-      h('label', {}, 'Audience (select all that apply)'), roleGrid,
-      h('div', { class: 'two' }, h('div', {}, inp('mode', 'Delivery mode', null, ['Online', 'On site'])), h('div', {}, inp('language', 'Language', null, ['Arabic', 'English']))),
-      h('div', { class: 'two' }, h('div', {}, inp('preferredStart', 'Preferred Training Date', 'datetime-local')), h('div', {}, inp('hours', 'Duration (hours)', 'number'))), trBoxF, warn, inp('exceptionReason', 'Exception reason (only if less than 72 hours)'), err);
+    var s1 = h('div', {}, h('h4', {}, 'Client'), typeBox, clientBox, h('div', { style: 'margin-top:10px' }, countryBox));
+    var s2 = h('div', {}, h('h4', {}, 'Audience'), h('div', { class: 'two' }, h('div', {}, inp('attendees', 'Expected attendees', 'number')), h('div', {})), h('label', {}, 'Audience (select all that apply)'), roleGrid);
+    var s3 = h('div', {}, h('h4', {}, 'Session'), h('div', { class: 'two' }, h('div', {}, inp('mode', 'Delivery mode', null, ['Online', 'On site'])), h('div', {}, inp('language', 'Language', null, ['Arabic', 'English']))),
+      h('div', { class: 'two' }, h('div', {}, inp('preferredStart', 'Preferred Training Date', 'datetime-local')), h('div', {}, inp('hours', 'Duration (hours)', 'number'))), warn, inp('exceptionReason', 'Exception reason (only if less than 72 hours)'));
+    var reviewBox = h('div', { class: 'dgrid' }), s4 = h('div', {}, h('h4', {}, isEdit ? 'Trainer' : 'Trainer and review'), trBoxF, isEdit ? null : h('p', { class: 'sub', style: 'margin:12px 0 4px' }, 'Check the details, then submit. Your manager reviews the request next.'), isEdit ? null : reviewBox);
+    var stepsEl = [s1, s2, s3, s4], STEP_NAMES = ['Client', 'Audience', 'Session', 'Review'], cur = 0;
+    var dots = h('div', { class: 'wizdots', role: 'list' }, STEP_NAMES.map(function (n, i) { return h('div', { class: 'wd', role: 'listitem' }, h('i', {}, String(i + 1)), h('span', {}, n)); }));
+    var body = h('div', { class: 'f' }, h('h3', {}, isEdit ? 'Edit ' + edit.id : 'New training request'), isEdit ? h('p', { class: 'sub' }, 'Change what you need and save. The status and approval do not change.') : dots, stepsEl, err);
     function noticeLocal(d) { var now = new Date(), hrs = (d - now) / 36e5, wd = 0, t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), end = new Date(d.getFullYear(), d.getMonth(), d.getDate()); for (t0.setDate(t0.getDate() + 1); t0 <= end; t0.setDate(t0.getDate() + 1)) { var g = t0.getDay(); if (g !== 5 && g !== 6) wd++; } return { ok: hrs >= 72 && wd >= 3, hrs: hrs, wd: wd }; }
     f.preferredStart.addEventListener('input', function () { var d = new Date(f.preferredStart.value); if (isNaN(d)) { warn.style.display = 'none'; return; } var n = noticeLocal(d); warn.textContent = 'Less than 72 hours and 3 working days notice (' + Math.max(0, Math.round(n.hrs)) + ' hours, ' + n.wd + ' working days; Friday and Saturday are the weekend). An exception reason is required.'; warn.style.display = n.ok ? 'none' : 'block'; });
-    var m = modal(h('div', {}, body, h('div', { style: 'margin-top:14px;display:flex;gap:8px;justify-content:flex-end' }, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Cancel'), h('button', { class: 'btn p', onclick: function () {
+    function clientName() { var cs = f.clientSel ? f.clientSel.value : ''; return ctVal === 'New' ? otherName.value.trim() : (cs === OTHER ? '' : cs); }
+    function audienceVal() { return roleBoxes.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }).join(', '); }
+    /** One check per step, so the wizard stops on the step that has the problem. */
+    function check(i) {
+      if (i === 0) { if (!ctVal) return 'Choose existing client or new client'; if (!clientName()) return ctVal === 'New' ? 'Type the new client or school name' : 'Select the client from the list'; if (!f.country.value) return 'Select a country'; }
+      if (i === 1) { if (!audienceVal()) return 'Select at least one audience role'; if (!(Number(f.attendees.value) >= 1)) return 'Enter the expected number of attendees'; }
+      if (i === 2) { if (!f.preferredStart.value) return 'Preferred Training Date is required'; if (!(Number(f.hours.value) > 0)) return 'Enter the duration in hours'; }
+      return '';
+    }
+    function review() {
+      var rows = [['Client type', ctVal === 'New' ? 'New client' : 'Existing client'], ['Client', clientName()], ['Country', f.country.value], ['Audience', audienceVal()], ['Expected attendees', f.attendees.value], ['Mode', f.mode.value], ['Language', f.language.value], ['Preferred Training Date', String(f.preferredStart.value).replace('T', ' ')], ['Duration (hours)', f.hours.value], ['Trainer', trSelF.value || 'Not chosen yet']];
+      reviewBox.replaceChildren.apply(reviewBox, rows.map(function (x) { return h('div', { class: 'dk' }, h('small', {}, x[0]), h('span', {}, x[1] || '-')); }));
+    }
+    var backB = h('button', { class: 'btn', type: 'button', onclick: function () { show(cur - 1); } }, 'Back'), nextB = h('button', { class: 'btn p', type: 'button', onclick: function () { var msg = check(cur); if (msg) { err.textContent = msg; return; } show(cur + 1); } }, 'Next'), saveB;
+    function show(i) {
+      cur = Math.max(0, Math.min(stepsEl.length - 1, i)); err.textContent = '';
+      stepsEl.forEach(function (el, k) { el.style.display = isEdit || k === cur ? '' : 'none'; });
+      if (isEdit) return;
+      Array.prototype.forEach.call(dots.children, function (d, k) { d.classList.toggle('on', k === cur); d.classList.toggle('done', k < cur); if (k === cur) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
+      backB.style.display = cur > 0 ? '' : 'none'; nextB.style.display = cur < stepsEl.length - 1 ? '' : 'none'; saveB.style.display = cur === stepsEl.length - 1 ? '' : 'none';
+      if (cur === stepsEl.length - 1) review();
+    }
+    saveB = h('button', { class: 'btn p', type: 'button', onclick: function () {
+      for (var i = 0; i < 3; i++) { var msg = check(i); if (msg) { show(i); err.textContent = msg; return; } }
       var rec = {}; ['attendees', 'mode', 'language', 'preferredStart', 'hours', 'exceptionReason', 'country'].forEach(function (k) { rec[k] = f[k].value; });
-      rec.trainer = trSelF.value;
-      var cs = f.clientSel ? f.clientSel.value : ''; rec.client = cs === OTHER ? otherName.value.trim() : cs;
-      rec.audience = roleBoxes.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }).join(', ');
-      if (!rec.client) { err.textContent = cs === OTHER ? 'Type the client or school name' : 'Select a client or choose Other'; return; }
-      if (!rec.country) { err.textContent = 'Select a country'; return; }
-      if (!rec.audience) { err.textContent = 'Select at least one audience role'; return; }
-      if (!rec.preferredStart) { err.textContent = 'Preferred Training Date is required'; return; }
+      rec.trainer = trSelF.value; rec.clientType = ctVal; rec.client = clientName(); rec.audience = audienceVal();
       if (isEdit) rec.id = edit.id;
-      api('saveRequest', { record: rec }).then(function () { m.remove(); toast(isEdit ? 'Request updated' : 'Request created'); S.cache.requests = null; S.cache.notif = null; if (isEdit) S.openReq = edit.id; render(); }).catch(function (e) { err.textContent = e.message; });
-    } }, isEdit ? 'Save changes' : 'Submit'))));
+      saveB.disabled = true;
+      api('saveRequest', { record: rec }).then(function () { m.remove(); toast(isEdit ? 'Request updated' : 'Request created'); S.cache.requests = null; S.cache.notif = null; if (isEdit) S.openReq = edit.id; render(); }).catch(function (e) { saveB.disabled = false; err.textContent = e.message; });
+    } }, isEdit ? 'Save changes' : 'Submit request');
+    var m = modal(h('div', {}, body, h('div', { style: 'margin-top:14px;display:flex;gap:8px;justify-content:flex-end' }, h('button', { class: 'btn', type: 'button', onclick: function () { m.remove(); } }, 'Cancel'), backB, nextB, saveB)));
+    applyType(); show(0);
   }
   function requestDetail(r) {
     var note = h('input', { placeholder: 'Note (needed to reject, optional otherwise)' }), err = h('div', { class: 'err', style: 'color:var(--bad)' }), canEdit = !ro() && (lvl() >= 80 || (lvl() >= 40 && ['Approved', 'Scheduled', 'Delivered'].indexOf(r.status) >= 0)), next = FLOW[r.status] || [], inputs = {}, pend = pendingItems(r);
@@ -1624,7 +1775,7 @@
     }
     var sh = shell(); if (quiet) sh.main.setAttribute('data-quiet', '1'); root.appendChild(sh.el);
     if (S.user.mustChange) { passwordDialog(true); return; }
-    PAGES[S.route](sh.main); track(); startPresence(); maybeAskFeedback();
+    PAGES[S.route](sh.main); track(); startPresence(); maybeAskFeedback(); maybeStartTour();
   }
   /** v2.0: who is online. Shown to every signed in person. Hidden until the server answers, so an older backend never shows a wrong number. */
 
@@ -1791,6 +1942,8 @@
         return { days: n, asOf: new Date().toISOString(), tiles: { active7: 6, active30: 7, logins: 146, failed: 3, views: 1208, never: 1, users: 8 }, daily: daily, pages: pg, people: ppl,
           security: [{ time: new Date().toISOString(), user: 'tamer.lithey', action: 'login_failed', detail: '' }, { time: new Date(Date.now() - 3600000).toISOString(), user: 'demo.admin', action: 'export', detail: 'certs' }, { time: new Date(Date.now() - 86400000).toISOString(), user: 'demo.admin', action: 'reset_password', detail: 'demo.new' }], note: 'Page tracking starts the day v1.9 is deployed; logins come from the Audit tab and go back further.' };
       },
+      groupsAdmin: function () { return { canEdit: true, supervisors: sup, pipelineNote: 'Platform pages follow the change now. Certificate and enrollment rows and supervisor totals update on the next pipeline run.', groups: [['1001', 'Al Noor Schools', 'Saudi Arabia', sup[0], 'CRM', 4200, 12], ['1002', 'Future Academy', 'Egypt', 'Unmapped', 'Unmapped', 900, 3], ['1003', 'Bright Minds', 'Kuwait', 'Shared', 'Shared', 1500, 5], ['1004', 'Horizon Group', 'UAE', sup[1], 'Manual', 2600, 8]].map(function (r) { return { gid: r[0], gname: r[1], country: r[2], supervisor: r[3], source: r[4], crmOwners: r[4] === 'Shared' ? ['A', 'B'] : [], users: r[5], schools: r[6], platforms: 'eLearning, Accreditation' }; }) }; },
+      saveGroupAssign: function () { return { changed: (p.gids || []).length, supervisor: p.supervisor }; },
       users: function () { return [{ id: 'U1', username: 'demo', name: 'Demo Admin', role: 'Super Admin', email: 'demo@example.com', active: 'TRUE' }].concat(sup.map(function (n, i) { return { id: 'U' + (i + 2), username: 'sup' + i, name: n, role: 'PS Supervisor', email: '', active: 'TRUE' }; })); }, saveUser: function () { return { temporaryPassword: 'Demo-Temp-123' }; }, resetPassword: function () { return { temporaryPassword: 'Demo-Temp-456' }; }, runPipeline: function () { return { certificates: 0 }; }, export: function () { return (p.dataset === 'enrollments' ? D.enrolls : D.certs)({ filter: p.filter, per: 200, page: 1 }).rows; }
     };
     return new Promise(function (res, rej) { setTimeout(function () { try { res(D[action](p)); } catch (e) { rej(e); } }, 120); });
