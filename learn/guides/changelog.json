@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261214-1817-de58319",
+   "at": "2026-12-14T16:17:49.471Z",
+   "sha": "de58319",
+   "title": "School level reports: school scope and school-by-school table in Presentations",
+   "files": [
+    {
+     "src": "shots/20261214-1817-de58319/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261214-1817-de58319/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261214-1817-de58319/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261214-1817-de58319/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261214-1817-de58319/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261214-1743-f08839b",
    "at": "2026-12-14T15:43:22.415Z",
    "sha": "f08839b",
@@ -822,43 +865,7 @@
    "at": "2026-12-10T10:47:08.242Z",
    "sha": "e9f7ffb",
    "title": "Requests: Back/Next inside the request window, rows per page up to 500",
-   "files": [
-    {
-     "src": "shots/20261210-1247-e9f7ffb/01-requests.jpg",
-     "caption": {
-      "en": "Training Requests page",
-      "ar": "صفحة طلبات التدريب"
-     }
-    },
-    {
-     "src": "shots/20261210-1247-e9f7ffb/02-new-request.jpg",
-     "caption": {
-      "en": "New request form",
-      "ar": "نموذج طلب جديد"
-     }
-    },
-    {
-     "src": "shots/20261210-1247-e9f7ffb/03-request-detail.jpg",
-     "caption": {
-      "en": "Request details and session record",
-      "ar": "تفاصيل الطلب وسجل الجلسة"
-     }
-    },
-    {
-     "src": "shots/20261210-1247-e9f7ffb/04-trainer-checklist.jpg",
-     "caption": {
-      "en": "Trainer checklist",
-      "ar": "قائمة مراجعة المدرب"
-     }
-    },
-    {
-     "src": "shots/20261210-1247-e9f7ffb/05-guide.jpg",
-     "caption": {
-      "en": "Guide page",
-      "ar": "صفحة الدليل"
-     }
-    }
-   ]
+   "files": []
   },
   {
    "id": "20261210-1237-74f9ca3",
