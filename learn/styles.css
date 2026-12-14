@@ -457,3 +457,23 @@ body.is-busy{cursor:progress}
 .tour-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}.tour-btns{display:inline-flex;gap:6px}
 @media(prefers-reduced-motion:reduce){.tour-ring{transition:none}}
 .gbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* Presentations generator (report.js) */
+.dkgrid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start}
+.dklist{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:8px;max-height:calc(100vh - 40px);overflow:auto}
+.dkitem{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:8px;font-size:12.5px;cursor:pointer}
+.dkitem:hover{background:var(--raise)}
+.dkitem.off{opacity:.5;text-decoration:line-through}
+.dkitem span{flex:1;cursor:pointer}
+.dkstage{display:flex;flex-direction:column;gap:14px;min-width:0}
+.dkwrap{width:100%;border-radius:10px;overflow:hidden;box-shadow:0 6px 24px -10px rgba(11,37,64,.35);border:1px solid var(--line);flex:none}
+.dkwrap .dk-slide{transform-origin:top left}
+#dk-print{display:none}
+@media (max-width:900px){.dkgrid{grid-template-columns:1fr}.dklist{position:static;max-height:none}}
+@media print{
+  body.dk-printing>*:not(#dk-print){display:none!important}
+  body.dk-printing #dk-print{display:block!important}
+  body.dk-printing{background:#fff!important}
+  #dk-print .dk-page{width:13.333in;height:7.5in;overflow:hidden;page-break-after:always;break-after:page}
+  #dk-print .dk-slide{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

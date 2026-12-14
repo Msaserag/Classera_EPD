@@ -10,8 +10,8 @@
   var PATH_NOTE = { Teacher: 'Teacher accreditation program', Admin: 'System administrator program', School: 'School program: Silver, Gold, Diamond Tech School', Other: 'Activation supervisor and trainer' };
 
   var I18N = {
-    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Programs', clients: 'Clients', groups: 'School Groups', requests: 'Training Requests', reqdash: 'Requests Dashboard', actions: 'Actions', reports: 'Reports', users: 'Users', settings: 'Settings', usage: 'Usage', assistant: 'Assistant', sec_training: 'Training', sec_data: 'Data', sec_admin: 'Admin', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
-    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'البرامج', clients: 'العملاء', groups: 'مجموعات المدارس', requests: 'طلبات التدريب', reqdash: 'لوحة الطلبات', actions: 'الإجراءات', reports: 'التقارير', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', assistant: 'المساعد', sec_training: 'التدريب', sec_data: 'البيانات', sec_admin: 'الإدارة', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
+    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Programs', clients: 'Clients', groups: 'School Groups', requests: 'Training Requests', reqdash: 'Requests Dashboard', actions: 'Actions', reports: 'Reports', deck: 'Presentations', users: 'Users', settings: 'Settings', usage: 'Usage', assistant: 'Assistant', sec_training: 'Training', sec_data: 'Data', sec_admin: 'Admin', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
+    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'البرامج', clients: 'العملاء', groups: 'مجموعات المدارس', requests: 'طلبات التدريب', reqdash: 'لوحة الطلبات', actions: 'الإجراءات', reports: 'التقارير', deck: 'العروض التقديمية', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', assistant: 'المساعد', sec_training: 'التدريب', sec_data: 'البيانات', sec_admin: 'الإدارة', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
   };
   var S = { token: null, user: null, real: null, viewAs: null, theme: 'dark', lang: 'en', route: 'dashboard', cache: {}, collapsed: false };
   function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) || I18N.en[k] || k; }
@@ -209,9 +209,9 @@
   function vis(n) { return !isHidden(n) || showDev(n); }
   function linkOk(l) { var u = String(l.url || ''); if (u.charAt(0) !== '#') return true; return vis(u.replace(/^#\//, '').split('/')[0]); }
   function showDev(n) { return isHidden(n) && S.real && S.real.role === 'Super Admin' && !S.viewAs; }
-  var NAV = [['dashboard'], ['events'], ['requests'], ['reqdash'], ['actions'], ['academies'], ['clients'], ['groups'], ['reports'], ['users'], ['usage'], ['assistant'], ['settings']];
+  var NAV = [['dashboard'], ['events'], ['requests'], ['reqdash'], ['actions'], ['academies'], ['clients'], ['groups'], ['reports'], ['deck'], ['users'], ['usage'], ['assistant'], ['settings']];
   // Sidebar groups. Only the order and the headings are new: who sees which tab is decided by the same filter as before.
-  var NAVSEC = { events: 'training', requests: 'training', reqdash: 'training', actions: 'training', academies: 'data', clients: 'data', groups: 'data', reports: 'data', users: 'admin', usage: 'admin', assistant: 'admin' };
+  var NAVSEC = { events: 'training', requests: 'training', reqdash: 'training', actions: 'training', academies: 'data', clients: 'data', groups: 'data', reports: 'data', deck: 'data', users: 'admin', usage: 'admin', assistant: 'admin' };
   var ICON = {
     dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
     platforms: '<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>',
@@ -223,6 +223,7 @@
     requests: '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 11l1.5 1.5L13 10M9 16h6"/>',
     reqdash: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-5"/><circle cx="12" cy="18" r="1"/>',
     actions: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
+    deck: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 3 2 4-4"/>',
     reports: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/>',
     usage: '<path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/>',
@@ -1433,6 +1434,124 @@
     }).catch(fail(box, ph));
   };
 
+  /* ---------- Presentations: Programs Report generator (setup, preview, export). Engine lives in report.js. */
+  function loadScript(src) { S.scripts = S.scripts || {}; if (S.scripts[src]) return S.scripts[src]; return S.scripts[src] = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { delete S.scripts[src]; no(new Error('Could not load ' + src)); }; document.head.appendChild(s); }); }
+  function loadDeckEngine() { return loadScript('report-assets.js').then(function () { return loadScript('report.js'); }); }
+  PAGES.deck = function (box) {
+    var D = S.deck = S.deck || { step: 'setup', o: { scope: 'all', ay: '', from: '', to: '', programs: ['eLearning', 'Accreditation', 'Enrichment'], lang: 'en', targets: {}, contact: '', client: '', f: { groups: [] }, off: {}, edits: {} } };
+    var o = D.o; try { var tg = JSON.parse(localStorage.getItem('psh.deck.targets') || '{}'); if (!Object.keys(o.targets).length) o.targets = tg; } catch (e) { }
+    var isAr = S.lang === 'ar';
+    box.appendChild(head(t('deck'), 'Build a client-ready Programs Report from the Hub numbers. You preview it before anything is exported.', []));
+    var ph = skeleton(); box.appendChild(ph);
+    var ORD = ['eLearning', 'Accreditation', 'Enrichment'];
+    function getData(ay) { return Promise.all(ORD.map(function (k) { return load('pf:' + k + ':' + (ay || ''), 'platfact', { platform: k, ay: ay || '' }).catch(function () { return null; }); })); }
+    getData(o.ay).then(function (F) { ph.remove(); if (!F.some(Boolean)) throw new Error('No platform data has been loaded into the Hub yet.'); D.F = F; if (!o.ay) { var f0 = F.filter(Boolean)[0]; o.ay = f0.ay; } D.years = (F.filter(Boolean)[0] || {}).years || [o.ay]; if (D.years.indexOf(o.ay) < 0) D.years.unshift(o.ay); show(); }).catch(fail(box, ph));
+    var area = h('div'); box.appendChild(area);
+    function rowsOf(f) { return f ? f.rows.map(function (r) { return { ym: r[1], gid: String(r[2]), role: r[3], certified: r[4], passed: r[5], in_progress: r[6], inactive: r[7], not_started: r[8] }; }) : []; }
+    function groupMap() { var g = {}; D.F.forEach(function (f) { if (f) Object.keys(f.groups).forEach(function (k) { g[k] = f.groups[k]; }); }); return g; }
+    function monthsAll() { var m = {}; D.F.forEach(function (f) { rowsOf(f).forEach(function (r) { m[r.ym] = 1; }); }); return Object.keys(m).sort(); }
+    function show() { if (D.step === 'preview' && D.model) preview(); else setup(); }
+
+    /* ---- step 1: setup */
+    function setup() {
+      D.step = 'setup'; var gm = groupMap(), months = monthsAll(), sups = {}, cts = {}; Object.keys(gm).forEach(function (k) { if (gm[k][2]) sups[gm[k][2]] = 1; if (gm[k][1]) cts[gm[k][1]] = 1; });
+      sups = Object.keys(sups).sort(); cts = Object.keys(cts).sort(); if (!o.from || months.indexOf(o.from) < 0) o.from = months[0] || ''; if (!o.to || months.indexOf(o.to) < 0) o.to = months[months.length - 1] || '';
+      var gopts = Object.keys(gm).map(function (k) { return gm[k][0] + ' (' + k + ')'; }).sort();
+      var scopeSel = h('select', { onchange: function () { o.scope = scopeSel.value; setup(); } }, [['all', 'All my school groups'], ['sup', 'One supervisor'], ['country', 'One country'], ['groups', 'Specific school groups']].map(function (x) { return h('option', { value: x[0], selected: o.scope === x[0] }, x[1]); }));
+      var second = null;
+      if (o.scope === 'sup') second = h('select', { onchange: function () { o.supv = this.value; } }, h('option', { value: '' }, 'Choose a supervisor'), sups.map(function (x) { return h('option', { value: x, selected: o.supv === x }, x); }));
+      if (o.scope === 'country') second = h('select', { onchange: function () { o.country = this.value; } }, h('option', { value: '' }, 'Choose a country'), cts.map(function (x) { return h('option', { value: x, selected: o.country === x }, x); }));
+      if (o.scope === 'groups') { var wrap = h('div'); second = multiSel(o.f.gw = { f: o.f }, 'groups', 'Groups', gopts, 'Choose school groups', function () { }); }
+      var ayS = h('select', { onchange: function () { o.ay = ayS.value; o.from = o.to = ''; ph2(); getData(o.ay).then(function (F) { D.F = F; setup(); }); } }, D.years.map(function (y) { return h('option', { value: y, selected: y === o.ay }, y); }));
+      function ph2() { area.replaceChildren(skeleton()); }
+      function monSel(k) { return h('select', { onchange: function () { o[k] = this.value; } }, months.map(function (m) { return h('option', { value: m, selected: m === o[k] }, monthLabel(m)); })); }
+      var fromS = monSel('from'), toS = monSel('to');
+      function preset(kind) { var last = months[months.length - 1], y = last.slice(0, 4), m = Number(last.slice(5, 7)); if (kind === 'ytd') o.from = months[0]; else if (kind === 'q') { var qs = y + '-' + ('0' + (Math.floor((m - 1) / 3) * 3 + 1)).slice(-2); o.from = months.filter(function (x) { return x >= qs; })[0] || months[0]; } else { o.from = months[Math.max(months.length - 3, 0)]; } o.to = last; setup(); }
+      var prog = ORD.map(function (k) { return h('label', { style: 'display:flex;gap:6px;align-items:center' }, h('input', { type: 'checkbox', checked: o.programs.indexOf(k) >= 0, onchange: function () { o.programs = ORD.filter(function (p) { return p === k ? this.checked : o.programs.indexOf(p) >= 0; }, this); } }), k); });
+      var langs = [['en', 'English'], ['ar', 'العربية (right to left)'], ['both', 'Bilingual (English with Arabic subtitles)']].map(function (x) { return h('label', { style: 'display:flex;gap:6px;align-items:center' }, h('input', { type: 'radio', name: 'dklang', value: x[0], checked: o.lang === x[0], onchange: function () { o.lang = x[0]; } }), x[1]); });
+      var nameIn = h('input', { type: 'text', placeholder: 'Defaults from the scope', value: o.client || '', oninput: function () { o.client = this.value; } });
+      var contactIn = h('input', { type: 'text', placeholder: 'Optional, shown on the closing slide', value: o.contact || '', oninput: function () { o.contact = this.value; } });
+      var tin = ORD.map(function (k) { return h('label', { class: 'ff' }, h('span', {}, k + ' target'), h('input', { type: 'number', min: 0, placeholder: 'Optional', value: o.targets[k] || '', oninput: function () { o.targets[k] = Number(this.value) || 0; try { localStorage.setItem('psh.deck.targets', JSON.stringify(o.targets)); } catch (e) { } } })); });
+      var err = h('p', { class: 'sub', style: 'color:var(--bad);margin:8px 0 0' });
+      var go = h('button', { class: 'btn p', onclick: function () { go.disabled = true; err.textContent = ''; build().then(function () { D.step = 'preview'; preview(); }).catch(function (e) { err.textContent = e.message; }).then(function () { go.disabled = false; }); } }, 'Preview report');
+      var asOf = (D.F.filter(Boolean)[0] || {}).aggTo || '';
+      area.replaceChildren(h('div', { class: 'card' }, h('h3', {}, 'Report setup'), h('p', { class: 'sub' }, 'You will see every slide before anything is exported.' + (asOf ? ' Data as of ' + asOf + '.' : '')),
+        h('div', { class: 'fgrid' }, h('label', { class: 'ff' }, h('span', {}, 'Scope'), scopeSel), second ? h('label', { class: 'ff' }, h('span', {}, o.scope === 'groups' ? 'School groups' : o.scope === 'sup' ? 'Supervisor' : 'Country'), second) : null, h('label', { class: 'ff' }, h('span', {}, 'Report for (name on the cover)'), nameIn), h('label', { class: 'ff' }, h('span', {}, 'Academic year'), ayS), h('label', { class: 'ff' }, h('span', {}, 'From month'), fromS), h('label', { class: 'ff' }, h('span', {}, 'To month'), toS)),
+        h('div', { style: 'display:flex;gap:8px;margin:-4px 0 14px;flex-wrap:wrap;align-items:center' }, h('span', { class: 'sub', style: 'margin:0' }, 'Quick period:'), h('button', { class: 'btn', onclick: function () { preset('ytd'); } }, 'Year to date'), h('button', { class: 'btn', onclick: function () { preset('q'); } }, 'Current quarter'), h('button', { class: 'btn', onclick: function () { preset('3'); } }, 'Last 3 months')),
+        h('div', { class: 'fgrid' }, h('div', { class: 'ff' }, h('span', {}, 'Programs'), prog), h('div', { class: 'ff' }, h('span', {}, 'Language'), langs), h('label', { class: 'ff' }, h('span', {}, 'Contact line'), contactIn)),
+        h('h3', { style: 'margin:6px 0 4px' }, 'Enrollment targets (optional)'), h('p', { class: 'sub' }, 'Targets are not stored per group yet. Enter them to add target slides, or leave blank to skip them.'), h('div', { class: 'fgrid' }, tin),
+        h('div', { style: 'display:flex;gap:10px;align-items:center' }, go, h('span', { class: 'sub', style: 'margin:0' }, 'The report only includes school groups you can already see in the Hub.')), err));
+    }
+
+    /* ---- gather data for the chosen scope */
+    function scopeInfo() {
+      var gm = groupMap(), ids = Object.keys(gm), pick = null, name = '', certF = [{}];
+      if (o.scope === 'sup') { if (!o.supv) throw new Error('Choose a supervisor.'); pick = ids.filter(function (k) { return gm[k][2] === o.supv; }); name = o.supv; certF = [{ supervisor: [o.supv] }]; }
+      else if (o.scope === 'country') { if (!o.country) throw new Error('Choose a country.'); pick = ids.filter(function (k) { return gm[k][1] === o.country; }); name = o.country; certF = [{ country: [o.country] }]; }
+      else if (o.scope === 'groups') { var sel = (o.f.groups || []).map(function (x) { return (x.match(/\((\d+)\)\s*$/) || [])[1]; }).filter(Boolean); if (!sel.length) throw new Error('Choose at least one school group.'); pick = sel; name = sel.length === 1 ? gm[sel[0]][0] : sel.length + ' school groups'; certF = sel.length <= 10 ? sel.map(function (g) { return { group: g }; }) : null; }
+      else { name = o.lang === 'ar' ? 'جميع مجموعات المدارس' : 'All school groups'; }
+      var gids = null; if (pick) { gids = {}; pick.forEach(function (g) { gids[g] = 1; }); }
+      return { gids: gids, name: name, certF: certF, gm: gm };
+    }
+    function build() {
+      if (!o.programs.length) return Promise.reject(new Error('Choose at least one program.'));
+      if (o.from > o.to) return Promise.reject(new Error('The From month is after the To month.'));
+      var sc; try { sc = scopeInfo(); } catch (e) { return Promise.reject(e); }
+      return loadDeckEngine().then(function () {
+        var data = { platforms: {}, groupNames: sc.gm, asOf: (D.F.filter(Boolean)[0] || {}).aggTo || '', sample: !!MOCK, certs: null };
+        ORD.forEach(function (k, i) { data.platforms[k] = { rows: rowsOf(D.F[i]) }; });
+        var certP = o.programs.indexOf('Accreditation') >= 0 && sc.certF ? Promise.all(sc.certF.map(function (f) { return api('certs', { filter: f, per: 10, page: 1 }).then(function (r) { return r.summary; }).catch(function () { return null; }); })) : Promise.resolve([]);
+        return certP.then(function (list) {
+          var agg = { total: 0, valid: 0, byPath: {} }, any = false; list.forEach(function (s) { if (!s || !s.byPath) return; any = true; Object.keys(s.byPath).forEach(function (p) { var b = agg.byPath[p] = agg.byPath[p] || { total: 0, valid: 0, expired: 0 }; b.total += Number(s.byPath[p].total) || 0; b.valid += Number(s.byPath[p].valid) || 0; b.expired += Number(s.byPath[p].expired) || 0; agg.total += Number(s.byPath[p].total) || 0; agg.valid += Number(s.byPath[p].valid) || 0; }); });
+          data.certs = any ? agg : null; D.data = data; D.scope = sc; D.prog = {}; remodel(); if (!D.model.progs.length) throw new Error('No enrollments were found for this scope and period. Try a wider period or another scope.');
+        });
+      });
+    }
+    function remodel() {
+      var sc = D.scope, ed = o.edits || {};
+      var opts = { lang: o.lang, client: o.client || (o.scope === 'all' ? (o.lang === 'ar' ? 'جميع مجموعات المدارس' : 'All school groups') : sc.name), ay: o.ay, from: o.from, to: o.to, programs: ORD.filter(function (k) { return o.programs.indexOf(k) >= 0; }), targets: o.targets, gids: sc.gids, contact: o.contact };
+      var m = PSReport.build(D.data, opts); // default next steps, then apply edits for the main language
+      m.next.forEach(function (a, i) { var e = ed[a.k]; if (e) { var L = o.lang === 'ar' ? 'ar' : 'en'; if (e.title != null) a.title = Object.assign({}, a.title, (function (x) { x[L] = e.title; return x; })({})); if (e.text != null) a.text = Object.assign({}, a.text, (function (x) { x[L] = e.text; return x; })({})); if (e.when != null) a.when = e.when; } });
+      opts.next = m.next; D.model = PSReport.build(D.data, opts); D.opts = opts;
+    }
+
+    /* ---- step 2: preview */
+    function preview() {
+      D.step = 'preview'; var m = D.model, lang = o.lang, off = o.off;
+      function included() { var no = 0; return m.slides.map(function (s, i) { return { s: s, i: i, on: !off[s.id] }; }).filter(function (x) { return x.on; }); }
+      var list = h('div', { class: 'dklist' }), stage = h('div', { class: 'dkstage' }), count = h('b', {});
+      function renderList() {
+        list.replaceChildren.apply(list, m.slides.map(function (s, i) { return h('label', { class: 'dkitem' + (off[s.id] ? ' off' : ''), title: 'Include this slide' }, h('input', { type: 'checkbox', checked: !off[s.id], onchange: function () { off[s.id] = !this.checked; paintStage(); renderList(); } }), h('span', { onclick: function (e) { e.preventDefault(); var el = document.getElementById('dks-' + s.id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, (i + 1) + '. ' + (lang === 'ar' ? s.name.ar : s.name.en))); }));
+        count.textContent = included().length + ' of ' + m.slides.length;
+      }
+      function fit() { var w = stage.clientWidth || 900, sc = Math.min(1, w / 1280); stage.querySelectorAll('.dkwrap').forEach(function (wr) { wr.style.height = (720 * sc) + 'px'; wr.firstChild.style.transform = 'scale(' + sc + ')'; }); }
+      function paintStage() {
+        var no = 0; stage.replaceChildren.apply(stage, included().map(function (x) { no++; var el = PSReport.slideEl(m, lang, x.i, no); el.style.transformOrigin = 'top left'; var wr = h('div', { class: 'dkwrap', id: 'dks-' + x.s.id }, el); return wr; })); fit(); count.textContent = included().length + ' of ' + m.slides.length;
+      }
+      window.addEventListener('resize', fit);
+      var langS = h('select', { onchange: function () { o.lang = this.value; remodel(); m = D.model; lang = o.lang; renderList(); paintStage(); } }, [['en', 'English'], ['ar', 'Arabic (RTL)'], ['both', 'Bilingual']].map(function (x) { return h('option', { value: x[0], selected: o.lang === x[0] }, x[1]); }));
+      var nameIn = h('input', { type: 'text', value: o.client || (o.scope === 'all' ? (o.lang === 'ar' ? 'جميع مجموعات المدارس' : 'All school groups') : D.scope.name), oninput: function () { o.client = this.value; clearTimeout(nameIn._t); nameIn._t = setTimeout(function () { remodel(); m = D.model; paintStage(); }, 300); } });
+      function track2(f) { api('track', { page: 'deck:' + f + ':' + o.scope + ':' + o.programs.join('+') + ':' + o.lang }).catch(function () { }); }
+      var pp = h('button', { class: 'btn p', onclick: function () { pp.disabled = true; pp.textContent = 'Creating...'; var inc = {}; m.slides.forEach(function (s) { inc[s.id] = !off[s.id]; }); loadScript('vendor/pptxgen.bundle.js').then(function () { return PSReport.toPptx(m, lang, inc, 'Programs Report - ' + (o.client || D.scope.name).replace(/[\\/:*?"<>|]/g, '') + ' - ' + o.ay + '.pptx'); }).then(function () { toast('PowerPoint file created'); track2('pptx'); }).catch(function (e) { toast(e.message, true); }).then(function () { pp.disabled = false; pp.textContent = 'Download PowerPoint'; }); } }, 'Download PowerPoint');
+      var pdf = h('button', { class: 'btn p', onclick: function () { printDeck(); track2('pdf'); } }, 'Download PDF');
+      function printDeck() {
+        var host = h('div', { id: 'dk-print' }), no = 0; included().forEach(function (x) { no++; host.appendChild(h('div', { class: 'dk-page' }, PSReport.slideEl(m, lang, x.i, no))); });
+        var st = h('style', { id: 'dk-print-style' }, '@page{size:13.333in 7.5in;margin:0}'); document.head.appendChild(st); document.body.appendChild(host); document.body.classList.add('dk-printing');
+        function done() { document.body.classList.remove('dk-printing'); host.remove(); st.remove(); window.removeEventListener('afterprint', done); } window.addEventListener('afterprint', done);
+        setTimeout(function () { window.print(); }, 100); toast('In the print window choose "Save as PDF" as the destination');
+      }
+      var nx = h('div', { class: 'card', style: 'margin-top:14px' }, h('h3', {}, 'Next steps slide'), h('p', { class: 'sub' }, 'Suggested from the numbers. Edit the wording for the language you are previewing.'), m.next.slice(0, 3).map(function (a) {
+        var L = lang === 'ar' ? 'ar' : 'en', ed = o.edits[a.k] = o.edits[a.k] || {};
+        function field(lbl, key, val) { return h('label', { class: 'ff' }, h('span', {}, a.k + ': ' + lbl), h('input', { type: 'text', value: val || '', oninput: function () { ed[key] = this.value; clearTimeout(this._t); this._t = setTimeout(function () { remodel(); m = D.model; paintStage(); }, 400); } })); }
+        return h('div', { class: 'fgrid' }, field('action', 'title', a.title[L]), field('details', 'text', a.text[L]), field('when (optional)', 'when', a.when));
+      }));
+      var skip = m.skipped.length ? h('p', { class: 'sub', style: 'color:var(--warn)' }, 'No enrollments in this scope and period for: ' + m.skipped.join(', ') + '. Those sections are left out.') : null;
+      area.replaceChildren(h('div', { class: 'card', style: 'margin-bottom:14px' }, h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end' }, h('button', { class: 'btn', onclick: function () { window.removeEventListener('resize', fit); D.step = 'setup'; setup(); } }, 'Back to setup'), h('label', { class: 'ff' }, h('span', {}, 'Report for'), nameIn), h('label', { class: 'ff' }, h('span', {}, 'Language'), langS), h('span', { style: 'flex:1' }), h('span', { class: 'sub', style: 'margin:0' }, 'Slides included: ', count), pp, pdf), skip, h('p', { class: 'sub', style: 'margin:8px 0 0' }, 'Untick a slide on the left to leave it out. What you see here is what both files contain. For the PDF, choose "Save as PDF" in the print window and keep margins at none.')),
+        h('div', { class: 'dkgrid' }, list, h('div', {}, stage, nx)));
+      renderList(); paintStage(); setTimeout(fit, 0);
+    }
+  };
+
   PAGES.users = function (box) {
     if (lvl() < 80) { box.appendChild(h('div', { class: 'empty' }, 'Not allowed for your role')); return; }
     box.appendChild(head(t('users'), 'Roles: Super Admin, Admin, Manager, PS Supervisor', [h('button', { class: 'btn p', onclick: function () { userForm(); } }, '+ Add user'), h('button', { class: 'btn', onclick: function () { api('runPipeline').then(function (r) { toast('Data refreshed: ' + r.certificates + ' certificates'); S.cache = {}; S.memo = {}; }).catch(function (e) { toast(e.message, true); }); } }, 'Refresh data')]));
@@ -1939,6 +2058,10 @@
       deleteRequest: function () { S.mockReq = D.requests().filter(function (r) { return r.id !== p.id; }); return true; },
       setRequestStatus: function () { D.requests().forEach(function (r) { if (r.id === p.id) r.status = p.status; }); return true; },
       actions: function () { return S.mockAct = S.mockAct || [{ id: 'A001', title: 'Follow up on training request', assignee: 'demo', status: 'Open', dueDate: '2026-11-01' }]; }, saveAction: function () { D.actions().push(Object.assign({ id: 'A00' + (D.actions().length + 1) }, p.record)); return true; },
+      platfact: function () { var plat = p.platform || 'Accreditation', base = { eLearning: [150, 230, 700, 880, 860, 700], Accreditation: [420, 560, 1300, 1750, 1700, 1420], Enrichment: [70, 90, 350, 470, 460, 370] }[plat] || [100, 100, 100, 100, 100, 100], gids = ['1001', '1002', '1003', '1004'], rows = [], mons = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'], sh = [0.4, 0.28, 0.18, 0.14], roles = ['Teacher', 'Admin', 'School leader'], rs = [0.6, 0.25, 0.15];
+        mons.forEach(function (m, mi) { gids.forEach(function (g, gi) { roles.forEach(function (r, ri) { var tot = Math.round(base[mi] * sh[gi] * rs[ri]), c = Math.round(tot * 0.26), ps = Math.round(tot * 0.08), ip = Math.round(tot * 0.38), ia = Math.round(tot * 0.07); rows.push(['2026-27', m, g, r, c, ps, ip, ia, Math.max(tot - c - ps - ip - ia, 0)]); }); }); });
+        var groups = {}; [['1001', 'Al Noor Schools', 'Saudi Arabia', sup[0]], ['1002', 'Future Academy', 'Egypt', sup[1]], ['1003', 'Bright Minds', 'Kuwait', sup[0]], ['1004', 'Horizon Group', 'UAE', sup[2]]].forEach(function (g) { groups[g[0]] = [g[1], g[2], g[3]]; });
+        return { platform: plat, ay: '2026-27', years: ['2026-27'], rows: rows, groups: groups, aggTo: '2026-12-13' }; },
       track: function () { return true; },
       feedbackMine: function () { return { lastAt: '' }; }, submitFeedback: function () { return { ok: true }; },
       feedbackSummary: function () { return { count: 12, avg: 4.4, byRating: { 1: 0, 2: 1, 3: 1, 4: 4, 5: 6 }, byMonth: [{ month: '2026-12', count: 12, avg: 4.4 }], recent: [{ id: 'F0001', at: '2026-12-09T10:00:00Z', user: 'Demo', role: 'Supervisor', rating: 5, comment: 'Easy to use', page: 'requests' }] }; },
