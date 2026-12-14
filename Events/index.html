@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><!-- Vercel Web Analytics --><script defer src="/_vercel/insights/script.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Events Dashboard | Classera AY26-27</title>
+<title>Programs Dashboard | Classera AY26-27</title>
 <meta name="description" content="AY26-27 Classera programs events dashboard, live from the events tracker.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%230E3350'/%3E%3Crect x='14' y='14' width='16' height='16' rx='3' fill='%232FA9BC'/%3E%3Crect x='34' y='14' width='16' height='16' rx='3' fill='%23D68A21'/%3E%3Crect x='14' y='34' width='16' height='16' rx='3' fill='%236E90E0'/%3E%3Crect x='34' y='34' width='16' height='16' rx='3' fill='%234CC38A'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -239,6 +239,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
 .pk-m.na b{color:var(--muted)}
 .pk-row.pk-flex{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .pk-note{color:var(--muted);font-size:12px;margin:10px 2px 0}
+.pw-pill{display:inline-block;border:1px solid var(--line);background:var(--surface-2);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.pw-total{border-color:var(--accent)}
+.pw-total .pk-ring b{font-size:22px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:640px){.hrow{grid-template-columns:minmax(90px,120px) 1fr auto}.cd b{font-size:16px}}
@@ -265,7 +268,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
     </div>
     <div class="title-block">
       <div class="eyebrow">AY26-27 Classera Programs</div>
-      <h1>Events Dashboard</h1>
+      <h1>Programs Dashboard</h1>
       <p id="period">Every program event across the academic year: what is coming next, how the plan is progressing, and how events perform.</p>
       <div class="src" id="src"><i></i><span>Loading events tracker...</span></div>
     </div>
@@ -302,8 +305,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
       <div class="kpis" id="kpis"></div>
     </section>
 
+    <section aria-labelledby="h-pw">
+      <div class="sec-h"><h2 id="h-pw">Programs KPIs</h2><p id="pw-asof">Share of each program's KPI weight achieved</p></div>
+      <div class="pkgrid" id="pwgrid"></div>
+      <p class="pk-note" id="pw-note"></p>
+    </section>
+
     <section aria-labelledby="h-pk">
-      <div class="sec-h"><h2 id="h-pk">Program KPIs</h2><p id="pk-asof">eLearning (teachers), Enrichment (students) and Accreditation (educators)</p></div>
+      <div class="sec-h"><h2 id="h-pk">Program KPIs Breakdown</h2><p id="pk-asof">eLearning (teachers), Enrichment (students) and Accreditation (educators)</p></div>
       <div class="pkgrid" id="pkgrid"></div>
       <p class="pk-note" id="pk-note"></p>
     </section>
@@ -687,12 +696,48 @@ function loadPK(){
       program:clean(col(r,'program')),audience:clean(col(r,'audience')),pop:pkNum(col(r,'population')),tpct:pkFrac(col(r,'targetpercent'))||pkFrac(col(r,'target')),
       enr:pkNum(col(r,'enrollments')),basis:clean(col(r,'enrollmentbasis')),total:pkNum(col(r,'totalenrollments')),prog:pkNum(col(r,'progressing')),
       newEnr:pkNum(col(r,'newenrollmentsinperiod')),cert:pkNum(col(r,'certified')),last:pkNum(col(r,'lastweekenrollments')),week:clean(col(r,'weeklabel')),
-      uniq:pkNum(col(r,'uniqueusers')),avg:pkNum(col(r,'progressaverage')),sat:pkFrac(col(r,'satisfaction')),satT:pkFrac(col(r,'satisfactiontarget')),ren:pkFrac(col(r,'renewal')),renT:pkFrac(col(r,'renewaltarget')),asof:clean(col(r,'asof'))} });
+      uniq:pkNum(col(r,'uniqueusers')),avg:pkNum(col(r,'progressaverage')),sat:pkFrac(col(r,'satisfaction')),satT:pkFrac(col(r,'satisfactiontarget')),ren:pkFrac(col(r,'renewal')),renT:pkFrac(col(r,'renewaltarget')),asof:clean(col(r,'asof')),w:pkFrac(col(r,'kpiweight'))} });
     if(!out.length) throw 0; PK=out; PK_SRC='sheet';
   }).catch(function(){ PK=PK_DEFAULT; PK_SRC='built-in'; });
 }
+/* ---------- Programs KPIs: each program's result as a share of its KPI weight ----------
+   Weight comes from the optional column "KPI Weight" of the KPIs tab (5% or 0.05 both work). If the column is missing, the agreed defaults are used:
+   Accreditation 5%, Enrichment 2%. A program with no weight is left out of the total and named in the note.
+   Weighted result = achievement x weight. Achievement = enrollments / target (eLearning, Enrichment) or the team accreditation KPI (Accreditation), capped at 100%. */
+var PW_DEFAULT={accreditation:.05,enrichment:.02};
+function pkWeight(k){ if(k.w!=null) return k.w; var d=PW_DEFAULT[String(k.program||'').toLowerCase()]; return d==null?null:d }
+function pkAchieve(k){
+  if(ACC && /accredit/i.test(k.program)) return Math.max(0,Math.min(1,ACC.achievement||0));
+  var tp=k.tpct==null?.4:k.tpct, tg=k.pop!=null?Math.round(k.pop*tp):null;
+  if(!tg||k.enr==null) return null; return Math.max(0,Math.min(1,k.enr/tg));
+}
+function programsKpis(){
+  var box=$('pwgrid'); if(!box||!PK) return; box.innerHTML='';
+  var pc=function(x,d){ return x==null?'—':(x*100).toFixed(d).replace(/\.?0+$/,'')+'%' };
+  var rows=PK.map(function(k){ var w=pkWeight(k), a=pkAchieve(k); return {k:k,w:w,a:a,e:(w!=null&&a!=null)?a*w:null} });
+  var used=rows.filter(function(r){ return r.w!=null&&r.e!=null }), missing=rows.filter(function(r){ return r.w==null }), noData=rows.filter(function(r){ return r.w!=null&&r.e==null });
+  var W=used.reduce(function(t,r){return t+r.w},0), E=used.reduce(function(t,r){return t+r.e},0), tot=W?E/W:null;
+  var mk=function(cls,title,sub,ring,cells,bar,foot){
+    var d=document.createElement('div'); d.className='card pk'+(cls?' '+cls:'');
+    d.innerHTML='<div class="pk-h"><h3></h3><span class="pw-pill"></span></div>'
+      +'<div class="pk-top"><div class="pk-ring" style="--v:'+(ring==null?0:ring*100)+'"><b></b></div><div class="pk-stats"></div></div>'
+      +'<div class="pk-bar" aria-hidden="true"><i style="width:'+(bar==null?0:bar*100)+'%"></i></div><p class="pk-note" style="margin:0"></p>';
+    d.querySelector('h3').textContent=title; d.querySelector('.pw-pill').textContent=sub; d.querySelector('.pk-ring b').textContent=ring==null?'—':pc(ring,0);
+    var st=d.querySelector('.pk-stats'); cells.forEach(function(c){ var x=document.createElement('div'); x.innerHTML='<small></small><b></b>'; x.querySelector('small').textContent=c[0]; x.querySelector('b').textContent=c[1]; st.appendChild(x) });
+    d.querySelector('.pk-note').textContent=foot; box.appendChild(d);
+  };
+  if(used.length) mk('pw-total','All weighted programs','Weight '+pc(W,2),tot,[['Total KPI weight',pc(W,2)],['Weighted result',pc(E,2)],['Left to earn',pc(W-E,2)],['Programs counted',used.length+' of '+rows.length]],tot,'Weighted result ÷ total weight. This is the share of the KPI weight the programs have earned so far.');
+  rows.forEach(function(r){
+    if(r.w==null) return; var k=r.k;
+    mk('',k.program+(k.audience?' · '+k.audience:''),'KPI weight '+pc(r.w,2),r.a,[['KPI weight',pc(r.w,2)],['Achievement',pc(r.a,1)],['Weighted result',r.e==null?'—':pc(r.e,2)],['Left to earn',r.e==null?'—':pc(r.w-r.e,2)]],r.a,
+      r.a==null?'No achievement figure yet.':'Achievement '+pc(r.a,1)+' × weight '+pc(r.w,2)+' = '+pc(r.e,2)+' of '+pc(r.w,2)+'.');
+  });
+  var parts=[]; if(missing.length) parts.push(missing.map(function(r){return r.k.program}).join(' and ')+' ha'+(missing.length>1?'ve':'s')+' no KPI weight yet, so '+(missing.length>1?'they are':'it is')+' not counted. Add it in the KPI Weight column of the KPIs tab.');
+  if(noData.length) parts.push(noData.map(function(r){return r.k.program}).join(' and ')+' ha'+(noData.length>1?'ve':'s')+' a weight but no achievement figure yet.');
+  $('pw-note').textContent='Weighted result = achievement × KPI weight, with achievement capped at 100%. Weights come from the KPI Weight column of the KPIs tab (defaults: Accreditation 5%, Enrichment 2%). '+parts.join(' ');
+}
 function programKpis(){
-  var box=$('pkgrid'); if(!box||!PK) return; box.innerHTML='';
+  var box=$('pkgrid'); if(!box||!PK) return; box.innerHTML=''; programsKpis();
   var f1=function(n){ return n==null?'—':Number(n).toLocaleString('en-US') }, p1=function(x,d){ return x==null?'—':(x*100).toFixed(d==null?1:d).replace(/\.0$/,'')+'%' };
   PK.forEach(function(k){
     var tpct=k.tpct==null?.4:k.tpct, target=k.pop!=null?Math.round(k.pop*tpct):null;
