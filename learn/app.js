@@ -1507,7 +1507,7 @@
   };
 
   /* ---------- Presentations: Programs Report generator (setup, preview, export). Engine lives in report.js. */
-  function loadScript(src) { S.scripts = S.scripts || {}; if (S.scripts[src]) return S.scripts[src]; return S.scripts[src] = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { delete S.scripts[src]; no(new Error('Could not load ' + src)); }; document.head.appendChild(s); }); }
+  function loadScript(src) { S.scripts = S.scripts || {}; if (S.scripts[src]) return S.scripts[src]; return S.scripts[src] = new Promise(function (ok, no) { function tag() { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { delete S.scripts[src]; no(new Error('Could not load ' + src)); }; document.head.appendChild(s); } if (!window.fetch) return tag(); fetch(src, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) { var s = document.createElement('script'); s.textContent = t + '\n//# sourceURL=' + src; document.head.appendChild(s); ok(); }).catch(tag); }); }
   function loadDeckEngine() { return loadScript('report-assets.js').then(function () { return loadScript('report.js'); }); }
   PAGES.deck = function (box) {
     var D = S.deck = S.deck || { step: 'setup', o: { scope: 'all', ay: '', from: '', to: '', programs: ['eLearning', 'Accreditation', 'Enrichment'], lang: 'en', targets: {}, pct: { eLearning: 0, Accreditation: 5, Enrichment: 2 }, contact: '', client: '', f: { groups: [] }, off: {}, edits: {} } };

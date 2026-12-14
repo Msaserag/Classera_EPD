@@ -14,14 +14,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap"></noscript>
-  <link rel="stylesheet" href="styles.css">
+  <style id="psh-css-fallback"></style>
 </head>
 <body>
   <div id="app"><p style="font-family:Arial,sans-serif;padding:24px;color:#6b7794">Loading PS Training HUB...</p></div>
   <div id="toasts"></div>
-  <script src="config.js"></script>
-  <script src="app.js"></script>
-  <script src="hub-assistant.js" charset="utf-8"></script>
+  <script>
+  // Always load the newest app files. The browser asks the server "has this changed?" (a small 304 reply when it has not), so a new release shows for everyone straight away and a hard refresh is no longer needed.
+  (function () {
+    function get(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); }); }
+    function plain() { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'styles.css'; document.head.appendChild(l); ['config.js', 'app.js', 'hub-assistant.js'].reduce(function (p, f) { return p.then(function () { return new Promise(function (ok) { var s = document.createElement('script'); s.src = f; s.onload = s.onerror = ok; document.body.appendChild(s); }); }); }, Promise.resolve()); }
+    if (!window.fetch) return plain();
+    Promise.all(['styles.css', 'config.js', 'app.js', 'hub-assistant.js'].map(get)).then(function (t) {
+      document.getElementById('psh-css-fallback').textContent = t[0];
+      [1, 2, 3].forEach(function (i) { var s = document.createElement('script'); s.textContent = t[i] + '\n//# sourceURL=' + ['', 'config.js', 'app.js', 'hub-assistant.js'][i]; document.body.appendChild(s); });
+    }).catch(plain);
+  })();
+  </script>
   <noscript>PS Training HUB needs JavaScript enabled.</noscript>
 </body>
 </html>
