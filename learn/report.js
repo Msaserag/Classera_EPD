@@ -125,7 +125,7 @@
       var roles = {}; rows.forEach(function (r) { (roles[r.role] = roles[r.role] || []).push(r); });
       var rl = Object.keys(roles).map(function (k2) { var s = sumSt(roles[k2]); s.role = k2; return s; }).sort(function (a, b) { return b.n - a.n; });
       var gs = {}; rows.forEach(function (r) { gs[r.gid] = (gs[r.gid] || 0) + sumSt([r]).n; });
-      P[k] = { k: k, st: st, months: months, mv: mv, peak: peak, roles: rl, groups: gs, target: Number((o.targets || {})[k]) || 0 };
+      P[k] = { k: k, st: st, months: months, mv: mv, peak: peak, roles: rl, groups: gs, target: Number((o.targets || {})[k]) || 0, base: (o.base || {})[k] || null };
     });
     return P;
   }
@@ -192,6 +192,7 @@
         c.rect(MX, 2.55, 1.0, 0.1, { fill: dk }); c.text(c.t(T('Program ' + (idx + 1) + ' of ' + progs.length, 'البرنامج ' + (idx + 1) + ' من ' + progs.length)), MX, 2.8, 6, 0.35, { size: 14, color: COL.DIM });
         c.text(c.t(ptitle), MX, 3.15, 8, 1.0, { size: 54, bold: true, color: 'FFFFFF', valign: 'middle' }); if (c.lang === 'both') c.text(pr.ar, MX, 4.05, 8, 0.5, { size: 22, color: COL.CYAN });
         c.text(c.t(pr.line), MX, c.lang === 'both' ? 4.6 : 4.2, 7.6, 0.5, { size: 18, color: COL.PALE });
+        if (r.base && r.base.n > 0) c.text(c.t(T('Based on ' + n0(r.base.n) + ' ' + r.base.en + ' in these schools (Client data)', 'بناء على ' + n0(r.base.n) + ' ' + r.base.ar + ' في هذه المدارس (بيانات العملاء)')), MX, c.lang === 'both' ? 4.95 : 4.65, 9, 0.35, { size: 13, color: COL.DIM });
         var st3 = r.target > 0 ? [[n0(s.n), T('Enrolled', 'المسجلون')], [n0(r.target), T('Target', 'المستهدف')], [pc(s.n, r.target) + '%', T('Achieved', 'المتحقق')]] : [[n0(s.n), T('Enrolled', 'المسجلون')], [n0(s.done), T('Completed', 'المكتملون')], [rt + '%', T('Completion rate', 'نسبة الإكمال')]];
         st3.forEach(function (a, i) { c.text(a[0], MX + i * 2.5, 5.3, 2.3, 0.6, { size: 32, bold: true, color: dk }); c.text(c.t(a[1]), MX + i * 2.5, 5.9, 2.3, 0.3, { size: 13, color: COL.PALE }); }); } });
       var peakM = mlabel(r.months[r.peak], 'en'), peakMa = mlabel(r.months[r.peak], 'ar');
@@ -200,7 +201,9 @@
         c.bars(MX, 1.85, 8.1, 4.7, { labels: r.months.map(function (m) { return mlabel(m, c.lang === 'ar' ? 'ar' : 'en'); }), values: r.mv, color: pr.color, title: c.t(T('Enrollments by month', 'التسجيلات حسب الشهر')), name: pr.en });
         card(c, 9.0, 1.85, 3.73, 4.7); c.oval(9.25, 2.1, 0.22, 0.22, { fill: pr.color }); c.text(c.t(T(pr.en + ' summary', 'ملخص ' + pr.ar)), 9.6, 2.03, 3.0, 0.35, { size: 15, bold: true, color: COL.INK, valign: 'middle' });
         var rows = [[n0(s.n), T('enrolled', 'مسجل')], [n0(s.done), T('completed (' + rt + '%)', 'مكتمل (' + rt + '%)')], r.target > 0 ? (r.target > s.n ? [n0(r.target - s.n), T('to reach the target of ' + n0(r.target), 'للوصول إلى المستهدف ' + n0(r.target))] : [n0(s.n - r.target), T('above the target of ' + n0(r.target), 'فوق المستهدف ' + n0(r.target))]) : [n0(r.mv[r.peak]), T('in the peak month (' + peakM + ')', 'في شهر الذروة (' + peakMa + ')')]];
-        rows.forEach(function (a, i) { var y = 2.65 + i * 1.2; c.text(a[0], 9.25, y, 3.3, 0.6, { size: 30, bold: true, color: COL.INK }); c.text(c.t(a[1]), 9.25, y + 0.6, 3.3, 0.45, { size: 13, color: COL.MUTE, valign: 'top' }); }); } });
+        if (r.base && r.base.n > 0) rows.push([pc(s.n, r.base.n) + '%', T('of the ' + n0(r.base.n) + ' ' + r.base.en + ' in these schools', 'من ' + n0(r.base.n) + ' ' + r.base.ar + ' في هذه المدارس')]);
+        var gap = rows.length > 3 ? 0.98 : 1.2, y0 = rows.length > 3 ? 2.5 : 2.65;
+        rows.forEach(function (a, i) { var y = y0 + i * gap; c.text(a[0], 9.25, y, 3.3, 0.6, { size: 30, bold: true, color: COL.INK }); c.text(c.t(a[1]), 9.25, y + 0.6, 3.3, 0.45, { size: 13, color: COL.MUTE, valign: 'top' }); }); } });
       slides.push({ id: 'sta-' + k, name: T(pr.en + ': status of enrollments', pr.ar + ': حالة التسجيلات'), section: k, draw: function (c, no) {
         var q = s.not_started;
         frame(c, T(rt + '% of ' + pr.en + ' enrollments are completed, and ' + n0(q) + ' have not started', rt + '% من تسجيلات ' + pr.ar + ' مكتملة، و' + n0(q) + ' لم يبدأوا'), no);

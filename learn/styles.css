@@ -477,3 +477,10 @@ body.is-busy{cursor:progress}
   #dk-print .dk-page{width:13.333in;height:7.5in;overflow:hidden;page-break-after:always;break-after:page}
   #dk-print .dk-slide{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* v3.24 Client data */
+.cpin{width:86px;padding:4px 6px;text-align:end;border:1px solid var(--line);border-radius:6px;background:var(--input);font:inherit;font-variant-numeric:tabular-nums}
+.cpin.dirty{border-color:#F2A900;background:#FFF7E0;color:#1a1a1a}
+.cpin:focus-visible{outline:2px solid #22A7D0;outline-offset:1px}
+.edtag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;background:#FFF3CC;color:#7a5600;border:1px solid #F2A900}
+.cpall{font-weight:600}
