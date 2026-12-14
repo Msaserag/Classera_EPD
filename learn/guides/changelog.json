@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261214-1829-641d9c3",
+   "at": "2026-12-14T16:29:15.636Z",
+   "sha": "641d9c3",
+   "title": "Long-open tabs: new-release banner and automatic reload after 6 hours when hidden",
+   "files": [
+    {
+     "src": "shots/20261214-1829-641d9c3/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261214-1829-641d9c3/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261214-1829-641d9c3/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261214-1829-641d9c3/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261214-1829-641d9c3/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261214-1817-de58319",
    "at": "2026-12-14T16:17:49.471Z",
    "sha": "de58319",
@@ -822,43 +865,7 @@
    "at": "2026-12-10T11:35:50.052Z",
    "sha": "620f90f",
    "title": "Faster start (works best with backend v3.12)",
-   "files": [
-    {
-     "src": "shots/20261210-1335-620f90f/01-requests.jpg",
-     "caption": {
-      "en": "Training Requests page",
-      "ar": "صفحة طلبات التدريب"
-     }
-    },
-    {
-     "src": "shots/20261210-1335-620f90f/02-new-request.jpg",
-     "caption": {
-      "en": "New request form",
-      "ar": "نموذج طلب جديد"
-     }
-    },
-    {
-     "src": "shots/20261210-1335-620f90f/03-request-detail.jpg",
-     "caption": {
-      "en": "Request details and session record",
-      "ar": "تفاصيل الطلب وسجل الجلسة"
-     }
-    },
-    {
-     "src": "shots/20261210-1335-620f90f/04-trainer-checklist.jpg",
-     "caption": {
-      "en": "Trainer checklist",
-      "ar": "قائمة مراجعة المدرب"
-     }
-    },
-    {
-     "src": "shots/20261210-1335-620f90f/05-guide.jpg",
-     "caption": {
-      "en": "Guide page",
-      "ar": "صفحة الدليل"
-     }
-    }
-   ]
+   "files": []
   },
   {
    "id": "20261210-1247-e9f7ffb",
