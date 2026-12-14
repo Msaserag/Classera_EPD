@@ -3,7 +3,7 @@ window.PSHUB = {
   API_URL: "https://script.google.com/macros/s/AKfycbwCPSchIIYFNnsx6jLoQY6XFymDQPgh6z_T3IHxCIOHihUfrKavtBSrhbvqx5O86K2h/exec",
   // Sidebar tabs to hide from the team while you finish them. Names: dashboard, academies (shown as "Platforms"), clients, requests, actions, reports, users, settings.
   // A Super Admin still sees them with a dashed outline. Example: HIDE_TABS: ["reports", "actions"]
-  HIDE_TABS: ["clients", "actions"],
+  HIDE_TABS: ["actions"],
   // Links shown on the Training Requests page. Leave ATTENDANCE_URL empty to show "coming soon".
   SURVEY_URL: "https://forms.cloud.microsoft/r/K6zsTZMCJt",
   ATTENDANCE_URL: "https://forms.cloud.microsoft/r/3127LjagXZ",
