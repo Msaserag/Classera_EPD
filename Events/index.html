@@ -240,8 +240,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
 .pk-row.pk-flex{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .pk-note{color:var(--muted);font-size:12px;margin:10px 2px 0}
 .pw-pill{display:inline-block;border:1px solid var(--line);background:var(--surface-2);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.pw-total{border-color:var(--accent)}
-.pw-total .pk-ring b{font-size:22px}
+.htip{position:relative;cursor:help}
+.htip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.htip[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:260px;background:var(--ink,#12203a);color:#fff;font:400 12px/1.45 var(--f-body,inherit);padding:8px 10px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .12s;z-index:30;text-align:left;white-space:normal}
+.htip:hover::after,.htip:focus-visible::after{opacity:1}
+.pk-ring.htip b{cursor:help}
+.pk-ring.htip[data-tip]::after{left:0;transform:none}
+.pw-pill.htip[data-tip]::after{left:auto;right:0;transform:none}
+.pk-stats .htip:nth-child(even)[data-tip]::after{left:auto;right:0;transform:none}
+@media(prefers-reduced-motion:reduce){.htip[data-tip]::after{transition:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:640px){.hrow{grid-template-columns:minmax(90px,120px) 1fr auto}.cd b{font-size:16px}}
@@ -306,7 +313,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
     </section>
 
     <section aria-labelledby="h-pw">
-      <div class="sec-h"><h2 id="h-pw">Programs KPIs</h2><p id="pw-asof">Share of each program's KPI weight achieved</p></div>
+      <div class="sec-h"><h2 id="h-pw">Programs KPIs</h2><p id="pw-asof">Weighted result of each program, out of its KPI weight</p></div>
       <div class="pkgrid" id="pwgrid"></div>
       <p class="pk-note" id="pw-note"></p>
     </section>
@@ -715,26 +722,30 @@ function programsKpis(){
   var box=$('pwgrid'); if(!box||!PK) return; box.innerHTML='';
   var pc=function(x,d){ return x==null?'—':(x*100).toFixed(d).replace(/\.?0+$/,'')+'%' };
   var rows=PK.map(function(k){ var w=pkWeight(k), a=pkAchieve(k); return {k:k,w:w,a:a,e:(w!=null&&a!=null)?a*w:null} });
-  var used=rows.filter(function(r){ return r.w!=null&&r.e!=null }), missing=rows.filter(function(r){ return r.w==null }), noData=rows.filter(function(r){ return r.w!=null&&r.e==null });
-  var W=used.reduce(function(t,r){return t+r.w},0), E=used.reduce(function(t,r){return t+r.e},0), tot=W?E/W:null;
-  var mk=function(cls,title,sub,ring,cells,bar,foot){
-    var d=document.createElement('div'); d.className='card pk'+(cls?' '+cls:'');
-    d.innerHTML='<div class="pk-h"><h3></h3><span class="pw-pill"></span></div>'
-      +'<div class="pk-top"><div class="pk-ring" style="--v:'+(ring==null?0:ring*100)+'"><b></b></div><div class="pk-stats"></div></div>'
-      +'<div class="pk-bar" aria-hidden="true"><i style="width:'+(bar==null?0:bar*100)+'%"></i></div><p class="pk-note" style="margin:0"></p>';
-    d.querySelector('h3').textContent=title; d.querySelector('.pw-pill').textContent=sub; d.querySelector('.pk-ring b').textContent=ring==null?'—':pc(ring,0);
-    var st=d.querySelector('.pk-stats'); cells.forEach(function(c){ var x=document.createElement('div'); x.innerHTML='<small></small><b></b>'; x.querySelector('small').textContent=c[0]; x.querySelector('b').textContent=c[1]; st.appendChild(x) });
-    d.querySelector('.pk-note').textContent=foot; box.appendChild(d);
+  var missing=rows.filter(function(r){ return r.w==null }), noData=rows.filter(function(r){ return r.w!=null&&r.e==null });
+  /* Donut: how much of the program's own weight is earned (fill). Center: the weighted result itself, in points of the total KPI. */
+  var mk=function(title,r){
+    var d=document.createElement('div'); d.className='card pk';
+    var fill=r.a==null?0:r.a*100;
+    d.innerHTML='<div class="pk-h"><h3></h3><span class="pw-pill htip" tabindex="0"></span></div>'
+      +'<div class="pk-top"><div class="pk-ring htip" tabindex="0" style="--v:'+fill+'"><b></b></div><div class="pk-stats"></div></div>'
+      +'<div class="pk-bar" aria-hidden="true"><i style="width:'+fill+'%"></i></div>';
+    d.querySelector('h3').textContent=title;
+    var pill=d.querySelector('.pw-pill'); pill.textContent='of '+pc(r.w,2)+' KPI weight'; pill.setAttribute('data-tip','The share of the overall KPI this program is worth. The donut fills as the program earns its weight.');
+    var ring=d.querySelector('.pk-ring'); ring.querySelector('b').textContent=r.e==null?'—':pc(r.e,2);
+    ring.setAttribute('data-tip',r.e==null?'No achievement figure yet.':'Weighted result '+pc(r.e,2)+' out of '+pc(r.w,2)+' ('+pc(r.a,1)+' of this program\'s weight earned). Achievement × KPI weight.');
+    var st=d.querySelector('.pk-stats');
+    [['KPI weight',pc(r.w,2),'What this program is worth in the overall KPI (KPI Weight column of the KPIs tab).'],
+     ['Achievement',pc(r.a,1),r.k.program==='Accreditation'?'Accreditation KPI achievement from the Accreditation_KPI tab (levels L1, L2, L3 against their targets), capped at 100%.':'Enrollments divided by the enrollment target (population × target %), capped at 100%.'],
+     ['Weighted result',r.e==null?'—':pc(r.e,2),'Achievement × KPI weight. The points this program has added to the overall KPI.'],
+     ['Left to earn',r.e==null?'—':pc(r.w-r.e,2),'KPI weight minus weighted result. The points still available.']
+    ].forEach(function(c){ var x=document.createElement('div'); x.className='htip'; x.tabIndex=0; x.setAttribute('data-tip',c[2]); x.innerHTML='<small></small><b></b>'; x.querySelector('small').textContent=c[0]; x.querySelector('b').textContent=c[1]; st.appendChild(x) });
+    box.appendChild(d);
   };
-  if(used.length) mk('pw-total','All weighted programs','Weight '+pc(W,2),tot,[['Total KPI weight',pc(W,2)],['Weighted result',pc(E,2)],['Left to earn',pc(W-E,2)],['Programs counted',used.length+' of '+rows.length]],tot,'Weighted result ÷ total weight. This is the share of the KPI weight the programs have earned so far.');
-  rows.forEach(function(r){
-    if(r.w==null) return; var k=r.k;
-    mk('',k.program+(k.audience?' · '+k.audience:''),'KPI weight '+pc(r.w,2),r.a,[['KPI weight',pc(r.w,2)],['Achievement',pc(r.a,1)],['Weighted result',r.e==null?'—':pc(r.e,2)],['Left to earn',r.e==null?'—':pc(r.w-r.e,2)]],r.a,
-      r.a==null?'No achievement figure yet.':'Achievement '+pc(r.a,1)+' × weight '+pc(r.w,2)+' = '+pc(r.e,2)+' of '+pc(r.w,2)+'.');
-  });
-  var parts=[]; if(missing.length) parts.push(missing.map(function(r){return r.k.program}).join(' and ')+' ha'+(missing.length>1?'ve':'s')+' no KPI weight yet, so '+(missing.length>1?'they are':'it is')+' not counted. Add it in the KPI Weight column of the KPIs tab.');
+  rows.forEach(function(r){ if(r.w!=null) mk(r.k.program+(r.k.audience?' · '+r.k.audience:''),r) });
+  var parts=[];
   if(noData.length) parts.push(noData.map(function(r){return r.k.program}).join(' and ')+' ha'+(noData.length>1?'ve':'s')+' a weight but no achievement figure yet.');
-  $('pw-note').textContent='Weighted result = achievement × KPI weight, with achievement capped at 100%. Weights come from the KPI Weight column of the KPIs tab (defaults: Accreditation 5%, Enrichment 2%). '+parts.join(' ');
+  $('pw-note').textContent=parts.join(' ');
 }
 function programKpis(){
   var box=$('pkgrid'); if(!box||!PK) return; box.innerHTML=''; programsKpis();
