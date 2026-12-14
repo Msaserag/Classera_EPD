@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261214-2318-b7b539d",
+   "at": "2026-12-14T21:18:48.160Z",
+   "sha": "b7b539d",
+   "title": "Team hierarchy: manager, region and title on Users, plus org chart page",
+   "files": [
+    {
+     "src": "shots/20261214-2318-b7b539d/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261214-2318-b7b539d/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261214-2318-b7b539d/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261214-2318-b7b539d/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261214-2318-b7b539d/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261214-1908-7d4011a",
    "at": "2026-12-14T17:08:23.945Z",
    "sha": "7d4011a",
@@ -822,43 +865,7 @@
    "at": "2026-12-10T12:44:22.166Z",
    "sha": "b0ac4ef",
    "title": "Add View responses links (survey and attendance Excel)",
-   "files": [
-    {
-     "src": "shots/20261210-1444-b0ac4ef/01-requests.jpg",
-     "caption": {
-      "en": "Training Requests page",
-      "ar": "صفحة طلبات التدريب"
-     }
-    },
-    {
-     "src": "shots/20261210-1444-b0ac4ef/02-new-request.jpg",
-     "caption": {
-      "en": "New request form",
-      "ar": "نموذج طلب جديد"
-     }
-    },
-    {
-     "src": "shots/20261210-1444-b0ac4ef/03-request-detail.jpg",
-     "caption": {
-      "en": "Request details and session record",
-      "ar": "تفاصيل الطلب وسجل الجلسة"
-     }
-    },
-    {
-     "src": "shots/20261210-1444-b0ac4ef/04-trainer-checklist.jpg",
-     "caption": {
-      "en": "Trainer checklist",
-      "ar": "قائمة مراجعة المدرب"
-     }
-    },
-    {
-     "src": "shots/20261210-1444-b0ac4ef/05-guide.jpg",
-     "caption": {
-      "en": "Guide page",
-      "ar": "صفحة الدليل"
-     }
-    }
-   ]
+   "files": []
   },
   {
    "id": "20261210-1438-a54aa49",
