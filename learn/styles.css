@@ -456,3 +456,4 @@ body.is-busy{cursor:progress}
 .tour-pop h3{margin:0 0 6px;font-size:16px}.tour-pop p{margin:0 0 12px;font-size:13.5px;line-height:1.5}
 .tour-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}.tour-btns{display:inline-flex;gap:6px}
 @media(prefers-reduced-motion:reduce){.tour-ring{transition:none}}
+.gbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}

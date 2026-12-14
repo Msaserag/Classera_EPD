@@ -10,8 +10,8 @@
   var PATH_NOTE = { Teacher: 'Teacher accreditation program', Admin: 'System administrator program', School: 'School program: Silver, Gold, Diamond Tech School', Other: 'Activation supervisor and trainer' };
 
   var I18N = {
-    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Programs', clients: 'Clients', requests: 'Training Requests', reqdash: 'Requests Dashboard', actions: 'Actions', reports: 'Reports', users: 'Users', settings: 'Settings', usage: 'Usage', assistant: 'Assistant', sec_training: 'Training', sec_data: 'Data', sec_admin: 'Admin', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
-    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'البرامج', clients: 'العملاء', requests: 'طلبات التدريب', reqdash: 'لوحة الطلبات', actions: 'الإجراءات', reports: 'التقارير', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', assistant: 'المساعد', sec_training: 'التدريب', sec_data: 'البيانات', sec_admin: 'الإدارة', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
+    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Programs', clients: 'Clients', groups: 'School Groups', requests: 'Training Requests', reqdash: 'Requests Dashboard', actions: 'Actions', reports: 'Reports', users: 'Users', settings: 'Settings', usage: 'Usage', assistant: 'Assistant', sec_training: 'Training', sec_data: 'Data', sec_admin: 'Admin', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
+    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'البرامج', clients: 'العملاء', groups: 'مجموعات المدارس', requests: 'طلبات التدريب', reqdash: 'لوحة الطلبات', actions: 'الإجراءات', reports: 'التقارير', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', assistant: 'المساعد', sec_training: 'التدريب', sec_data: 'البيانات', sec_admin: 'الإدارة', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
   };
   var S = { token: null, user: null, real: null, viewAs: null, theme: 'dark', lang: 'en', route: 'dashboard', cache: {}, collapsed: false };
   function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) || I18N.en[k] || k; }
@@ -209,14 +209,15 @@
   function vis(n) { return !isHidden(n) || showDev(n); }
   function linkOk(l) { var u = String(l.url || ''); if (u.charAt(0) !== '#') return true; return vis(u.replace(/^#\//, '').split('/')[0]); }
   function showDev(n) { return isHidden(n) && S.real && S.real.role === 'Super Admin' && !S.viewAs; }
-  var NAV = [['dashboard'], ['events'], ['requests'], ['reqdash'], ['actions'], ['academies'], ['clients'], ['reports'], ['users'], ['usage'], ['assistant'], ['settings']];
+  var NAV = [['dashboard'], ['events'], ['requests'], ['reqdash'], ['actions'], ['academies'], ['clients'], ['groups'], ['reports'], ['users'], ['usage'], ['assistant'], ['settings']];
   // Sidebar groups. Only the order and the headings are new: who sees which tab is decided by the same filter as before.
-  var NAVSEC = { events: 'training', requests: 'training', reqdash: 'training', actions: 'training', academies: 'data', clients: 'data', reports: 'data', users: 'admin', usage: 'admin', assistant: 'admin' };
+  var NAVSEC = { events: 'training', requests: 'training', reqdash: 'training', actions: 'training', academies: 'data', clients: 'data', groups: 'data', reports: 'data', users: 'admin', usage: 'admin', assistant: 'admin' };
   var ICON = {
     dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
     platforms: '<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>',
     events: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
     academies: '<path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/><path d="M22 9v6"/>',
+    groups: '<circle cx="7" cy="8" r="2.5"/><circle cx="17" cy="8" r="2.5"/><circle cx="12" cy="16" r="2.5"/><path d="M9 9.5l2 4M15 9.5l-2 4"/>',
     clients: '<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/>',
     bell: '<path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
     requests: '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 11l1.5 1.5L13 10M9 16h6"/>',
@@ -234,7 +235,7 @@
   function svgIcon(n) { var sp = document.createElement('span'); sp.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;display:block">' + (ICON[n] || '') + '</svg>'; return sp.firstChild; }
   function shell() {
     var counts = S.cache.counts || {};
-    var side = h('nav', { class: 'side' }, NAV.filter(function (n) { return (n[0] !== 'users' || lvl() >= 80) && (n[0] !== 'reqdash' || lvl() >= 60) && ((n[0] !== 'usage' && n[0] !== 'assistant') || (S.real && S.real.role === 'Super Admin' && !S.viewAs)) && (!isHidden(n[0]) || showDev(n[0])); }).map(function (n) {
+    var side = h('nav', { class: 'side' }, NAV.filter(function (n) { return (n[0] !== 'users' || lvl() >= 80) && (n[0] !== 'reqdash' || lvl() >= 60) && (n[0] !== 'groups' || lvl() >= 60) && ((n[0] !== 'usage' && n[0] !== 'assistant') || (S.real && S.real.role === 'Super Admin' && !S.viewAs)) && (!isHidden(n[0]) || showDev(n[0])); }).map(function (n) {
       var badge = n[0] === 'requests' && counts.req ? h('span', { class: 'n', style: 'background:var(--active)' }, counts.req) : n[0] === 'actions' && counts.overdue ? h('span', { class: 'n' }, counts.overdue) : null;
       var link = h('a', { href: '#/' + (n[0] === 'academies' ? 'academies/accreditation' : n[0]), class: (S.route === n[0] ? 'on' : '') + (isHidden(n[0]) ? ' devhidden' : ''), title: isHidden(n[0]) ? 'Hidden from the team (HIDE_TABS in config.js)' : null }, icon(n[0]), h('span', { class: 'l' }, t(n[0])), badge);
       link._sec = NAVSEC[n[0]] || '';
@@ -1041,6 +1042,61 @@
       box.insertBefore(h('div', { class: 'filters' }, q, fs, fc), box.lastChild); draw(all);
     }).catch(fail(box, ph));
     box.appendChild(h('div', { class: 'card' }, ph, tbl));
+  };
+
+    // ---------- v3.23: School Groups (who looks after each school group). Manager and above; Executive can look but not change.
+  PAGES.groups = function (box) {
+    var st = S.grp = S.grp || { page: 1, q: '', status: '', sup: '', country: '', sort: { k: 'users', dir: -1 } }, sel = {}, data = null;
+    box.appendChild(head(t('groups'), 'Every school group on the platforms and the supervisor who looks after it. Assign one or many groups at once.', [filteredExport(function () { return S.grpRows || []; }, 'school-groups'), h('button', { class: 'btn', onclick: function () { S.cache.groups = null; render(); } }, 'Refresh')]));
+    var ph = skeleton(); box.appendChild(ph);
+    var filt = h('div', { class: 'card fgrid' }), bar = h('div', { class: 'gbar' }), holder = h('div', { class: 'card' }), pg = h('div', {}), note = h('p', { class: 'sub', style: 'margin:8px 2px' });
+    function rowsNow() {
+      var q = st.q.trim().toLowerCase();
+      var list = data.groups.filter(function (g) { return (!st.status || g.source === st.status) && (!st.sup || g.supervisor === st.sup) && (!st.country || g.country === st.country) && (!q || [g.gid, g.gname, g.country, g.supervisor, g.crmOwners.join(' ')].join(' ').toLowerCase().indexOf(q) >= 0); });
+      var so = st.sort, re = /^-?\d+(\.\d+)?$/;
+      return list.sort(function (a, b) { var x = a[so.k] == null ? '' : String(a[so.k]), y = b[so.k] == null ? '' : String(b[so.k]); return so.dir * (re.test(x) && re.test(y) ? parseFloat(x) - parseFloat(y) : x.localeCompare(y)); });
+    }
+    function chosen() { return Object.keys(sel); }
+    function paintBar(list) {
+      var n = chosen().length;
+      if (!data.canEdit) { bar.replaceChildren(h('span', { class: 'sub', style: 'margin:0' }, 'View only for your role.')); return; }
+      var pick = h('select', { 'aria-label': 'Supervisor', class: 'viewas' }, h('option', { value: '' }, 'Choose supervisor'), data.supervisors.map(function (x) { return h('option', { value: x }, x); }), h('option', { value: '__clear__' }, 'Clear manual assignment (use the CRM)'));
+      var go = h('button', { class: 'btn p', disabled: !n, onclick: function () { apply(pick.value); } }, n ? 'Assign ' + n + ' group' + (n > 1 ? 's' : '') : 'Assign');
+      pick.addEventListener('change', function () { go.disabled = !n || !pick.value; }); go.disabled = true;
+      bar.replaceChildren.apply(bar, [h('span', { class: 'sub', style: 'margin:0' }, n + ' selected'), pick, go,
+        h('button', { class: 'btn', onclick: function () { list.forEach(function (g) { sel[g.gid] = 1; }); draw(); } }, 'Select all ' + list.length + ' filtered'), n ? h('button', { class: 'btn', onclick: function () { sel = {}; draw(); } }, 'Clear selection') : null].filter(Boolean));
+    }
+    function apply(v) {
+      var ids = chosen(), name = v === '__clear__' ? '' : v; if (!ids.length || (!v)) return;
+      var ok = window.confirm((name ? 'Assign ' + ids.length + ' group(s) to ' + name + '?' : 'Remove the manual assignment of ' + ids.length + ' group(s)? They go back to the CRM owner.') + '\n\n' + data.pipelineNote);
+      if (!ok) return;
+      api('saveGroupAssign', { gids: ids, supervisor: name }).then(function (r) { toast(r.changed + ' group(s) now ' + (name ? 'assigned to ' + name : 'on the CRM owner')); sel = {}; S.cache.groups = null; S.cache.notif = null; render(true); }).catch(function (e) { toast(e.message, true); });
+    }
+    var SRC = { Manual: 'blue', CRM: 'ok', Shared: 'warn', Unmapped: 'warn' };
+    function draw() {
+      var list = rowsNow(); S.grpRows = list.map(function (g) { return { 'Group ID': g.gid, 'Group': g.gname, Country: g.country, Supervisor: g.supervisor, Source: g.source, 'CRM owners': g.crmOwners.join(' / '), Users: g.users, Schools: g.schools, Platforms: g.platforms }; });
+      var size = perOf(st), pages = Math.max(1, Math.ceil(list.length / size)); if (st.page > pages) st.page = pages;
+      var part = list.slice((st.page - 1) * size, st.page * size), cols = [];
+      if (data.canEdit) {
+        var all = h('input', { type: 'checkbox', style: 'width:auto', title: 'Select all on this page', checked: part.length > 0 && part.every(function (g) { return sel[g.gid]; }), onchange: function () { part.forEach(function (g) { if (all.checked) sel[g.gid] = 1; else delete sel[g.gid]; }); draw(); } });
+        cols.push({ h: all, f: function (g) { return h('input', { type: 'checkbox', style: 'width:auto', 'aria-label': 'Select ' + g.gname, checked: !!sel[g.gid], onclick: function (e) { e.stopPropagation(); }, onchange: function (e) { if (e.target.checked) sel[g.gid] = 1; else delete sel[g.gid]; paintBar(list); } }); } });
+      }
+      cols = cols.concat([{ h: 'Group', k: 'gname' }, { h: 'ID', k: 'gid' }, { h: 'Country', k: 'country' }, { h: 'Supervisor', k: 'supervisor', f: function (g) { return h('b', {}, g.supervisor); } },
+        { h: 'Source', k: 'source', f: function (g) { return h('span', { class: 'tag ' + (SRC[g.source] || ''), title: g.source === 'Manual' ? 'Set here or in Group_Overrides. Wins over the CRM.' : g.source === 'CRM' ? 'One owner in the CRM.' : g.source === 'Shared' ? 'More than one CRM owner: ' + g.crmOwners.join(', ') : 'No owner in the CRM yet.' }, g.source); } },
+        { h: 'Users', k: 'users' }, { h: 'Schools', k: 'schools' }, { h: 'Platforms', k: 'platforms' }]);
+      paintBar(list);
+      holder.replaceChildren(table(cols, part, null, { sort: st.sort, onSort: function (c) { if (!c.k) return; st.sort = st.sort.k === c.k ? { k: c.k, dir: -st.sort.dir } : { k: c.k, dir: 1 }; st.page = 1; draw(); } }));
+      pg.replaceChildren(pager(st, list.length, size, draw));
+      var un = data.groups.filter(function (g) { return g.source === 'Unmapped' || g.source === 'Shared'; }).length;
+      note.textContent = list.length + ' of ' + data.groups.length + ' groups shown. ' + un + ' need an owner or a decision (Unmapped or Shared). ' + data.pipelineNote;
+    }
+    function filters() {
+      var uniq = function (k) { var m = {}; data.groups.forEach(function (g) { if (g[k]) m[g[k]] = 1; }); return Object.keys(m).sort(); };
+      function opt(key, label, vals, all) { var el = h('select', { onchange: function () { st[key] = el.value; st.page = 1; draw(); } }, h('option', { value: '' }, all), vals.map(function (v) { return h('option', { value: v, selected: st[key] === v }, v); })); return h('label', { class: 'ff' }, h('span', {}, label), el); }
+      var q = h('input', { type: 'text', placeholder: 'Group name, ID, supervisor...', value: st.q, oninput: function () { st.q = q.value; st.page = 1; draw(); } });
+      filt.replaceChildren(h('label', { class: 'ff' }, h('span', {}, 'Search'), q), opt('status', 'Source', ['Manual', 'CRM', 'Shared', 'Unmapped'], 'All'), opt('sup', 'Supervisor', uniq('supervisor'), 'All supervisors'), opt('country', 'Country', uniq('country'), 'All countries'));
+    }
+    api('groupsAdmin').then(function (d) { ph.remove(); data = d; filters(); box.appendChild(filt); box.appendChild(h('div', { style: 'margin:10px 0' }, bar)); box.appendChild(holder); box.appendChild(pg); box.appendChild(note); draw(); }).catch(fail(box, ph));
   };
 
   // ---------- v2.4: Training Requests page (session record, enforced steps, history, notifications)
@@ -1886,6 +1942,8 @@
         return { days: n, asOf: new Date().toISOString(), tiles: { active7: 6, active30: 7, logins: 146, failed: 3, views: 1208, never: 1, users: 8 }, daily: daily, pages: pg, people: ppl,
           security: [{ time: new Date().toISOString(), user: 'tamer.lithey', action: 'login_failed', detail: '' }, { time: new Date(Date.now() - 3600000).toISOString(), user: 'demo.admin', action: 'export', detail: 'certs' }, { time: new Date(Date.now() - 86400000).toISOString(), user: 'demo.admin', action: 'reset_password', detail: 'demo.new' }], note: 'Page tracking starts the day v1.9 is deployed; logins come from the Audit tab and go back further.' };
       },
+      groupsAdmin: function () { return { canEdit: true, supervisors: sup, pipelineNote: 'Platform pages follow the change now. Certificate and enrollment rows and supervisor totals update on the next pipeline run.', groups: [['1001', 'Al Noor Schools', 'Saudi Arabia', sup[0], 'CRM', 4200, 12], ['1002', 'Future Academy', 'Egypt', 'Unmapped', 'Unmapped', 900, 3], ['1003', 'Bright Minds', 'Kuwait', 'Shared', 'Shared', 1500, 5], ['1004', 'Horizon Group', 'UAE', sup[1], 'Manual', 2600, 8]].map(function (r) { return { gid: r[0], gname: r[1], country: r[2], supervisor: r[3], source: r[4], crmOwners: r[4] === 'Shared' ? ['A', 'B'] : [], users: r[5], schools: r[6], platforms: 'eLearning, Accreditation' }; }) }; },
+      saveGroupAssign: function () { return { changed: (p.gids || []).length, supervisor: p.supervisor }; },
       users: function () { return [{ id: 'U1', username: 'demo', name: 'Demo Admin', role: 'Super Admin', email: 'demo@example.com', active: 'TRUE' }].concat(sup.map(function (n, i) { return { id: 'U' + (i + 2), username: 'sup' + i, name: n, role: 'PS Supervisor', email: '', active: 'TRUE' }; })); }, saveUser: function () { return { temporaryPassword: 'Demo-Temp-123' }; }, resetPassword: function () { return { temporaryPassword: 'Demo-Temp-456' }; }, runPipeline: function () { return { certificates: 0 }; }, export: function () { return (p.dataset === 'enrollments' ? D.enrolls : D.certs)({ filter: p.filter, per: 200, page: 1 }).rows; }
     };
     return new Promise(function (res, rej) { setTimeout(function () { try { res(D[action](p)); } catch (e) { rej(e); } }, 120); });
