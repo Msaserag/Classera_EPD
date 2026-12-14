@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261214-1127-f923936",
+   "at": "2026-12-14T09:27:34.692Z",
+   "sha": "f923936",
+   "title": "Programs dashboard weighted KPIs + Hub rows-per-page selector",
+   "files": [
+    {
+     "src": "shots/20261214-1127-f923936/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261214-1127-f923936/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261214-1127-f923936/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261214-1127-f923936/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261214-1127-f923936/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261213-1431-80553c8",
    "at": "2026-12-13T12:31:55.219Z",
    "sha": "80553c8",
@@ -822,43 +865,7 @@
    "at": "2026-12-07T14:51:33.624Z",
    "sha": "516a485",
    "title": "Training Requests: trainer required before review, final approval by Mahmoud Serag or Dr. Reham",
-   "files": [
-    {
-     "src": "shots/20261207-1651-516a485/01-requests.jpg",
-     "caption": {
-      "en": "Training Requests page",
-      "ar": "صفحة طلبات التدريب"
-     }
-    },
-    {
-     "src": "shots/20261207-1651-516a485/02-new-request.jpg",
-     "caption": {
-      "en": "New request form",
-      "ar": "نموذج طلب جديد"
-     }
-    },
-    {
-     "src": "shots/20261207-1651-516a485/03-request-detail.jpg",
-     "caption": {
-      "en": "Request details and session record",
-      "ar": "تفاصيل الطلب وسجل الجلسة"
-     }
-    },
-    {
-     "src": "shots/20261207-1651-516a485/04-trainer-checklist.jpg",
-     "caption": {
-      "en": "Trainer checklist",
-      "ar": "قائمة مراجعة المدرب"
-     }
-    },
-    {
-     "src": "shots/20261207-1651-516a485/05-guide.jpg",
-     "caption": {
-      "en": "Guide page",
-      "ar": "صفحة الدليل"
-     }
-    }
-   ]
+   "files": []
   },
   {
    "id": "20261207-1637-bdc4a70",
