@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261214-1743-f08839b",
+   "at": "2026-12-14T15:43:22.415Z",
+   "sha": "f08839b",
+   "title": "Always load the newest app files so new releases show for everyone",
+   "files": [
+    {
+     "src": "shots/20261214-1743-f08839b/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261214-1743-f08839b/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261214-1743-f08839b/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261214-1743-f08839b/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261214-1743-f08839b/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261214-1610-6595b8c",
    "at": "2026-12-14T14:10:48.456Z",
    "sha": "6595b8c",
@@ -822,43 +865,7 @@
    "at": "2026-12-10T10:37:07.334Z",
    "sha": "74f9ca3",
    "title": "Requests: bulk status actions",
-   "files": [
-    {
-     "src": "shots/20261210-1237-74f9ca3/01-requests.jpg",
-     "caption": {
-      "en": "Training Requests page",
-      "ar": "صفحة طلبات التدريب"
-     }
-    },
-    {
-     "src": "shots/20261210-1237-74f9ca3/02-new-request.jpg",
-     "caption": {
-      "en": "New request form",
-      "ar": "نموذج طلب جديد"
-     }
-    },
-    {
-     "src": "shots/20261210-1237-74f9ca3/03-request-detail.jpg",
-     "caption": {
-      "en": "Request details and session record",
-      "ar": "تفاصيل الطلب وسجل الجلسة"
-     }
-    },
-    {
-     "src": "shots/20261210-1237-74f9ca3/04-trainer-checklist.jpg",
-     "caption": {
-      "en": "Trainer checklist",
-      "ar": "قائمة مراجعة المدرب"
-     }
-    },
-    {
-     "src": "shots/20261210-1237-74f9ca3/05-guide.jpg",
-     "caption": {
-      "en": "Guide page",
-      "ar": "صفحة الدليل"
-     }
-    }
-   ]
+   "files": []
   },
   {
    "id": "20261210-1234-7d58cff",
