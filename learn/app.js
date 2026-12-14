@@ -2215,6 +2215,25 @@
     return new Promise(function (res, rej) { setTimeout(function () { try { res(D[action](p)); } catch (e) { rej(e); } }, 120); });
   }
 
+  // ---------- keep long-open tabs current: check for a new release every 10 minutes and when the tab comes back; reload on its own after 6 hours when the tab is hidden
+  (function watchVersion() {
+    var started = Date.now(), base = null, shown = false, SIX = 6 * 3600 * 1000;
+    function tag() { return fetch('app.js', { method: 'HEAD', cache: 'no-cache' }).then(function (r) { return r.ok ? (r.headers.get('etag') || r.headers.get('last-modified') || '') : ''; }).catch(function () { return ''; }); }
+    function banner() {
+      if (shown) return; shown = true;
+      var b = h('div', { class: 'toast', style: 'position:fixed;inset-inline:auto 16px;bottom:16px;z-index:9999;display:flex;gap:10px;align-items:center;pointer-events:auto', role: 'status' }, 'A new version of the Hub is ready.', h('button', { class: 'btn p', onclick: function () { location.reload(); } }, 'Reload now'));
+      document.body.appendChild(b);
+    }
+    function busy() { return !!document.querySelector('.cpin.dirty'); } // unsaved Client data edits
+    function check() {
+      if (Date.now() - started > ((window.PSHUB && window.PSHUB.RELOAD_AFTER_MS) || SIX) && document.hidden && !busy()) { location.reload(); return; }
+      tag().then(function (t) { if (!t) return; if (base === null) { base = t; return; } if (t !== base) { if (document.hidden && !busy()) location.reload(); else banner(); } });
+    }
+    tag().then(function (t) { base = t || null; });
+    setInterval(check, (window.PSHUB && window.PSHUB.WATCH_MS) || 10 * 60 * 1000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  })();
+
   // ---------- boot
   initPrefs();
   S.token = ls('pshub.token') || ss('pshub.token');
