@@ -1525,7 +1525,7 @@
     /* ---- v3.24: population base per program from Client data (platfact returns pop per group) */
     var BASEDEF = { eLearning: { en: 'teachers', ar: 'معلم', f: [1] }, Accreditation: { en: 'staff members', ar: 'موظف', f: [1, 2, 3] }, Enrichment: { en: 'students', ar: 'طالب', f: [0] } };
     function popMap() { var m = {}; D.F.forEach(function (f) { if (f && f.pop) Object.keys(f.pop).forEach(function (g) { m[g] = f.pop[g]; }); }); return m; }
-    function baseFor(k, gids) { var pm = popMap(), n = 0, any = false; Object.keys(groupMap()).forEach(function (g) { if (gids && !gids[g]) return; var p = pm[g]; if (!p) return; any = true; BASEDEF[k].f.forEach(function (i) { n += Number(p[i]) || 0; }); }); return any ? n : 0; }
+    function baseFor(k, gids) { if (o.scope === 'school') return 0; var pm = popMap(), n = 0, any = false; Object.keys(groupMap()).forEach(function (g) { if (gids && !gids[g]) return; var p = pm[g]; if (!p) return; any = true; BASEDEF[k].f.forEach(function (i) { n += Number(p[i]) || 0; }); }); return any ? n : 0; }
     function autoTarget(k, gids) { var b = baseFor(k, gids), p = Number(o.pct[k]) || 0; return b > 0 && p > 0 ? Math.round(b * p / 100) : 0; }
     function effTargets(gids) { var out = {}; ORD.forEach(function (k) { var man = Number(o.targets[k]) || 0; out[k] = man > 0 ? man : autoTarget(k, gids); }); return out; }
     function scopeGidsSafe() { try { return scopeInfo().gids; } catch (e) { return undefined; } }
@@ -1536,11 +1536,20 @@
       D.step = 'setup'; var gm = groupMap(), months = monthsAll(), sups = {}, cts = {}; Object.keys(gm).forEach(function (k) { if (gm[k][2]) sups[gm[k][2]] = 1; if (gm[k][1]) cts[gm[k][1]] = 1; });
       sups = Object.keys(sups).sort(); cts = Object.keys(cts).sort(); if (!o.from || months.indexOf(o.from) < 0) o.from = months[0] || ''; if (!o.to || months.indexOf(o.to) < 0) o.to = months[months.length - 1] || '';
       var gopts = Object.keys(gm).map(function (k) { return gm[k][0] + ' (' + k + ')'; }).sort();
-      var scopeSel = h('select', { onchange: function () { o.scope = scopeSel.value; setup(); } }, [['all', 'All my school groups'], ['sup', 'One supervisor'], ['country', 'One country'], ['groups', 'Specific school groups']].map(function (x) { return h('option', { value: x[0], selected: o.scope === x[0] }, x[1]); }));
+      var scopeSel = h('select', { onchange: function () { o.scope = scopeSel.value; setup(); } }, [['all', 'All my school groups'], ['sup', 'One supervisor'], ['country', 'One country'], ['groups', 'Specific school groups'], ['school', 'Schools inside one group']].map(function (x) { return h('option', { value: x[0], selected: o.scope === x[0] }, x[1]); }));
       var second = null;
       if (o.scope === 'sup') second = h('select', { onchange: function () { o.supv = this.value; setup(); } }, h('option', { value: '' }, 'Choose a supervisor'), sups.map(function (x) { return h('option', { value: x, selected: o.supv === x }, x); }));
       if (o.scope === 'country') second = h('select', { onchange: function () { o.country = this.value; setup(); } }, h('option', { value: '' }, 'Choose a country'), cts.map(function (x) { return h('option', { value: x, selected: o.country === x }, x); }));
       if (o.scope === 'groups') { var wrap = h('div'); second = multiSel(o.f.gw = { f: o.f }, 'groups', 'Groups', gopts, 'Choose school groups', function () { }); }
+      var third = null;
+      if (o.scope === 'school') {
+        second = h('select', { onchange: function () { o.sgid = this.value; o.sids = []; setup(); } }, h('option', { value: '' }, 'Choose a school group'), Object.keys(gm).sort(function (a, b) { return String(gm[a][0]).localeCompare(String(gm[b][0])); }).map(function (k) { return h('option', { value: k, selected: o.sgid === k }, gm[k][0] + ' (' + k + ')'); }));
+        if (o.sgid) { var L = D.schoolOpts && D.schoolOpts.gid === o.sgid ? D.schoolOpts.list : null;
+          if (!L) { third = h('span', { class: 'sub' }, 'Loading schools...'); api('schoolList', { gids: [o.sgid] }).then(function (r) { D.schoolOpts = { gid: o.sgid, list: r.schools }; setup(); }).catch(function (e) { third.textContent = e.message; }); }
+          else if (!L.length) third = h('span', { class: 'sub' }, 'No school level data for this group yet. Ask an admin to run the three build functions after deploying v3.25.');
+          else { o.sf = o.sf || {}; o.sf.schools = (o.sids || []).map(function (x) { var m = L.filter(function (z) { return z.sid === x; })[0]; return m ? m.name + ' (' + m.sid + ')' : null; }).filter(Boolean); third = multiSel(o.sf, 'schools', 'Schools', L.map(function (z) { return z.name + ' (' + z.sid + ')'; }), 'All schools of the group', function () { o.sids = (o.sf.schools || []).map(function (x) { return (x.match(/\((\d+)\)\s*$/) || [])[1]; }).filter(Boolean); }); }
+        } }
+      var schoolTbl = o.scope === 'groups' ? h('label', { style: 'display:flex;gap:6px;align-items:center' }, h('input', { type: 'checkbox', checked: !!o.schoolTable, onchange: function () { o.schoolTable = this.checked; } }), 'Add a school-by-school table (up to 10 groups)') : null;
       var ayS = h('select', { onchange: function () { o.ay = ayS.value; o.from = o.to = ''; ph2(); getData(o.ay).then(function (F) { D.F = F; setup(); }); } }, D.years.map(function (y) { return h('option', { value: y, selected: y === o.ay }, y); }));
       function ph2() { area.replaceChildren(skeleton()); }
       function monSel(k) { return h('select', { onchange: function () { o[k] = this.value; } }, months.map(function (m) { return h('option', { value: m, selected: m === o[k] }, monthLabel(m)); })); }
@@ -1561,7 +1570,7 @@
       var go = h('button', { class: 'btn p', onclick: function () { go.disabled = true; err.textContent = ''; build().then(function () { D.step = 'preview'; preview(); }).catch(function (e) { err.textContent = e.message; }).then(function () { go.disabled = false; }); } }, 'Preview report');
       var asOf = (D.F.filter(Boolean)[0] || {}).aggTo || '';
       area.replaceChildren(h('div', { class: 'card' }, h('h3', {}, 'Report setup'), h('p', { class: 'sub' }, 'You will see every slide before anything is exported.' + (asOf ? ' Data as of ' + asOf + '.' : '')),
-        h('div', { class: 'fgrid' }, h('label', { class: 'ff' }, h('span', {}, 'Scope'), scopeSel), second ? h('label', { class: 'ff' }, h('span', {}, o.scope === 'groups' ? 'School groups' : o.scope === 'sup' ? 'Supervisor' : 'Country'), second) : null, h('label', { class: 'ff' }, h('span', {}, 'Report for (name on the cover)'), nameIn), h('label', { class: 'ff' }, h('span', {}, 'Academic year'), ayS), h('label', { class: 'ff' }, h('span', {}, 'From month'), fromS), h('label', { class: 'ff' }, h('span', {}, 'To month'), toS)),
+        h('div', { class: 'fgrid' }, h('label', { class: 'ff' }, h('span', {}, 'Scope'), scopeSel), second ? h('label', { class: 'ff' }, h('span', {}, o.scope === 'groups' ? 'School groups' : o.scope === 'sup' ? 'Supervisor' : o.scope === 'school' ? 'School group' : 'Country'), second) : null, third ? h('label', { class: 'ff' }, h('span', {}, 'Schools'), third) : null, schoolTbl ? h('div', { class: 'ff' }, h('span', {}, 'School table'), schoolTbl) : null, h('label', { class: 'ff' }, h('span', {}, 'Report for (name on the cover)'), nameIn), h('label', { class: 'ff' }, h('span', {}, 'Academic year'), ayS), h('label', { class: 'ff' }, h('span', {}, 'From month'), fromS), h('label', { class: 'ff' }, h('span', {}, 'To month'), toS)),
         h('div', { style: 'display:flex;gap:8px;margin:-4px 0 14px;flex-wrap:wrap;align-items:center' }, h('span', { class: 'sub', style: 'margin:0' }, 'Quick period:'), h('button', { class: 'btn', onclick: function () { preset('ytd'); } }, 'Year to date'), h('button', { class: 'btn', onclick: function () { preset('q'); } }, 'Current quarter'), h('button', { class: 'btn', onclick: function () { preset('3'); } }, 'Last 3 months')),
         h('div', { class: 'fgrid' }, h('div', { class: 'ff' }, h('span', {}, 'Programs'), prog), h('div', { class: 'ff' }, h('span', {}, 'Language'), langs), h('label', { class: 'ff' }, h('span', {}, 'Contact line'), contactIn)),
         h('h3', { style: 'margin:6px 0 4px' }, 'Enrollment targets (optional)'), h('p', { class: 'sub' }, 'Target = population x target %, using the Client data numbers for the schools in scope (eLearning: teachers, Accreditation: all staff, Enrichment: students). Type a manual target to override. With no target, the target slides are skipped.'), h('div', { class: 'fgrid' }, tin),
@@ -1574,17 +1583,36 @@
       if (o.scope === 'sup') { if (!o.supv) throw new Error('Choose a supervisor.'); pick = ids.filter(function (k) { return gm[k][2] === o.supv; }); name = o.supv; certF = [{ supervisor: [o.supv] }]; }
       else if (o.scope === 'country') { if (!o.country) throw new Error('Choose a country.'); pick = ids.filter(function (k) { return gm[k][1] === o.country; }); name = o.country; certF = [{ country: [o.country] }]; }
       else if (o.scope === 'groups') { var sel = (o.f.groups || []).map(function (x) { return (x.match(/\((\d+)\)\s*$/) || [])[1]; }).filter(Boolean); if (!sel.length) throw new Error('Choose at least one school group.'); pick = sel; name = sel.length === 1 ? gm[sel[0]][0] : sel.length + ' school groups'; certF = sel.length <= 10 ? sel.map(function (g) { return { group: g }; }) : null; }
+      else if (o.scope === 'school') {
+        if (!o.sgid) throw new Error('Choose a school group.'); var L = (D.schoolOpts && D.schoolOpts.gid === o.sgid ? D.schoolOpts.list : []), sel = (o.sids || []).slice();
+        if (!sel.length) sel = L.map(function (z) { return z.sid; }); if (!sel.length) throw new Error('This group has no school level data yet.');
+        var nm = {}; L.forEach(function (z) { nm[z.sid] = z; }); name = sel.length === 1 ? (nm[sel[0]] || { name: 'School ' + sel[0] }).name : gm[o.sgid][0] + ' (' + sel.length + ' schools)';
+        var gs = {}; sel.forEach(function (x) { gs[x] = 1; }); return { gids: gs, name: name, certF: null, gm: gm, school: { gid: o.sgid, sids: sel, names: nm } };
+      }
       else { name = o.lang === 'ar' ? 'جميع مجموعات المدارس' : 'All school groups'; }
       var gids = null; if (pick) { gids = {}; pick.forEach(function (g) { gids[g] = 1; }); }
-      return { gids: gids, name: name, certF: certF, gm: gm };
+      return { gids: gids, name: name, certF: certF, gm: gm, schoolGids: o.scope === 'groups' && o.schoolTable && pick && pick.length <= 10 ? pick : null };
     }
     function build() {
       if (!o.programs.length) return Promise.reject(new Error('Choose at least one program.'));
       if (o.from > o.to) return Promise.reject(new Error('The From month is after the To month.'));
       var sc; try { sc = scopeInfo(); } catch (e) { return Promise.reject(e); }
-      return loadDeckEngine().then(function () {
-        var data = { platforms: {}, groupNames: sc.gm, asOf: (D.F.filter(Boolean)[0] || {}).aggTo || '', sample: !!MOCK, certs: null };
+      var sP = Promise.resolve(null);
+      if (sc.school) sP = Promise.all(ORD.map(function (k) { return api('schoolfact', { platform: k, ay: o.ay, gids: [sc.school.gid], sids: sc.school.sids }).catch(function () { return null; }); }));
+      else if (sc.schoolGids) sP = Promise.all(ORD.map(function (k) { return api('schoolfact', { platform: k, ay: o.ay, gids: sc.schoolGids }).catch(function () { return null; }); }));
+      return Promise.all([loadDeckEngine(), sP]).then(function (pr) {
+        var SF = pr[1], data = { platforms: {}, groupNames: sc.gm, asOf: (D.F.filter(Boolean)[0] || {}).aggTo || '', sample: !!MOCK, certs: null };
         ORD.forEach(function (k, i) { data.platforms[k] = { rows: rowsOf(D.F[i]) }; });
+        data.schoolNames = null; D.schoolsAgg = null;
+        function sRows(f) { return f ? f.rows.map(function (r) { return { ym: r[0], sid: String(r[1]), gid: String(r[2]), role: r[3], certified: r[4], passed: r[5], in_progress: r[6], inactive: r[7], not_started: r[8] }; }) : []; }
+        if (sc.school) {
+          if (!SF.some(function (f) { return f && f.rows.length; })) throw new Error('No school level data found for these schools. Deploy v3.25 and run the three build functions first.');
+          var gn = {}; SF.forEach(function (f) { if (f) Object.keys(f.schools).forEach(function (x) { gn[x] = [f.schools[x][0], f.schools[x][2] || '', '']; }); }); data.groupNames = gn;
+          ORD.forEach(function (k, i) { data.platforms[k] = { rows: sRows(SF[i]).map(function (r) { r.gid = r.sid; return r; }) }; });
+        } else if (sc.schoolGids && SF) {
+          var agg = {}, names = {}; ORD.forEach(function (k, i) { agg[k] = {}; if (!SF[i]) return; Object.keys(SF[i].schools).forEach(function (x) { names[x] = [SF[i].schools[x][0], (sc.gm[SF[i].schools[x][1]] || [''])[0]]; }); sRows(SF[i]).forEach(function (r) { if (r.ym < o.from || r.ym > o.to) return; agg[k][r.sid] = (agg[k][r.sid] || 0) + r.certified + r.passed + r.in_progress + r.inactive + r.not_started; }); });
+          data.schoolNames = names; D.schoolsAgg = agg;
+        }
         var certP = o.programs.indexOf('Accreditation') >= 0 && sc.certF ? Promise.all(sc.certF.map(function (f) { return api('certs', { filter: f, per: 10, page: 1 }).then(function (r) { return r.summary; }).catch(function () { return null; }); })) : Promise.resolve([]);
         return certP.then(function (list) {
           var agg = { total: 0, valid: 0, byPath: {} }, any = false; list.forEach(function (s) { if (!s || !s.byPath) return; any = true; Object.keys(s.byPath).forEach(function (p) { var b = agg.byPath[p] = agg.byPath[p] || { total: 0, valid: 0, expired: 0 }; b.total += Number(s.byPath[p].total) || 0; b.valid += Number(s.byPath[p].valid) || 0; b.expired += Number(s.byPath[p].expired) || 0; agg.total += Number(s.byPath[p].total) || 0; agg.valid += Number(s.byPath[p].valid) || 0; }); });
@@ -1594,7 +1622,7 @@
     }
     function remodel() {
       var sc = D.scope, ed = o.edits || {};
-      var opts = { lang: o.lang, client: o.client || (o.scope === 'all' ? (o.lang === 'ar' ? 'جميع مجموعات المدارس' : 'All school groups') : sc.name), ay: o.ay, from: o.from, to: o.to, programs: ORD.filter(function (k) { return o.programs.indexOf(k) >= 0; }), targets: effTargets(sc.gids), base: (function () { var b = {}; ORD.forEach(function (k) { var n = baseFor(k, sc.gids); if (n > 0) b[k] = { n: n, en: BASEDEF[k].en, ar: BASEDEF[k].ar }; }); return b; })(), gids: sc.gids, contact: o.contact };
+      var opts = { lang: o.lang, client: o.client || (o.scope === 'all' ? (o.lang === 'ar' ? 'جميع مجموعات المدارس' : 'All school groups') : sc.name), ay: o.ay, from: o.from, to: o.to, programs: ORD.filter(function (k) { return o.programs.indexOf(k) >= 0; }), unit: sc.school ? 'school' : '', schools: D.schoolsAgg || null, targets: effTargets(sc.gids), base: (function () { var b = {}; ORD.forEach(function (k) { var n = baseFor(k, sc.gids); if (n > 0) b[k] = { n: n, en: BASEDEF[k].en, ar: BASEDEF[k].ar }; }); return b; })(), gids: sc.gids, contact: o.contact };
       var m = PSReport.build(D.data, opts); // default next steps, then apply edits for the main language
       m.next.forEach(function (a, i) { var e = ed[a.k]; if (e) { var L = o.lang === 'ar' ? 'ar' : 'en'; if (e.title != null) a.title = Object.assign({}, a.title, (function (x) { x[L] = e.title; return x; })({})); if (e.text != null) a.text = Object.assign({}, a.text, (function (x) { x[L] = e.text; return x; })({})); if (e.when != null) a.when = e.when; } });
       opts.next = m.next; D.model = PSReport.build(D.data, opts); D.opts = opts;
@@ -2114,6 +2142,14 @@
       summary: function () { return { clients: 462, byPath: [{ path: 'Teacher', people: 30893, valid: 15228, expired: 15665, validPct: 0.493, asOf: '2026-11-09' }, { path: 'Admin', people: 2416, valid: 1128, expired: 1288, validPct: 0.467, asOf: '2026-11-09' }, { path: 'School', people: 486, valid: 274, expired: 212, validPct: 0.564, asOf: '2026-11-09' }, { path: 'Other', people: 67, valid: 18, expired: 49, validPct: 0.269, asOf: '2026-11-09' }], bySupervisor: [].concat.apply([], PATHS.map(function (pp, i) { return sup.map(function (s, j) { var v = 200 + j * 80 + i * 10, e = 150 + j * 20; return { supervisor: s, path: pp, people: v + e, valid: v, expired: e, validPct: v / (v + e) }; }); })), kpi: sup.map(function (s, j) { return { supervisor: s, schools: 60 - j * 8, L1: 9 - j * 2, L2: 4 - j, L3: Math.max(0, 1 - j + 1), L1pct: (9 - j * 2) / (60 - j * 8), L2pct: (4 - j) / (60 - j * 8), L3pct: Math.max(0, 2 - j) / (60 - j * 8), score5pct: Math.max(0, 0.05 - j * 0.014) }; }) }; },
       hub: function () { return { summary: D.summary(), links: [{ group: 'Training', title: 'Training requests', url: '#/requests', minRole: 'PS Supervisor' }, { group: 'Platforms', title: 'Accreditation admin', url: 'https://accreditation.classera.com', minRole: 'PS Supervisor' }, { group: 'Platforms', title: 'PS CRM', url: 'https://ps-crm.classera.com', minRole: 'PS Supervisor' }] }; },
       clients: function () { return sup.map(function (s, i) { return { 'Project Name': 'Demo School ' + (i + 1), 'Assigned To': s, Country: i % 2 ? 'Egypt' : 'Saudi Arabia', Status: 'In Progress', 'Classera Plan': 'Classera Pro', Students: 800 + i * 50, Teachers: 70 + i, 'School Group ID': 5600 + i }; }); },
+      schoolList: function () {
+        var out = [], gid = (p.gids || [])[0] || '1001', nm = ['Al Noor Boys', 'Al Noor Girls', 'Al Noor Primary', 'Al Noor Secondary', 'Al Noor International']; nm.forEach(function (n, i) { out.push({ sid: String(gid * 10 + i), name: n + ' School', gid: String(gid), group: 'Demo group', country: 'Saudi Arabia' }); }); return { schools: out };
+      },
+      schoolfact: function () {
+        var ids = (p.sids && p.sids.length ? p.sids : [0, 1, 2, 3, 4].map(function (i) { return String((p.gids || ['1001'])[0] * 10 + i); })), rows = [], schools = {}, mons = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'], f = p.platform === 'Accreditation' ? 0.2 : p.platform === 'Enrichment' ? 1.4 : 1;
+        ids.forEach(function (sid, si) { schools[sid] = ['Demo school ' + (si + 1), String((p.gids || ['1001'])[0]), 'Saudi Arabia']; mons.forEach(function (m, mi) { ['Teacher', 'Admin'].forEach(function (role, ri) { var tot = Math.round((40 + mi * 12) * f * (5 - si) / (ri + 1)); rows.push([m, sid, String((p.gids || ['1001'])[0]), role, Math.round(tot * .2), Math.round(tot * .1), Math.round(tot * .4), Math.round(tot * .1), tot - Math.round(tot * .8)]); }); }); });
+        return { platform: p.platform, ay: p.ay || '2026-27', rows: rows, schools: schools, users: {} };
+      },
       clientPop: function () {
         if (!S.mockPop) { var gn = ['Al Noor Schools', 'Future Leaders Group', 'Nile Academy', 'Horizon Schools']; S.mockPop = []; for (var i = 0; i < 28; i++) { var g = 1 + (i % 4), st = 400 + (i * 137) % 900, te = Math.round(st / 12); S.mockPop.push({ projectId: 'PRJ-DEMO' + (100 + i), name: gn[g - 1] + ' - Campus ' + (Math.floor(i / 4) + 1), gid: String(g), supervisor: sup[i % 4], country: i % 2 ? 'Egypt' : 'Saudi Arabia', status: 'In Progress', plan: 'Classera Pro', schools: 1, crm: { students: st, teachers: te, admins: 3, others: 0 }, eff: { students: st, teachers: te, admins: 3, others: 0 }, edited: false, updatedBy: '', updatedAt: '', canEdit: true }); } }
         return { rows: JSON.parse(JSON.stringify(S.mockPop)), canEdit: true, fields: ['students', 'teachers', 'admins', 'others'] };

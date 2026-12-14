@@ -225,14 +225,23 @@
 
     // group table
     var gids = {}; progs.forEach(function (k) { Object.keys(P[k].groups).forEach(function (g) { gids[g] = 1; }); });
-    if (Object.keys(gids).length > 1 && o.groupTable !== false) slides.push({ id: 'groups', name: T('Group table', 'جدول المجموعات'), draw: function (c, no) {
-      var list = Object.keys(gids).map(function (g) { var row = { g: g, name: (D.groupNames[g] || ['Group ' + g])[0], v: progs.map(function (k) { return P[k].groups[g] || 0; }) }; row.t = row.v.reduce(function (a, b) { return a + b; }, 0); return row; }).sort(function (a, b) { return b.t - a.t; });
-      var top = list.slice(0, 8), rest = list.slice(8), rows = top.map(function (x) { return [x.name].concat(x.v.map(n0), [n0(x.t)]); });
-      if (rest.length) rows.push([c.t(T('Other groups (' + rest.length + ')', 'مجموعات أخرى (' + rest.length + ')'))].concat(progs.map(function (k, i) { return n0(rest.reduce(function (a, x) { return a + x.v[i]; }, 0)); }), [n0(rest.reduce(function (a, x) { return a + x.t; }, 0))]));
-      rows.push([c.t(T('Total', 'الإجمالي'))].concat(progs.map(function (k) { return n0(P[k].st.n); }), [n0(tot.n)]));
-      frame(c, T(list.length + ' school groups, led by ' + top[0].name, list.length + ' مجموعة مدارس، وفي المقدمة ' + iso(top[0].name)), no);
-      var cw = (W - 2 * MX - 3.4) / (progs.length + 1); c.table(MX, 1.85, W - 2 * MX, { cols: [{ w: 3.4, align: 'left' }].concat(progs.map(function () { return { w: cw, align: 'right' }; }), [{ w: cw, align: 'right' }]).slice(0, progs.length + 2).map(function (x, i, a) { return i === 0 ? x : { w: cw, align: 'right' }; }), head: [c.t(T('School group', 'مجموعة المدارس'))].concat(progs.map(function (k) { return c.lang === 'ar' ? PROG[k].ar : PROG[k].en; }), [c.t(T('Total', 'الإجمالي'))]), rows: rows, rowH: rows.length > 9 ? 0.4 : 0.46, size: 12, totalRow: true });
-      c.text(c.t(T('Enrollments by school group, ' + periodEn + '.', 'التسجيلات حسب مجموعة المدارس، ' + periodAr + '.')), MX, 6.55, 10, 0.28, { size: 10, color: COL.MUTE }); } });
+    // v3.25: one table slide for school groups, or for schools (when the scope is schools). unit = 'group' | 'school'
+    function tableSlide(id, unit, ids, nameOf, countOf, nameEn, nameAr, titleEn, titleAr) {
+      var sch = unit === 'school', maxRows = sch ? 11 : 8;
+      slides.push({ id: id, name: T(nameEn, nameAr), draw: function (c, no) {
+        var list = ids.map(function (g) { var row = { g: g, name: nameOf(g), v: progs.map(function (k) { return countOf(k, g); }) }; row.t = row.v.reduce(function (a, b) { return a + b; }, 0); return row; }).sort(function (a, b) { return b.t - a.t; });
+        var top = list.slice(0, maxRows), rest = list.slice(maxRows), rows = top.map(function (x) { return [x.name].concat(x.v.map(n0), [n0(x.t)]); });
+        if (rest.length) rows.push([c.t(sch ? T('Other schools (' + rest.length + ')', 'مدارس أخرى (' + rest.length + ')') : T('Other groups (' + rest.length + ')', 'مجموعات أخرى (' + rest.length + ')'))].concat(progs.map(function (k, i) { return n0(rest.reduce(function (a, x) { return a + x.v[i]; }, 0)); }), [n0(rest.reduce(function (a, x) { return a + x.t; }, 0))]));
+        rows.push([c.t(T('Total', 'الإجمالي'))].concat(progs.map(function (k, i) { return n0(list.reduce(function (a, x) { return a + x.v[i]; }, 0)); }), [n0(list.reduce(function (a, x) { return a + x.t; }, 0))]));
+        frame(c, T(list.length + ' ' + titleEn + ', led by ' + top[0].name, list.length + ' ' + titleAr + '، وفي المقدمة ' + iso(top[0].name)), no);
+        var cw = (W - 2 * MX - 4.2) / (progs.length + 1);
+        c.table(MX, 1.85, W - 2 * MX, { cols: [{ w: 4.2, align: 'left' }].concat(progs.map(function () { return { w: cw, align: 'right' }; }), [{ w: cw, align: 'right' }]), head: [c.t(sch ? T('School', 'المدرسة') : T('School group', 'مجموعة المدارس'))].concat(progs.map(function (k) { return c.lang === 'ar' ? PROG[k].ar : PROG[k].en; }), [c.t(T('Total', 'الإجمالي'))]), rows: rows, rowH: rows.length > 10 ? 0.34 : rows.length > 9 ? 0.4 : 0.46, size: rows.length > 10 ? 11 : 12, totalRow: true });
+        c.text(c.t(sch ? T('Enrollments by school, ' + periodEn + '.', 'التسجيلات حسب المدرسة، ' + periodAr + '.') : T('Enrollments by school group, ' + periodEn + '.', 'التسجيلات حسب مجموعة المدارس، ' + periodAr + '.')), MX, 6.55, 10, 0.28, { size: 10, color: COL.MUTE }); } });
+    }
+    var gidList = Object.keys(gids);
+    if (gidList.length > 1 && o.groupTable !== false) tableSlide('groups', o.unit === 'school' ? 'school' : 'group', gidList, function (g) { return (D.groupNames[g] || [(o.unit === 'school' ? 'School ' : 'Group ') + g])[0]; }, function (k, g) { return P[k].groups[g] || 0; }, o.unit === 'school' ? 'School table' : 'Group table', o.unit === 'school' ? 'جدول المدارس' : 'جدول المجموعات', o.unit === 'school' ? 'schools' : 'school groups', o.unit === 'school' ? 'مدرسة' : 'مجموعة مدارس');
+    // school-by-school table for group reports: o.schools = { program: { sid: enrollments } }, D.schoolNames = { sid: [school, group] }
+    if (o.schools && o.unit !== 'school') { var sids = {}; progs.forEach(function (k) { Object.keys(o.schools[k] || {}).forEach(function (x) { sids[x] = 1; }); }); sids = Object.keys(sids); if (sids.length > 1) tableSlide('schools', 'school', sids, function (x) { return (D.schoolNames && D.schoolNames[x] ? D.schoolNames[x][0] : 'School ' + x); }, function (k, x) { return (o.schools[k] || {})[x] || 0; }, 'School table', 'جدول المدارس', 'schools', 'مدرسة'); }
 
     // next steps
     var nx = o.next && o.next.length ? o.next : defaultNext(P, progs, o.lang);
