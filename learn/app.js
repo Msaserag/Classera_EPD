@@ -296,14 +296,14 @@
     { sel: '.top .chip', en: ['Your account', 'Change your password, rate the HUB, or take this tour again from here.'], ar: ['حسابك', 'غيّر كلمة المرور أو قيّم المنصة أو أعد هذه الجولة من هنا.'] }
   ];
   function tourKey() { return 'psh.tour.v1.' + (S.real && S.real.username || (S.user && S.user.username) || 'u'); }
-  function startTour(manual) {
+  function startTour(manual, custom) {
     if (document.getElementById('tour')) return;
     var L = TOUR_TXT[S.lang] || TOUR_TXT.en, rtl = S.lang === 'ar';
-    var steps = TOUR_STEPS.filter(function (x) { var el = document.querySelector(x.sel); return el && el.offsetParent !== null; });
+    var steps = (custom || TOUR_STEPS).filter(function (x) { var el = document.querySelector(x.sel); return el && el.offsetParent !== null; });
     if (!steps.length) return;
     var i = 0, ring = h('div', { class: 'tour-ring' }), pop = h('div', { class: 'tour-pop', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'tour-t', dir: rtl ? 'rtl' : 'ltr' });
     var root = h('div', { id: 'tour' }, ring, pop);
-    function finish() { ls(tourKey(), '1'); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', place); root.remove(); }
+    function finish() { if (!custom) ls(tourKey(), '1'); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', place); root.remove(); }
     function onKey(e) { if (e.key === 'Escape') finish(); else if (e.key === 'ArrowRight') go(rtl ? -1 : 1); else if (e.key === 'ArrowLeft') go(rtl ? 1 : -1); }
     function go(d) { var n = i + d; if (n < 0) return; if (n >= steps.length) { finish(); return; } i = n; place(); }
     function place() {
@@ -327,6 +327,16 @@
     }
     document.body.appendChild(root); document.addEventListener('keydown', onKey); window.addEventListener('resize', place); place();
   }
+  /** Tour of the Training Requests page (button "Tour" next to Guide). Stops for things the role cannot see are skipped. */
+  var REQ_TOUR = [
+    { sel: '.ph .acts .btn.p', en: ['Create a request', 'Four short steps: client (existing or new), audience, session date and hours, then a review before you submit. Less than 72 hours and 3 working days notice needs an exception reason.'], ar: ['إنشاء طلب', 'أربع خطوات قصيرة: العميل (حالي أو جديد)، الجمهور، موعد الجلسة وساعاتها، ثم مراجعة قبل الإرسال. أقل من 72 ساعة و3 أيام عمل يحتاج سبب استثناء.'] },
+    { sel: '.rq-forms', en: ['Session forms and kit', 'Share the attendance form and the survey with every session, and open the training kit.'], ar: ['نماذج الجلسة', 'شارك نموذج الحضور والاستبيان في كل جلسة وافتح حقيبة التدريب.'] },
+    { sel: '.flow', en: ['Where every request stands', 'Requested, Under review, Approved, Scheduled, Delivered, Closed, Completed or Rejected. Click a stage to show only those requests.'], ar: ['حالة كل طلب', 'مطلوب، قيد المراجعة، معتمد، مجدول، تم التنفيذ، مغلق، مكتمل أو مرفوض. اضغط على مرحلة لعرض طلباتها فقط.'] },
+    { sel: '.rqtools', en: ['Find, size and shape the list', 'Search by client, ID, country, supervisor or trainer, choose rows per page, and pick the columns you want. Export gives every filtered row.'], ar: ['البحث وتنظيم القائمة', 'ابحث بالعميل أو الرقم أو الدولة أو المشرف أو المدرب، واختر عدد الصفوف والأعمدة. التصدير يشمل كل الصفوف المصفاة.'] },
+    { sel: '.holder-rq table tbody tr', en: ['Open a request', 'Click a row to see the details, change the trainer, record the session (meeting link, invite, attendees, survey) and move the request to its next status. The Attention column shows what is still missing.'], ar: ['فتح الطلب', 'اضغط على صف لعرض التفاصيل وتغيير المدرب وتسجيل الجلسة (رابط الاجتماع والدعوة والحضور والاستبيان) ونقل الطلب للحالة التالية. عمود الانتباه يوضح ما ينقص.'] },
+    { sel: '.ph .acts .rq-check', en: ['Trainer checklist', 'A reminder for before, during and after each session. Ticks are saved on your device.'], ar: ['قائمة المدرب', 'تذكير لما قبل الجلسة وأثناءها وبعدها. العلامات تحفظ على جهازك.'] },
+    { sel: '.ph .acts .rq-guide', en: ['Guide', 'The full step by step guide to requesting, approving, running and closing a training session.'], ar: ['الدليل', 'الدليل الكامل لطلب جلسة التدريب واعتمادها وتنفيذها وإغلاقها.'] }
+  ];
   function maybeStartTour() {
     if (S.tourChecked || !S.user || S.user.mustChange || S.route !== 'dashboard') return; S.tourChecked = true;
     if (ls(tourKey())) return;
@@ -1147,7 +1157,7 @@
     function row(label, url, note, sheet) {
       return h('div', { class: 'frm' }, h('b', {}, label), url ? h('span', { style: 'display:inline-flex;gap:6px;flex-wrap:wrap' }, h('a', { class: 'btn p', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Open'), sheet && lvl() >= 40 ? h('a', { class: 'btn', href: sheet, target: '_blank', rel: 'noopener noreferrer', title: 'Excel responses, view only' }, 'View responses') : null, h('button', { class: 'btn', onclick: function () { if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }); } }, 'Copy link')) : h('span', { class: 'tag warn' }, 'Coming soon'), h('small', {}, note));
     }
-    return h('div', { class: 'card', style: 'margin-bottom:14px' }, h('h3', {}, 'Session forms and training kit'), h('p', { class: 'sub' }, 'Share the two forms with every session. Both are filled in during the session. Follow up on the survey after it. The training kit holds the material.'),
+    return h('div', { class: 'card rq-forms', style: 'margin-bottom:14px' }, h('h3', {}, 'Session forms and training kit'), h('p', { class: 'sub' }, 'Share the two forms with every session. Both are filled in during the session. Follow up on the survey after it. The training kit holds the material.'),
       h('div', { class: 'frmgrid' }, row('Attendance form', at, at ? 'Fill in during the session' : 'Will be added here soon. Until then, enter the actual number of attendees on the request.', CFG.ATTENDANCE_SHEET_URL), row('Session survey', sv, 'Attendees fill it in during the session. Follow up after it.', CFG.SURVEY_SHEET_URL), row('Classera PS Training Kit', kit, 'All training material on SharePoint, in one place.')));
   }
   /** v3.10: every column of the request can be shown. The default set is what people need day to day; the rest is one click away under Columns. */
@@ -1208,7 +1218,7 @@
       h('div', { style: 'margin-top:14px;display:flex;justify-content:flex-end' }, h('button', { class: 'btn p', onclick: function () { m.remove(); render(); } }, 'Close'))));
   }
   PAGES.requests = function (box) {
-    box.appendChild(head(t('requests'), 'Request, 72-hour notice, approval, session, attendance, survey and certificate.', [h('button', { class: 'btn p', onclick: function () { requestForm(); } }, '+ New request'), h('button', { class: 'btn', onclick: function () { S.cache.requests = null; render(); } }, 'Refresh'), filteredExport(function () { return S.rqRows || []; }, 'requests', function () { return exportCols(S.rqRows || [], 'requests', RQ_COLS); }), h('button', { class: 'btn', onclick: function () { checklist(null); } }, 'Trainer checklist'), h('a', { class: 'btn', href: '#/guide' }, 'Guide')]));
+    box.appendChild(head(t('requests'), 'Request, 72-hour notice, approval, session, attendance, survey and certificate.', [h('button', { class: 'btn p', onclick: function () { requestForm(); } }, '+ New request'), h('button', { class: 'btn', onclick: function () { S.cache.requests = null; render(); } }, 'Refresh'), filteredExport(function () { return S.rqRows || []; }, 'requests', function () { return exportCols(S.rqRows || [], 'requests', RQ_COLS); }), h('button', { class: 'btn rq-check', onclick: function () { checklist(null); } }, 'Trainer checklist'), h('a', { class: 'btn rq-guide', href: '#/guide' }, 'Guide'), h('button', { class: 'btn', onclick: function () { startTour(true, REQ_TOUR); } }, 'Tour')]));
     box.appendChild(formsPanel());
     var ph = skeleton(); box.appendChild(ph);
     loadTrainers();
@@ -1216,7 +1226,7 @@
     load('requests', 'requests', null, stale).then(function (rows) {
       if (stale) S.reqAt = Date.now();
       ph.remove(); var statuses = Object.keys(FLOW), st = S.rq = S.rq || { page: 1, size: 100, sort: { k: 'id', dir: -1 }, q: '', status: '' };
-      S.rqSel = S.rqSel || {}; var flow = h('div', { class: 'flow', role: 'list' }), tools = h('div', { class: 'rqtools' }), holder = h('div', { class: 'card' }), top = h('div', {}), bottom = h('div', {});
+      S.rqSel = S.rqSel || {}; var flow = h('div', { class: 'flow', role: 'list' }), tools = h('div', { class: 'rqtools' }), holder = h('div', { class: 'card holder-rq' }), top = h('div', {}), bottom = h('div', {});
       function filtered() {
         var q = st.q.trim().toLowerCase();
         return rows.filter(function (r) { return (!st.status || r.status === st.status) && (!q || [r.id, r.client, r.country, r.audience, r.supervisor, r.trainer, r.requestedBy, r.language, r.mode].join(' ').toLowerCase().indexOf(q) >= 0); });
