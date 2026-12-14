@@ -73,12 +73,13 @@
     if (MOCK) return mockApi(action, params || {});
     var bodyObj = Object.assign({ action: action, token: S.token }, params || {});
     if (S.viewAs && !bodyObj._noView) bodyObj.viewAs = S.viewAs; delete bodyObj._noView;
+    var quiet = !!bodyObj._quiet; delete bodyObj._quiet; // background calls (notifications) never show the top progress bar
     var body = JSON.stringify(bodyObj);
-    busy(1);
+    if (!quiet) busy(1);
     return fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, redirect: 'follow' })
       .then(function (r) { return r.json(); })
       .then(function (j) { if (!j.ok) { if (/expired|not signed/i.test(j.error)) { doLogout(true); } throw new Error(j.error || 'Request failed'); } return j.data; })
-      .then(function (d) { busy(-1); return d; }, function (e) { busy(-1); throw e; });
+      .then(function (d) { if (!quiet) busy(-1); return d; }, function (e) { if (!quiet) busy(-1); throw e; });
   }
   function load(key, action, params, force) {
     if (!force && S.cache[key]) return Promise.resolve(S.cache[key]);
@@ -377,6 +378,54 @@
     return h('div', {}, items.map(function (it, i) { return h('div', Object.assign({ class: 'rank' + (onPick ? ' pick' : '') }, onPick ? { title: 'Show certificates for ' + it.n, onclick: function () { onPick(it.n); } } : {}), h('span', { class: 'no' }, i + 1), h('span', { class: 'nm' }, it.n), h('span', { class: 'vl' }, fmt(it.v)), h('div', { class: 'bar' }, h('i', { style: 'width:' + Math.min(100, (it.v / max) * 100) + '%' }))); }));
   }
   /** Table. opt.sortable === false switches sorting off (server paged data); opt.onSort + opt.sort let the caller sort across pages. */
+  // ---------- column menu: sort, filter by value and see what a column holds (opt-in per table through opt.filt)
+  var _cm = null, _cmAt = 0;
+  function closeColMenu() { if (_cm) { _cm.remove(); _cm = null; } }
+  document.addEventListener('click', function (e) { if (_cm && !_cm.contains(e.target) && !(e.target.closest && e.target.closest('.thf'))) closeColMenu(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeColMenu(); });
+  window.addEventListener('resize', closeColMenu);
+  document.addEventListener('scroll', function (e) { if (_cm && Date.now() - _cmAt > 400 && !_cm.contains(e.target)) closeColMenu(); }, true);
+  function colKind(vs) {
+    var v = vs.filter(function (x) { return x.v !== ''; }); if (!v.length) return 'Text';
+    if (v.every(function (x) { return /^-?\d+(\.\d+)?$/.test(x.v); })) return 'Number';
+    if (v.every(function (x) { return /^\d{4}-\d{2}-\d{2}/.test(x.v); })) return 'Date';
+    return 'Text';
+  }
+  /** F = { sel: {colId: [values]}, vals(c) -> [{v, n}], set(c, array|null), sortBy(c, dir) }. Values and counts already respect the table's other filters. */
+  function openColMenu(btn, c, F) {
+    closeColMenu();
+    var vs = F.vals(c), kind = colKind(vs), cur = F.sel[c.id] || null, pick = {};
+    vs.forEach(function (x) { pick[x.v] = cur ? cur.indexOf(x.v) >= 0 : true; });
+    var lab = kind === 'Number' ? ['Smallest first', 'Largest first'] : kind === 'Date' ? ['Oldest first', 'Newest first'] : ['A to Z', 'Z to A'];
+    var q = h('input', { type: 'search', placeholder: 'Search values...', 'aria-label': 'Search values' }), list = h('div', { class: 'cmlist' }), info = h('div', { class: 'cmsum' });
+    function count() { var n = vs.filter(function (x) { return pick[x.v]; }).length; info.textContent = n + ' of ' + vs.length + ' selected'; }
+    function shown() { var t = q.value.trim().toLowerCase(); return vs.filter(function (x) { return !t || (x.v || '(blank)').toLowerCase().indexOf(t) >= 0; }); }
+    function paint() {
+      var sh = shown();
+      list.replaceChildren.apply(list, sh.length ? sh.map(function (x) {
+        var cb = h('input', { type: 'checkbox', checked: !!pick[x.v], onchange: function () { pick[x.v] = cb.checked; count(); } });
+        return h('label', { class: 'cmrow' }, cb, h('span', { class: 'cmv', title: x.v || '(blank)' }, x.v || '(blank)'), h('small', {}, String(x.n)));
+      }) : [h('div', { class: 'cmnone' }, 'No matching values')]);
+      count();
+    }
+    q.addEventListener('input', paint);
+    function setShown(on) { shown().forEach(function (x) { pick[x.v] = on; }); paint(); }
+    function apply() {
+      var sel = vs.filter(function (x) { return pick[x.v]; }).map(function (x) { return x.v; });
+      if (!sel.length) { toast('Pick at least one value, or use Clear filter', true); return; }
+      closeColMenu(); F.set(c, sel.length === vs.length ? null : sel);
+    }
+    var m = h('div', { id: 'colmenu', class: 'colmenu', role: 'dialog', 'aria-label': 'Column menu' },
+      h('div', { class: 'cmhd' }, h('b', {}, typeof c.h === 'string' ? c.h : c.id), h('small', {}, kind + ' column, ' + vs.length + ' different value' + (vs.length === 1 ? '' : 's'))),
+      h('div', { class: 'cmsort' }, h('button', { class: 'btn', onclick: function () { closeColMenu(); F.sortBy(c, 1); } }, '↑ ' + lab[0]), h('button', { class: 'btn', onclick: function () { closeColMenu(); F.sortBy(c, -1); } }, '↓ ' + lab[1])),
+      q, h('div', { class: 'cmtools' }, h('button', { class: 'lnk', onclick: function () { setShown(true); } }, 'Select all'), h('button', { class: 'lnk', onclick: function () { setShown(false); } }, 'Clear all'), info),
+      list,
+      h('div', { class: 'cmfoot' }, h('button', { class: 'btn', disabled: !cur, onclick: function () { closeColMenu(); F.set(c, null); } }, 'Clear filter'), h('button', { class: 'btn p', onclick: apply }, 'Apply')));
+    document.body.appendChild(m); _cm = m; _cmAt = Date.now(); paint();
+    var r = btn.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - mw - 8)) + 'px'; m.style.top = Math.max(8, Math.min(r.bottom + 4, window.innerHeight - mh - 8)) + 'px';
+    try { q.focus({ preventScroll: true }); } catch (e) { q.focus(); }
+  }
   function table(cols, rows, onRow, opt) {
     opt = opt || {}; var local = opt.sortable !== false && !opt.onSort, st = { i: -1, dir: 1 };
     function val(c, r) { var v = c.f ? c.f(r) : r[c.k]; if (v && v.nodeType) v = v.textContent; return v == null ? '' : v; }
@@ -389,6 +438,10 @@
     var head = h('tr', {}, cols.map(function (c, i) {
       var can = (local && rows.length > 1) || (opt.onSort && c.k), isOn = opt.sort && c.k && opt.sort.k === c.k;
       var th = h('th', { class: (can ? 'sortable' : '') + (isOn ? ' sorted' + (opt.sort.dir < 0 ? ' desc' : '') : ''), 'aria-sort': isOn ? (opt.sort.dir < 0 ? 'descending' : 'ascending') : null }, c.h, can ? h('span', { class: 'arr' }, '↑') : null);
+      if (opt.filt && c.k) {
+        var on = !!opt.filt.sel[c.id]; th.classList.add('hasf');
+        th.appendChild(h('button', { class: 'thf' + (on ? ' on' : ''), type: 'button', 'aria-label': 'Sort and filter ' + (typeof c.h === 'string' ? c.h : c.id), title: on ? 'Filtered: ' + opt.filt.sel[c.id].length + ' value(s). Click to change.' : 'Sort, filter and see the values in this column', onclick: function (e) { e.stopPropagation(); openColMenu(e.currentTarget, c, opt.filt); } }, '▾'));
+      }
       if (can) th.addEventListener('click', function () {
         if (opt.onSort) return opt.onSort(c);
         st.dir = st.i === i ? -st.dir : 1; st.i = i; ths.forEach(function (x, k) { x.classList.toggle('sorted', k === i); x.classList.toggle('desc', k === i && st.dir < 0); }); draw();
@@ -1300,10 +1353,22 @@
       if (stale) S.reqAt = Date.now();
       ph.remove(); var statuses = Object.keys(FLOW), st = S.rq = S.rq || { page: 1, size: 100, sort: { k: 'id', dir: -1 }, q: '', status: '' };
       S.rqSel = S.rqSel || {}; var flow = h('div', { class: 'flow', role: 'list' }), tools = h('div', { class: 'rqtools' }), holder = h('div', { class: 'card holder-rq' }), top = h('div', {}), bottom = h('div', {});
-      function filtered() {
-        var q = st.q.trim().toLowerCase();
-        return rows.filter(function (r) { return (!st.status || r.status === st.status) && (!q || [r.id, r.client, r.country, r.audience, r.supervisor, r.trainer, r.requestedBy, r.language, r.mode].join(' ').toLowerCase().indexOf(q) >= 0); });
-      }
+      st.cf = st.cf || {}; // v3.29: per column value filters from the header menus
+      function fv(c, r) { var v = r[c.k]; v = v == null ? '' : String(v).trim(); return /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : v; }
+      function colOf(id) { return RQ_COLS.filter(function (c) { return c.id === id; })[0]; }
+      function passes(r, skipId) { for (var id in st.cf) { if (id === skipId || !st.cf[id]) continue; var c = colOf(id); if (c && st.cf[id].indexOf(fv(c, r)) < 0) return false; } return true; }
+      function baseOk(r) { var q = st.q.trim().toLowerCase(); return (!st.status || r.status === st.status) && (!q || [r.id, r.client, r.country, r.audience, r.supervisor, r.trainer, r.requestedBy, r.language, r.mode].join(' ').toLowerCase().indexOf(q) >= 0); }
+      function filtered() { return rows.filter(function (r) { return baseOk(r) && passes(r); }); }
+      var colFilt = {
+        sel: st.cf,
+        vals: function (c) {
+          var m = {}, re = /^-?\d+(\.\d+)?$/; rows.forEach(function (r) { if (!baseOk(r) || !passes(r, c.id)) return; var v = fv(c, r); m[v] = (m[v] || 0) + 1; });
+          return Object.keys(m).sort(function (a, b) { if (a === '' || b === '') return a === b ? 0 : (a === '' ? 1 : -1); return re.test(a) && re.test(b) ? parseFloat(a) - parseFloat(b) : a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }); }).map(function (v) { return { v: v, n: m[v] }; });
+        },
+        set: function (c, arr) { if (arr) st.cf[c.id] = arr; else delete st.cf[c.id]; st.page = 1; draw(); },
+        sortBy: function (c, dir) { st.sort = { k: c.k, dir: dir }; st.page = 1; draw(); }
+      };
+      var clrBtn = h('button', { class: 'btn', style: 'display:none', onclick: function () { st.cf = colFilt.sel = {}; st.page = 1; draw(); } }, 'Clear column filters');
       function pagerBar(total, pages) {
         var from = total ? (st.page - 1) * st.size + 1 : 0, to = Math.min(total, st.page * st.size);
         return h('div', { class: 'rqpager' }, h('button', { class: 'btn', disabled: st.page <= 1, onclick: function () { st.page--; draw(); } }, '← Back'),
@@ -1323,12 +1388,13 @@
         S.rqNav = list.map(function (r) { return r.id; });
         var part = list.slice((st.page - 1) * st.size, st.page * st.size), cols = visibleCols('requests', RQ_COLS);
         if (lvl() >= 80) cols = [selCol(part)].concat(cols);
-        holder.replaceChildren(bulkBar(rows, draw), table(cols, part, requestDetail, { onSort: function (c) { st.sort = st.sort.k === c.k ? { k: c.k, dir: -st.sort.dir } : { k: c.k, dir: 1 }; st.page = 1; draw(); }, sort: st.sort }));
+        var nf = Object.keys(st.cf).length; clrBtn.style.display = nf ? '' : 'none'; clrBtn.textContent = 'Clear column filters (' + nf + ')';
+        holder.replaceChildren(bulkBar(rows, draw), table(cols, part, requestDetail, { filt: colFilt, onSort: function (c) { st.sort = st.sort.k === c.k ? { k: c.k, dir: -st.sort.dir } : { k: c.k, dir: 1 }; st.page = 1; draw(); }, sort: st.sort }));
         top.replaceChildren(pagerBar(list.length, pages)); bottom.replaceChildren(pages > 1 || list.length > 10 ? pagerBar(list.length, pages) : '');
       }
       var qIn = h('input', { type: 'search', class: 'rqsearch', placeholder: 'Search client, ID, country, supervisor, trainer...', value: st.q, 'aria-label': 'Search requests', oninput: function () { st.q = qIn.value; st.page = 1; draw(); } });
       var sizeSel = h('select', { class: 'viewas', 'aria-label': 'Rows per page', onchange: function () { st.size = Number(sizeSel.value); st.page = 1; draw(); } }, [25, 50, 75, 100, 200, 500].map(function (n) { return h('option', { value: n, selected: n === st.size }, n + ' per page'); }));
-      tools.appendChild(qIn); tools.appendChild(sizeSel); tools.appendChild(colChooser('requests', RQ_COLS, draw));
+      tools.appendChild(qIn); tools.appendChild(sizeSel); tools.appendChild(colChooser('requests', RQ_COLS, draw)); tools.appendChild(clrBtn);
       drawFlow(); box.appendChild(flow); box.appendChild(tools); box.appendChild(top); box.appendChild(holder); box.appendChild(bottom); draw();
       if (S.openReq) { var id = S.openReq; S.openReq = null; var hit = rows.filter(function (r) { return r.id === id; })[0]; if (hit) requestDetail(hit); }
     }).catch(fail(box, ph));
@@ -2119,7 +2185,7 @@
   }
   function loadNotif() {
     if (!S.user || S._notifBusy) return; S._notifBusy = true;
-    api('notifications').then(function (d) { var known = S._notifIds || null, now = (d || []).map(function (i) { return i.id; }), seen = seenIds(); S._notifIds = now; if (known && soundOn() && now.some(function (id) { return known.indexOf(id) < 0 && seen.indexOf(id) < 0; })) chime(); S.cache.notif = d; S._notifBusy = false; var w = document.getElementById('bellwrap'); if (w) w.replaceWith(bellChip()); }).catch(function () { S._notifBusy = false; });
+    api('notifications', { _quiet: true }).then(function (d) { var known = S._notifIds || null, now = (d || []).map(function (i) { return i.id; }), seen = seenIds(); S._notifIds = now; if (known && soundOn() && now.some(function (id) { return known.indexOf(id) < 0 && seen.indexOf(id) < 0; })) chime(); S.cache.notif = d; S._notifBusy = false; var w = document.getElementById('bellwrap'); if (w) w.replaceWith(bellChip()); }).catch(function () { S._notifBusy = false; });
   }
   document.addEventListener('click', function (e) { var w = document.getElementById('bellwrap'); if (w && !w.contains(e.target)) { var l = w.querySelector('.nlist'); if (l) l.hidden = true; } });
   setInterval(function () { S.cache.notif = null; loadNotif(); }, 120000);
@@ -2216,7 +2282,13 @@
         var out = { rows: rows2.slice((page - 1) * per, page * per), total: rows2.length, page: page, per: per, summary: { total: rows2.length, byState: bs, byPath: bp }, scope: { available: base.length } };
         if (p.facets) out.facets = { paths: uq('path'), roles: uq('role'), countries: uq('country'), supervisors: uq('supervisor'), courses: uq('course'), states: uq('state') };
         return out; },
-      requests: function () { return S.mockReq = S.mockReq || [{ id: 'TR001', client: 'Demo School', platform: 'eLearning', audience: 'Teachers', preferredStart: '2026-12-01T10:00', noticeOk: 'Yes', supervisor: 'Rehab Negm', status: 'Requested' }]; },
+      requests: function () {
+        if (!S.mockReq) {
+          var cl = [['Demo School', 'KSA'], ['Sample Academy', 'Egypt'], ['Example Schools', 'KSA'], ['Test Group', 'UAE']], au = ['Teacher', 'School Admin', 'Teacher, Academic Supervisor'], sv = ['Rehab Negm', 'Hanan Fayad', 'Abdelaziz Shahin'], stt = ['Requested', 'Approved', 'Approved', 'Delivered', 'Closed', 'Under review'];
+          S.mockReq = []; for (var i = 1; i <= 12; i++) { var c = cl[i % 4], d = new Date(Date.UTC(2026, 11, 1 + (i % 9), 10 + (i % 3) * 2, 0)).toISOString().slice(0, 16); S.mockReq.push({ id: 'TR' + String(i).padStart(3, '0'), client: c[0], country: c[1], platform: 'eLearning', audience: au[i % 3], preferredStart: d, hours: String(1 + (i % 2)), mode: 'Online', language: i % 4 ? 'Arabic' : 'English', noticeOk: i % 3 ? 'Yes' : 'No', attendees: String(20 + i * 3), supervisor: sv[i % 3], trainer: sv[(i + 1) % 3], status: stt[i % 6] }); }
+        }
+        return S.mockReq;
+      },
       saveRequest: function () { var r = p.record; if (r.id) { D.requests().forEach(function (x) { if (x.id === r.id) Object.keys(r).forEach(function (k) { x[k] = r[k]; }); }); return r; } r.id = 'TR00' + (D.requests().length + 1); r.status = 'Requested'; r.noticeOk = 'Yes'; D.requests().push(r); return r; },
       bulkStatus: function () { var n = 0; D.requests().forEach(function (r) { if (p.ids.indexOf(r.id) >= 0) { r.status = p.status; n++; } }); return { status: p.status, done: n, total: p.ids.length, results: p.ids.map(function (id) { return { id: id, ok: true, message: '' }; }) }; },
       deleteRequest: function () { S.mockReq = D.requests().filter(function (r) { return r.id !== p.id; }); return true; },
