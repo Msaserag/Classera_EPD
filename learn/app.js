@@ -10,8 +10,8 @@
   var PATH_NOTE = { Teacher: 'Teacher accreditation program', Admin: 'System administrator program', School: 'School program: Silver, Gold, Diamond Tech School', Other: 'Activation supervisor and trainer' };
 
   var I18N = {
-    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Programs', clients: 'Client data', groups: 'School Groups', requests: 'Training Requests', reqdash: 'Requests Dashboard', actions: 'Actions', reports: 'Reports', deck: 'Presentations', users: 'Users', settings: 'Settings', usage: 'Usage', assistant: 'Assistant', sec_training: 'Training', sec_data: 'Data', sec_admin: 'Admin', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
-    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'البرامج', clients: 'بيانات العملاء', groups: 'مجموعات المدارس', requests: 'طلبات التدريب', reqdash: 'لوحة الطلبات', actions: 'الإجراءات', reports: 'التقارير', deck: 'العروض التقديمية', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', assistant: 'المساعد', sec_training: 'التدريب', sec_data: 'البيانات', sec_admin: 'الإدارة', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
+    en: { dashboard: 'Dashboard', platforms: 'Overall Academies Performance', academies: 'Platforms', events: 'Programs', clients: 'Client data', groups: 'School Groups', team: 'Team hierarchy', requests: 'Training Requests', reqdash: 'Requests Dashboard', actions: 'Actions', reports: 'Reports', deck: 'Presentations', users: 'Users', settings: 'Settings', usage: 'Usage', assistant: 'Assistant', sec_training: 'Training', sec_data: 'Data', sec_admin: 'Admin', online: 'online', onlinenow: 'Online now', search: 'Search people, schools, courses...', refresh: 'Refresh', print: 'Print', export: 'Export CSV', logout: 'Log out', changepw: 'Change password', login: 'LOGIN', user: 'Username', pass: 'Password', remember: 'Remember me', forgot: 'Forgot password?', forgotmsg: 'Ask a PS Training HUB admin to reset your password.' },
+    ar: { dashboard: 'لوحة التحكم', platforms: 'الأداء العام للأكاديميات', academies: 'المنصات', events: 'البرامج', clients: 'بيانات العملاء', groups: 'مجموعات المدارس', team: 'الهيكل التنظيمي', requests: 'طلبات التدريب', reqdash: 'لوحة الطلبات', actions: 'الإجراءات', reports: 'التقارير', deck: 'العروض التقديمية', users: 'المستخدمون', settings: 'الإعدادات', usage: 'الاستخدام', assistant: 'المساعد', sec_training: 'التدريب', sec_data: 'البيانات', sec_admin: 'الإدارة', online: 'متصل', onlinenow: 'المتصلون الآن', search: 'ابحث عن الأشخاص والمدارس والدورات...', refresh: 'تحديث', print: 'طباعة', export: 'تصدير CSV', logout: 'تسجيل الخروج', changepw: 'تغيير كلمة المرور', login: 'دخول', user: 'اسم المستخدم', pass: 'كلمة المرور', remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', forgotmsg: 'اطلب من مسؤول المنصة إعادة تعيين كلمة المرور.' }
   };
   var S = { token: null, user: null, real: null, viewAs: null, theme: 'dark', lang: 'en', route: 'dashboard', cache: {}, collapsed: false };
   function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) || I18N.en[k] || k; }
@@ -210,15 +210,16 @@
   function vis(n) { return !isHidden(n) || showDev(n); }
   function linkOk(l) { var u = String(l.url || ''); if (u.charAt(0) !== '#') return true; return vis(u.replace(/^#\//, '').split('/')[0]); }
   function showDev(n) { return isHidden(n) && S.real && S.real.role === 'Super Admin' && !S.viewAs; }
-  var NAV = [['dashboard'], ['events'], ['requests'], ['reqdash'], ['actions'], ['academies'], ['clients'], ['groups'], ['reports'], ['deck'], ['users'], ['usage'], ['assistant'], ['settings']];
+  var NAV = [['dashboard'], ['events'], ['requests'], ['reqdash'], ['actions'], ['academies'], ['clients'], ['groups'], ['team'], ['reports'], ['deck'], ['users'], ['usage'], ['assistant'], ['settings']];
   // Sidebar groups. Only the order and the headings are new: who sees which tab is decided by the same filter as before.
-  var NAVSEC = { events: 'training', requests: 'training', reqdash: 'training', actions: 'training', academies: 'data', clients: 'data', groups: 'data', reports: 'data', deck: 'data', users: 'admin', usage: 'admin', assistant: 'admin' };
+  var NAVSEC = { events: 'training', requests: 'training', reqdash: 'training', actions: 'training', academies: 'data', clients: 'data', groups: 'data', team: 'data', reports: 'data', deck: 'data', users: 'admin', usage: 'admin', assistant: 'admin' };
   var ICON = {
     dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
     platforms: '<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>',
     events: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
     academies: '<path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/><path d="M22 9v6"/>',
     groups: '<circle cx="7" cy="8" r="2.5"/><circle cx="17" cy="8" r="2.5"/><circle cx="12" cy="16" r="2.5"/><path d="M9 9.5l2 4M15 9.5l-2 4"/>',
+    team: '<rect x="9" y="3" width="6" height="5" rx="1.2"/><rect x="2.5" y="16" width="6" height="5" rx="1.2"/><rect x="15.5" y="16" width="6" height="5" rx="1.2"/><path d="M12 8v4M5.5 16v-4h13v4"/>',
     clients: '<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/>',
     bell: '<path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
     requests: '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 11l1.5 1.5L13 10M9 16h6"/>',
@@ -1759,13 +1760,121 @@
   };
 
   PAGES.users = function (box) {
+    var orgFile = h('input', { type: 'file', accept: '.xlsx,.xls,.csv', style: 'display:none', onchange: function () { var f = orgFile.files[0]; orgFile.value = ''; if (f) orgImport(f, function () { S.cache.users = null; render(); }); } });
     if (lvl() < 80) { box.appendChild(h('div', { class: 'empty' }, 'Not allowed for your role')); return; }
-    box.appendChild(head(t('users'), 'Roles: Super Admin, Admin, Manager, PS Supervisor', [h('button', { class: 'btn p', onclick: function () { userForm(); } }, '+ Add user'), h('button', { class: 'btn', onclick: function () { api('runPipeline').then(function (r) { toast('Data refreshed: ' + r.certificates + ' certificates'); S.cache = {}; S.memo = {}; }).catch(function (e) { toast(e.message, true); }); } }, 'Refresh data')]));
+    box.appendChild(head(t('users'), 'Roles: Super Admin, Admin, Manager, PS Supervisor', [h('button', { class: 'btn p', onclick: function () { userForm(); } }, '+ Add user'), h('button', { class: 'btn', title: 'Fill in titles, direct managers and regions in Excel, then upload', onclick: function () { var d = S.cache.users, tm = S.cache.team; if (!d) return; orgDownload(d, (tm && tm.regions) || ORG_REGIONS); } }, 'Download hierarchy'), h('button', { class: 'btn', onclick: function () { orgFile.click(); } }, 'Import hierarchy'), orgFile, h('button', { class: 'btn', onclick: function () { api('runPipeline').then(function (r) { toast('Data refreshed: ' + r.certificates + ' certificates'); S.cache = {}; S.memo = {}; }).catch(function (e) { toast(e.message, true); }); } }, 'Refresh data')]));
     var ph = skeleton(); box.appendChild(ph);
-    load('users', 'users', null, true).then(function (rows) {
-      ph.remove(); box.appendChild(h('div', { class: 'card' }, table([{ h: 'Username', k: 'username' }, { h: 'Name', k: 'name' }, { h: 'Role', k: 'role' }, { h: 'Email', k: 'email' }, { h: 'Active', f: function (r) { return h('span', { class: 'tag ' + (String(r.active).toUpperCase() === 'FALSE' ? 'bad' : 'ok') }, String(r.active).toUpperCase() === 'FALSE' ? 'No' : 'Yes'); } }, { h: '', f: function (r) { return h('button', { class: 'btn', onclick: function (e) { e.stopPropagation(); if (!confirm('Reset password for ' + r.username + '?')) return; api('resetPassword', { id: r.id }).then(function (d) { showTemp(r.username, d.temporaryPassword); }).catch(function (x) { toast(x.message, true); }); } }, 'Reset'); } }], rows, userForm)));
+    Promise.all([load('users', 'users', null, true), load('team', 'team', null, true)]).then(function (both) {
+      ph.remove();
+      var rows = both[0], regions = both[1].regions || ORG_REGIONS, byName = {}; rows.forEach(function (r) { byName[orgKey(r.name)] = r; });
+      var active = rows.filter(function (r) { return String(r.active).toUpperCase() !== 'FALSE'; }), names = active.map(function (r) { return r.name; }).sort(function (a, b) { return a.localeCompare(b); });
+      function saveField(r, patch, els) {
+        els.forEach(function (e) { e.disabled = true; });
+        return api('saveUser', { record: Object.assign({ id: r.id }, patch) }).then(function () { Object.keys(patch).forEach(function (k) { r[k] = patch[k]; }); S.cache.team = null; toast('Saved'); }).catch(function (e) { toast(e.message, true); throw e; }).then(function () { els.forEach(function (x) { x.disabled = false; }); }, function () { els.forEach(function (x) { x.disabled = false; }); });
+      }
+      function mgrSel(r) {
+        var cur = r.manager || '', opts = names.filter(function (n) { return orgKey(n) !== orgKey(r.name); });
+        if (cur && opts.indexOf(cur) < 0) opts.unshift(cur);
+        var sel = h('select', { class: 'cin', 'aria-label': 'Direct manager of ' + r.name, onclick: function (e) { e.stopPropagation(); }, onchange: function () {
+          var v = sel.value, patch = { manager: v }, m = v && byName[orgKey(v)], els = [sel];
+          if (m && !r.region && m.region) { patch.region = m.region; if (r._reg) { r._reg.value = m.region; els.push(r._reg); } }
+          saveField(r, patch, els).then(function () { cur = r.manager || ''; }, function () { sel.value = cur; if (r._reg) r._reg.value = r.region || ''; });
+        } }, h('option', { value: '' }, '(none)'), opts.map(function (n) { return h('option', { value: n, selected: n === cur }, n); }));
+        return sel;
+      }
+      function regSel(r) {
+        var cur = r.region || '', opts = regions.slice(); if (cur && opts.indexOf(cur) < 0) opts.push(cur);
+        var sel = h('select', { class: 'cin', 'aria-label': 'Region of ' + r.name, onclick: function (e) { e.stopPropagation(); }, onchange: function () {
+          saveField(r, { region: sel.value }, [sel]).then(function () { cur = r.region || ''; }, function () { sel.value = cur; });
+        } }, h('option', { value: '' }, '(none)'), opts.map(function (n) { return h('option', { value: n, selected: n === cur }, n); }));
+        r._reg = sel; return sel;
+      }
+      box.appendChild(h('div', { class: 'card' }, h('p', { class: 'sub', style: 'margin:0 0 8px' }, 'Pick the direct manager and region right in the table. It saves at once and the Team hierarchy page follows. Click a row to edit the job title and other details.'), table([{ h: 'Username', k: 'username' }, { h: 'Name', k: 'name' }, { h: 'Title', k: 'title' }, { h: 'Role', k: 'role' }, { h: 'Direct manager', f: mgrSel }, { h: 'Region', f: regSel }, { h: 'Email', k: 'email' }, { h: 'Active', f: function (r) { return h('span', { class: 'tag ' + (String(r.active).toUpperCase() === 'FALSE' ? 'bad' : 'ok') }, String(r.active).toUpperCase() === 'FALSE' ? 'No' : 'Yes'); } }, { h: '', f: function (r) { return h('button', { class: 'btn', onclick: function (e) { e.stopPropagation(); if (!confirm('Reset password for ' + r.username + '?')) return; api('resetPassword', { id: r.id }).then(function (d) { showTemp(r.username, d.temporaryPassword); }).catch(function (x) { toast(x.message, true); }); } }, 'Reset'); } }], rows, userForm)));
     }).catch(fail(box, ph));
   };
+  // ---------- v3.30: Team hierarchy (everyone from Supervisor up can look; admins set the links on the Users page)
+  PAGES.team = function (box) {
+    var st = S.tm = S.tm || { region: '', q: '' };
+    box.appendChild(head(t('team'), 'Who reports to whom. The direct manager, region and title are set on the Users page' + (lvl() >= 80 ? ' (you can edit them there).' : ' by an admin.'), lvl() >= 80 ? [h('a', { class: 'btn', href: '#/users' }, 'Edit on the Users page')] : []));
+    var ph = skeleton(); box.appendChild(ph);
+    load('team', 'team', null, true).then(function (d) {
+      ph.remove();
+      var by = {}, kids = {}, seen = {}, people = d.people.slice(), order = d.regions || ORG_REGIONS, LV = { 'Super Admin': 5, Admin: 4, Executive: 4, Manager: 3, 'PS Supervisor': 1 };
+      people.forEach(function (p) { by[orgKey(p.name)] = p; });
+      function parentOf(p) { var m = p.manager && by[orgKey(p.manager)]; return m && m !== p ? m : null; }
+      people.forEach(function (p) { var m = parentOf(p); if (m) (kids[orgKey(m.name)] = kids[orgKey(m.name)] || []).push(p); });
+      function ri(p) { var i = order.indexOf(p.region); return i < 0 ? 99 : i; }
+      Object.keys(kids).forEach(function (k) { kids[k].sort(function (a, b) { return ri(a) - ri(b) || (LV[b.role] || 0) - (LV[a.role] || 0) || a.name.localeCompare(b.name); }); });
+      var roots = people.filter(function (p) { return !parentOf(p); }), trees = roots.filter(function (p) { return (kids[orgKey(p.name)] || []).length; }).sort(function (a, b) { return (LV[b.role] || 0) - (LV[a.role] || 0) || a.name.localeCompare(b.name); }), loose = roots.filter(function (p) { return !(kids[orgKey(p.name)] || []).length; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+      var cards = [];
+      function initials(n) { var w = String(n).trim().split(/\s+/); return ((w[0] || '')[0] || '') + ((w.length > 1 ? w[w.length - 1][0] : '') || ''); }
+      function tone(p) { return p.role === 'Manager' ? 'mid' : (p.role === 'PS Supervisor' ? 'low' : 'top'); }
+      function card(p, eff, label, unlinked) {
+        var el = h('div', { class: 'tcard ' + tone(p) + (unlinked ? ' unl' : ''), title: p.name + ' (' + p.username + ')' + (p.region ? ', ' + p.region : '') }, h('span', { class: 'tav' }, initials(p.name).toUpperCase()), h('span', { class: 'tnm' }, h('b', {}, p.name), h('small', {}, p.title || p.role)));
+        el._p = p; el._eff = eff; cards.push(el); return label ? h('div', { class: 'tcw' }, h('div', { class: 'treg' }, label), el) : el;
+      }
+      function node(p, parentEff, guard) {
+        var k = orgKey(p.name); if (guard[k]) return h('div', {}); guard = Object.assign({}, guard); guard[k] = 1;
+        var eff = p.region || parentEff || '', label = p.region && p.region !== parentEff ? p.region : '', kidsL = kids[k] || [], leafOnly = kidsL.length && kidsL.every(function (c) { return !(kids[orgKey(c.name)] || []).length; });
+        var n = h('div', { class: 'tn' }, card(p, eff, label));
+        if (kidsL.length) n.appendChild(h('div', { class: 'tkids ' + (leafOnly ? 'v' : 'h') }, kidsL.map(function (c) { return node(c, eff, guard); })));
+        return n;
+      }
+      var tree = h('div', { class: 'otree' }, trees.map(function (r) { return node(r, '', {}); }));
+      var unl = loose.length ? h('div', { class: 'tloose' }, h('h3', {}, 'Unlinked (no manager)'), h('p', { class: 'sub' }, 'People without a direct manager who do not manage anyone. Set a direct manager on the Users page to place them in the chart.'), h('div', { class: 'tlrow' }, loose.map(function (p) { return card(p, p.region || '', '', true); }))) : null;
+      function paint() {
+        var q = st.q.trim().toLowerCase(), n = 0;
+        cards.forEach(function (c) { var p = c._p, hit = (!st.region || c._eff === st.region) && (!q || [p.name, p.username, p.title, p.region].join(' ').toLowerCase().indexOf(q) >= 0); c.classList.toggle('dim', !hit && !!(st.region || q)); c.classList.toggle('hit', hit && !!q); if (hit) n++; });
+        cnt.textContent = (st.region || q) ? n + ' match' + (n === 1 ? '' : 'es') : people.length + ' people';
+      }
+      var cnt = h('span', { class: 'sub', style: 'margin:0' });
+      var rsel = h('select', { class: 'viewas', 'aria-label': 'Region', onchange: function () { st.region = rsel.value; paint(); } }, h('option', { value: '' }, 'All regions'), order.map(function (r) { return h('option', { value: r, selected: st.region === r }, r); }));
+      var q = h('input', { type: 'search', placeholder: 'Search name or title', value: st.q, 'aria-label': 'Search the hierarchy', oninput: function () { st.q = q.value; paint(); } });
+      var legend = h('div', { class: 'tleg' }, [['top', 'Leadership and admins'], ['mid', 'Managers'], ['low', 'Supervisors']].map(function (x) { return h('span', {}, h('i', { class: 'tsw ' + x[0] }), x[1]); }), h('span', {}, h('i', { class: 'tsw unl' }), 'Unlinked (no manager)'));
+      box.appendChild(h('div', { class: 'filters', style: 'align-items:center' }, q, rsel, cnt)); box.appendChild(h('div', { class: 'card' }, legend, trees.length ? tree : h('div', { class: 'empty' }, people.length ? 'No manager links yet. An admin can set the direct manager for each user on the Users page, or import them from Excel.' : 'No users yet.')));
+      if (unl) box.appendChild(h('div', { class: 'card', style: 'margin-top:14px' }, unl));
+      paint();
+    }).catch(fail(box, ph));
+  };
+  // ---------- v3.30: hierarchy import / download for the Users page
+  var ORG_REGIONS = ['Coordinator', 'Central Region', 'Eastern Region', 'Western Region', 'Egypt Region', 'Training Unit'];
+  function orgKey(n) { return String(n || '').toLowerCase().replace(/[\s._\-]+/g, ''); }
+  function orgDownload(rows, regions) {
+    return loadScript('vendor/xlsx.mini.min.js').then(function () {
+      var data = rows.filter(function (r) { return String(r.active).toUpperCase() !== 'FALSE'; }).map(function (r) { return { Username: r.username, Name: r.name, Role: r.role, Title: r.title || '', 'Direct manager': r.manager || '', Region: r.region || '' }; });
+      var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data), 'Hierarchy');
+      var help = [['How to use'], ['Fill Title, Direct manager (a full name or username from this sheet) and Region, keep the Username column, then upload the file on the Users page.'], ['An empty Direct manager or Region cell clears it. Delete a whole column to leave that field untouched.'], ['Nothing is saved until you review the list of changes and confirm.'], [''], ['Allowed regions']].concat(regions.map(function (x) { return [x]; }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(help), 'Read me'); XLSX.writeFile(wb, 'hub-team-hierarchy-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    });
+  }
+  function orgImport(file, done) {
+    loadScript('vendor/xlsx.mini.min.js').then(function () { return file.arrayBuffer(); }).then(function (buf) {
+      var wb = XLSX.read(buf, { type: 'array' }), ws = wb.Sheets[wb.SheetNames[0]], raw = XLSX.utils.sheet_to_json(ws, { defval: '' }), out = [], has = {};
+      raw.forEach(function (x) {
+        var k = {}; Object.keys(x).forEach(function (c) { k[String(c).toLowerCase().replace(/[^a-z]/g, '')] = x[c]; });
+        var o = {}; if (k.username !== undefined) o.username = String(k.username).trim(); if (k.name !== undefined) o.name = String(k.name).trim();
+        if (!o.username && !o.name) return;
+        var mg = k.directmanager !== undefined ? k.directmanager : k.manager; if (mg !== undefined) { o.manager = String(mg).trim(); has.manager = 1; }
+        if (k.region !== undefined) { o.region = String(k.region).trim(); has.region = 1; } if (k.title !== undefined) { o.title = String(k.title).trim(); has.title = 1; }
+        out.push(o);
+      });
+      if (!out.length) throw new Error('No rows with a Username or Name were found. Download the hierarchy sheet and keep its column names.');
+      if (!has.manager && !has.region && !has.title) throw new Error('The file has none of the columns Title, Direct manager or Region.');
+      return api('saveOrg', { rows: out, dryRun: true }).then(function (res) { review(res, out, done); });
+    }).catch(function (e) { toast(e.message, true); });
+  }
+  function review(res, rows, done) {
+    var ch = res.changes, rej = res.rejected, m = modal(h('div', {}));
+    var list = h('div', { class: 'tw', style: 'max-height:42vh' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Person'), h('th', {}, 'Field'), h('th', {}, 'Now'), h('th', {}, 'New'))), h('tbody', {}, ch.length ? [].concat.apply([], ch.map(function (c) { return c.diff.map(function (d, i) { return h('tr', {}, h('td', {}, i ? '' : c.name), h('td', {}, d.f), h('td', {}, d.from || '-'), h('td', {}, d.to || '(cleared)')); }); })) : [h('tr', {}, h('td', { colspan: 4 }, 'Nothing would change.'))])));
+    var go = h('button', { class: 'btn p', disabled: !ch.length, onclick: function () {
+      go.disabled = true; go.textContent = 'Saving...';
+      api('saveOrg', { rows: rows }).then(function (r2) { m.remove(); toast(r2.saved + ' user' + (r2.saved === 1 ? '' : 's') + ' updated'); S.cache.users = null; S.cache.team = null; done(); }).catch(function (e) { toast(e.message, true); go.disabled = false; go.textContent = 'Confirm and save'; });
+    } }, 'Confirm and save');
+    m.querySelector('.card').replaceChildren(h('button', { class: 'mx', type: 'button', 'aria-label': 'Close', onclick: function () { m.remove(); } }, '×'), h('div', {}, h('h3', {}, 'Review changes'),
+      h('p', { class: 'sub' }, ch.length + ' user' + (ch.length === 1 ? '' : 's') + ' will change, ' + res.unchanged + ' unchanged' + (rej.length ? ', ' + rej.length + ' skipped.' : '.')), list,
+      rej.length ? h('div', { style: 'margin-top:10px' }, h('b', {}, 'Skipped rows'), h('ul', { class: 'sub', style: 'max-height:120px;overflow:auto;margin:4px 0 0 16px' }, rej.slice(0, 30).map(function (x) { return h('li', {}, x.who + ': ' + x.reason); }))) : null,
+      h('div', { style: 'display:flex;gap:8px;justify-content:flex-end;margin-top:12px' }, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Cancel'), go)));
+  }
   // ---------- usage report (Super Admin only)
   PAGES.usage = function (box) {
     if (!(S.real && S.real.role === 'Super Admin')) { box.appendChild(h('div', { class: 'empty' }, 'Not allowed for your role')); return; }
@@ -1800,10 +1909,11 @@
     }).catch(fail(box, ph));
   };
   function showTemp(user, pw) { var m = modal(h('div', {}, h('h3', {}, 'Temporary password for ' + user), h('p', { class: 'sub' }, 'Shown once. The user must change it at first login.'), h('div', { class: 'card', style: 'font-family:monospace;font-size:18px;text-align:center' }, pw), h('div', { style: 'margin-top:12px;display:flex;gap:8px;justify-content:flex-end' }, h('button', { class: 'btn', onclick: function () { navigator.clipboard && navigator.clipboard.writeText(pw); toast('Copied'); } }, 'Copy'), h('button', { class: 'btn p', onclick: function () { m.remove(); } }, 'Done')))); }
+  function orgNames(rec) { return (S.cache.users || []).filter(function (r) { return String(r.active).toUpperCase() !== 'FALSE' && r.id !== rec.id; }).map(function (r) { return r.name; }).sort(function (a, b) { return a.localeCompare(b); }); }
   function userForm(rec) {
     rec = rec || {}; var f = {}; function inp(k, label, opts) { var el = opts ? h('select', {}, opts.map(function (o) { return h('option', { value: o, selected: rec[k] === o }, o); })) : h('input', { value: rec[k] || '' }); f[k] = el; return [h('label', {}, label), el]; }
     var roles = ['PS Supervisor', 'Manager', 'Admin'].concat(S.user.role === 'Super Admin' ? ['Super Admin'] : []), err = h('div', { class: 'err', style: 'color:var(--bad)' });
-    var m = modal(h('div', { class: 'f' }, h('h3', {}, rec.id ? 'Edit ' + rec.username : 'Add user'), inp('username', 'Username'), inp('name', 'Full name (supervisors: exactly as in CRM "Assigned To")'), inp('role', 'Role', roles), inp('email', 'Email'), inp('active', 'Active', ['TRUE', 'FALSE']), err,
+    var m = modal(h('div', { class: 'f' }, h('h3', {}, rec.id ? 'Edit ' + rec.username : 'Add user'), inp('username', 'Username'), inp('name', 'Full name (supervisors: exactly as in CRM "Assigned To")'), inp('title', 'Job title (shown on the Team hierarchy)'), inp('role', 'Role', roles), inp('manager', 'Direct manager', [''].concat(orgNames(rec))), inp('region', 'Region', [''].concat((S.cache.team && S.cache.team.regions) || ORG_REGIONS)), inp('email', 'Email'), inp('active', 'Active', ['TRUE', 'FALSE']), err,
       h('div', { style: 'margin-top:14px;display:flex;gap:8px;justify-content:flex-end' }, h('button', { class: 'btn', onclick: function () { m.remove(); } }, 'Cancel'), h('button', { class: 'btn p', onclick: function () {
         var out = { id: rec.id }; Object.keys(f).forEach(function (k) { out[k] = f[k].value; }); if (!out.username || !out.name) { err.textContent = 'Username and name are required'; return; }
         api('saveUser', { record: out }).then(function (d) { m.remove(); S.cache.users = null; if (d.temporaryPassword) showTemp(out.username, d.temporaryPassword); else toast('Saved'); render(); }).catch(function (e) { err.textContent = e.message; });
@@ -2313,7 +2423,18 @@
       },
       groupsAdmin: function () { return { canEdit: true, supervisors: sup, pipelineNote: 'Platform pages follow the change now. Certificate and enrollment rows and supervisor totals update on the next pipeline run.', groups: [['1001', 'Al Noor Schools', 'Saudi Arabia', sup[0], 'CRM', 4200, 12], ['1002', 'Future Academy', 'Egypt', 'Unmapped', 'Unmapped', 900, 3], ['1003', 'Bright Minds', 'Kuwait', 'Shared', 'Shared', 1500, 5], ['1004', 'Horizon Group', 'UAE', sup[1], 'Manual', 2600, 8]].map(function (r) { return { gid: r[0], gname: r[1], country: r[2], supervisor: r[3], source: r[4], crmOwners: r[4] === 'Shared' ? ['A', 'B'] : [], users: r[5], schools: r[6], platforms: 'eLearning, Accreditation' }; }) }; },
       saveGroupAssign: function () { return { changed: (p.gids || []).length, supervisor: p.supervisor }; },
-      users: function () { return [{ id: 'U1', username: 'demo', name: 'Demo Admin', role: 'Super Admin', email: 'demo@example.com', active: 'TRUE' }].concat(sup.map(function (n, i) { return { id: 'U' + (i + 2), username: 'sup' + i, name: n, role: 'PS Supervisor', email: '', active: 'TRUE' }; })); }, saveUser: function () { return { temporaryPassword: 'Demo-Temp-123' }; }, resetPassword: function () { return { temporaryPassword: 'Demo-Temp-456' }; }, runPipeline: function () { return { certificates: 0 }; }, export: function () { return (p.dataset === 'enrollments' ? D.enrolls : D.certs)({ filter: p.filter, per: 200, page: 1 }).rows; }
+      users: function () {
+        if (!S.mockUsers) {
+          S.mockUsers = [{ id: 'U1', username: 'demo', name: 'Demo Admin', role: 'Super Admin', email: 'demo@example.com', active: 'TRUE', manager: 'Demo Head', region: 'Training Unit', title: 'PS Training Lead' }, { id: 'U90', username: 'demo.gm', name: 'Demo GM', role: 'Executive', email: '', active: 'TRUE', manager: '', region: '', title: 'Vertical GM' }, { id: 'U91', username: 'demo.head', name: 'Demo Head', role: 'Executive', email: '', active: 'TRUE', manager: 'Demo GM', region: '', title: 'Partner Success Head' }];
+          var regs = ['Central Region', 'Eastern Region', 'Western Region', 'Egypt Region'], team = ['Rehab Negm', 'Wafaa Ibrahim', 'Tamer Lithey', 'Abdelaziz Shahin', 'Hanan Fayad', 'Dalia Elmelegy', 'Rabab Farouk', 'Fatma Mansour', 'Rasha Elesawy', 'Ahmad Abusaleem', 'Amr Magdy', 'Samah Darwish'];
+          team.forEach(function (n, i) { var isRM = i < 4; S.mockUsers.push({ id: 'U' + (i + 2), username: 'sup' + i, name: n, role: isRM ? 'Manager' : 'PS Supervisor', email: '', active: 'TRUE', manager: isRM ? 'Demo Head' : team[i % 4], region: regs[i % 4], title: isRM ? 'Region Manager' : 'Senior Partner Success Supervisor' }); });
+          S.mockUsers.push({ id: 'U99', username: 'new.person', name: 'New Person', role: 'PS Supervisor', email: '', active: 'TRUE', manager: '', region: '', title: '' });
+        }
+        return S.mockUsers;
+      },
+      team: function () { return { regions: ['Coordinator', 'Central Region', 'Eastern Region', 'Western Region', 'Egypt Region', 'Training Unit'], people: D.users().filter(function (x) { return x.active !== 'FALSE'; }).map(function (x) { return { username: x.username, name: x.name, role: x.role, title: x.title, region: x.region, manager: x.manager }; }) }; },
+      saveUser: function () { var r = p.record || {}, u = D.users().filter(function (x) { return x.id === r.id; })[0]; if (u) Object.keys(r).forEach(function (k) { if (k !== 'id') u[k] = r[k]; }); else if (r.username) D.users().push(Object.assign({ id: 'U' + (100 + D.users().length), email: '', active: 'TRUE' }, r)); return { temporaryPassword: u ? null : 'Demo-Temp-123' }; },
+      saveOrg: function () { var ch = [], rej = [], un = 0; (p.rows || []).forEach(function (r) { var u = D.users().filter(function (x) { return x.username === r.username || x.name === r.name; })[0]; if (!u) { rej.push({ who: r.username || r.name, reason: 'No user with this username or name' }); return; } var diff = []; [['manager', 'Direct manager'], ['region', 'Region'], ['title', 'Title']].forEach(function (f) { if (r[f[0]] !== undefined && String(u[f[0]] || '') !== r[f[0]]) diff.push({ f: f[1], k: f[0], from: u[f[0]] || '', to: r[f[0]] }); }); if (diff.length) { ch.push({ id: u.id, username: u.username, name: u.name, diff: diff }); if (!p.dryRun) diff.forEach(function (d) { u[d.k] = d.to; }); } else un++; }); return { changes: ch, rejected: rej, unchanged: un, saved: p.dryRun ? 0 : ch.length, dryRun: !!p.dryRun }; }, resetPassword: function () { return { temporaryPassword: 'Demo-Temp-456' }; }, runPipeline: function () { return { certificates: 0 }; }, export: function () { return (p.dataset === 'enrollments' ? D.enrolls : D.certs)({ filter: p.filter, per: 200, page: 1 }).rows; }
     };
     return new Promise(function (res, rej) { setTimeout(function () { try { res(D[action](p)); } catch (e) { rej(e); } }, 120); });
   }
