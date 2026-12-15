@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261215-1802-88492dc",
+   "at": "2026-12-15T16:02:49.988Z",
+   "sha": "88492dc",
+   "title": "Platforms flyout stays open while moving the pointer",
+   "files": [
+    {
+     "src": "shots/20261215-1802-88492dc/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261215-1802-88492dc/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261215-1802-88492dc/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261215-1802-88492dc/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261215-1802-88492dc/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261215-1701-1d8b5a9",
    "at": "2026-12-15T15:01:25.967Z",
    "sha": "1d8b5a9",
@@ -822,43 +865,7 @@
    "at": "2026-12-10T19:50:12.943Z",
    "sha": "e1c4c97",
    "title": "Turn the Spark assistant off for now",
-   "files": [
-    {
-     "src": "shots/20261210-2150-e1c4c97/01-requests.jpg",
-     "caption": {
-      "en": "Training Requests page",
-      "ar": "صفحة طلبات التدريب"
-     }
-    },
-    {
-     "src": "shots/20261210-2150-e1c4c97/02-new-request.jpg",
-     "caption": {
-      "en": "New request form",
-      "ar": "نموذج طلب جديد"
-     }
-    },
-    {
-     "src": "shots/20261210-2150-e1c4c97/03-request-detail.jpg",
-     "caption": {
-      "en": "Request details and session record",
-      "ar": "تفاصيل الطلب وسجل الجلسة"
-     }
-    },
-    {
-     "src": "shots/20261210-2150-e1c4c97/04-trainer-checklist.jpg",
-     "caption": {
-      "en": "Trainer checklist",
-      "ar": "قائمة مراجعة المدرب"
-     }
-    },
-    {
-     "src": "shots/20261210-2150-e1c4c97/05-guide.jpg",
-     "caption": {
-      "en": "Guide page",
-      "ar": "صفحة الدليل"
-     }
-    }
-   ]
+   "files": []
   },
   {
    "id": "20261210-2144-5a0be58",
