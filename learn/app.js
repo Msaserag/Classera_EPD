@@ -1741,7 +1741,46 @@
       var nameIn = h('input', { type: 'text', value: o.client || (o.scope === 'all' ? (o.lang === 'ar' ? 'جميع مجموعات المدارس' : 'All school groups') : D.scope.name), oninput: function () { o.client = this.value; clearTimeout(nameIn._t); nameIn._t = setTimeout(function () { remodel(); m = D.model; paintStage(); }, 300); } });
       function track2(f) { api('track', { page: 'deck:' + f + ':' + o.scope + ':' + o.programs.join('+') + ':' + o.lang }).catch(function () { }); }
       var pp = h('button', { class: 'btn p', onclick: function () { pp.disabled = true; pp.textContent = 'Creating...'; var inc = {}; m.slides.forEach(function (s) { inc[s.id] = !off[s.id]; }); loadScript('vendor/pptxgen.bundle.js').then(function () { return PSReport.toPptx(m, lang, inc, 'Programs Report - ' + (o.client || D.scope.name).replace(/[\\/:*?"<>|]/g, '') + ' - ' + o.ay + '.pptx'); }).then(function () { toast('PowerPoint file created'); track2('pptx'); }).catch(function (e) { toast(e.message, true); }).then(function () { pp.disabled = false; pp.textContent = 'Download PowerPoint'; }); } }, 'Download PowerPoint');
-      var pdf = h('button', { class: 'btn p', onclick: function () { printDeck(); track2('pdf'); } }, 'Download PDF');
+      var pdf = h('button', { class: 'btn p', onclick: function () { pdf.disabled = true; pdf.textContent = 'Creating...'; downloadPdf('Programs Report - ' + (o.client || D.scope.name).replace(/[\\/:*?"<>|]/g, '') + ' - ' + o.ay + '.pdf').then(function () { toast('PDF file created'); track2('pdf'); }).catch(function (e) { toast(e.message || 'Could not create the PDF', true); }).then(function () { pdf.disabled = false; pdf.textContent = 'Download PDF'; }); } }, 'Download PDF');
+      var prt = h('button', { class: 'btn', title: 'Opens the browser print window (text stays selectable)', onclick: function () { printDeck(); track2('print'); } }, 'Print version');
+      /* PDF built in the page: each slide is drawn to an image with the browser's own engine and placed on a 16:9 landscape page, so the result does not depend on the browser print settings */
+      /* draws a slide with the browser's own text engine (SVG foreignObject), so Arabic shaping matches the preview */
+      function slideToJpeg(el) {
+        var W = 1280, H = 720, SC = 2;
+        function inline(src, dst) { var cs = getComputedStyle(src), t = ''; for (var i = 0; i < cs.length; i++) t += cs[i] + ':' + cs.getPropertyValue(cs[i]) + ';'; dst.setAttribute('style', t); for (var k = 0; k < src.children.length; k++) inline(src.children[k], dst.children[k]); }
+        var c = el.cloneNode(true); inline(el, c); c.style.position = 'static'; c.style.margin = '0'; c.style.transform = 'none';
+        var xml = new XMLSerializer().serializeToString(c);
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + xml.replace(/^<([a-z0-9]+)/i, '<$1 xmlns="http://www.w3.org/1999/xhtml"') + '</foreignObject></svg>';
+        return new Promise(function (ok, no) {
+          var im = new Image(); im.onload = function () { var cv = document.createElement('canvas'); cv.width = W * SC; cv.height = H * SC; var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height); var d = atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]), u = new Uint8Array(d.length); for (var i = 0; i < d.length; i++) u[i] = d.charCodeAt(i); ok({ b: u, w: cv.width, h: cv.height }); };
+          im.onerror = function () { no(new Error('Could not draw a slide')); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        });
+      }
+      function downloadPdf(name) {
+        var host = h('div', { style: 'position:fixed;left:-20000px;top:0;width:13.333in;pointer-events:none' }); document.body.appendChild(host);
+        var no = 0, pages = [];
+        return Promise.resolve(document.fonts && document.fonts.ready).then(function () {
+          var seq = Promise.resolve();
+          included().forEach(function (x) { no++; var n = no; seq = seq.then(function () { var el = PSReport.slideEl(m, lang, x.i, n); host.replaceChildren(el); return slideToJpeg(el).then(function (pg) { pages.push(pg); }); }); });
+          return seq;
+        }).then(function () {
+          if (!pages.length) throw new Error('No slides selected');
+          var parts = [], offs = [], len = 0, enc = new TextEncoder();
+          function add(v) { var u = typeof v === 'string' ? enc.encode(v) : v; parts.push(u); len += u.length; }
+          function obj(id, body) { offs[id] = len; add(id + ' 0 obj\n' + body + '\nendobj\n'); }
+          add('%PDF-1.4\n'); var kids = pages.map(function (_, i) { return (5 + 3 * i) + ' 0 R'; }).join(' ');
+          obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, '<< /Type /Pages /Kids [' + kids + '] /Count ' + pages.length + ' >>');
+          pages.forEach(function (pg, i) {
+            var im = 3 + 3 * i, ct = 4 + 3 * i, pa = 5 + 3 * i, cs = 'q 960 0 0 540 0 0 cm /Im0 Do Q';
+            offs[im] = len; add(im + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + pg.w + ' /Height ' + pg.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + pg.b.length + ' >>\nstream\n'); add(pg.b); add('\nendstream\nendobj\n');
+            obj(ct, '<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream');
+            obj(pa, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /XObject << /Im0 ' + im + ' 0 R >> >> /Contents ' + ct + ' 0 R >>');
+          });
+          var n = 3 + 3 * pages.length, xr = len; add('xref\n0 ' + n + '\n0000000000 65535 f \n'); for (var k = 1; k < n; k++) add(('0000000000' + offs[k]).slice(-10) + ' 00000 n \n');
+          add('trailer\n<< /Size ' + n + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
+          var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(parts, { type: 'application/pdf' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        }).then(function () { host.remove(); }, function (e) { host.remove(); throw e; });
+      }
       function printDeck() {
         var host = h('div', { id: 'dk-print' }), no = 0; included().forEach(function (x) { no++; host.appendChild(h('div', { class: 'dk-page' }, PSReport.slideEl(m, lang, x.i, no))); });
         var st = h('style', { id: 'dk-print-style' }, '@page{size:13.333in 7.5in;margin:0}'); document.head.appendChild(st); document.body.appendChild(host); document.body.classList.add('dk-printing');
@@ -1754,7 +1793,7 @@
         return h('div', { class: 'fgrid' }, field('action', 'title', a.title[L]), field('details', 'text', a.text[L]), field('when (optional)', 'when', a.when));
       }));
       var skip = m.skipped.length ? h('p', { class: 'sub', style: 'color:var(--warn)' }, 'No enrollments in this scope and period for: ' + m.skipped.join(', ') + '. Those sections are left out.') : null;
-      area.replaceChildren(h('div', { class: 'card', style: 'margin-bottom:14px' }, h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end' }, h('button', { class: 'btn', onclick: function () { window.removeEventListener('resize', fit); D.step = 'setup'; setup(); } }, 'Back to setup'), h('label', { class: 'ff' }, h('span', {}, 'Report for'), nameIn), h('label', { class: 'ff' }, h('span', {}, 'Language'), langS), h('span', { style: 'flex:1' }), h('span', { class: 'sub', style: 'margin:0' }, 'Slides included: ', count), pp, pdf), skip, h('p', { class: 'sub', style: 'margin:8px 0 0' }, 'Untick a slide on the left to leave it out. What you see here is what both files contain. For the PDF, choose "Save as PDF" in the print window and keep margins at none.')),
+      area.replaceChildren(h('div', { class: 'card', style: 'margin-bottom:14px' }, h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end' }, h('button', { class: 'btn', onclick: function () { window.removeEventListener('resize', fit); D.step = 'setup'; setup(); } }, 'Back to setup'), h('label', { class: 'ff' }, h('span', {}, 'Report for'), nameIn), h('label', { class: 'ff' }, h('span', {}, 'Language'), langS), h('span', { style: 'flex:1' }), h('span', { class: 'sub', style: 'margin:0' }, 'Slides included: ', count), pp, pdf, prt), skip, h('p', { class: 'sub', style: 'margin:8px 0 0' }, 'Untick a slide on the left to leave it out. What you see here is what both files contain. The PDF is created here as landscape 16:9 pages. "Print version" opens the browser print window instead (choose "Save as PDF", landscape, margins none).')),
         h('div', { class: 'dkgrid' }, list, h('div', {}, stage, nx)));
       renderList(); paintStage(); setTimeout(fit, 0);
     }
