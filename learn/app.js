@@ -250,11 +250,12 @@
       var grp = h('div', { class: 'navgrp' }, link, fly);
       grp._sec = link._sec;
       function place() { var b = grp.getBoundingClientRect(); fly.style.top = b.top + 'px'; if (document.dir === 'rtl' || document.documentElement.dir === 'rtl') { fly.style.right = (window.innerWidth - b.right + b.width + 6) + 'px'; fly.style.left = 'auto'; } else { fly.style.left = (b.right + 6) + 'px'; } }
-      grp.addEventListener('mouseenter', function () { place(); grp.classList.add('open'); });
-      grp.addEventListener('mouseleave', function () { grp.classList.remove('open'); });
+      var closeT = 0;
+      grp.addEventListener('mouseenter', function () { clearTimeout(closeT); place(); grp.classList.add('open'); });
+      grp.addEventListener('mouseleave', function () { clearTimeout(closeT); closeT = setTimeout(function () { grp.classList.remove('open'); }, 250); });
       grp.addEventListener('focusin', function () { place(); grp.classList.add('open'); });
       grp.addEventListener('focusout', function (e) { if (!grp.contains(e.relatedTarget)) grp.classList.remove('open'); });
-      fly.addEventListener('click', function () { grp.classList.remove('open'); });
+      fly.addEventListener('click', function () { clearTimeout(closeT); grp.classList.remove('open'); });
       return grp;
     }).reduce(function (a, el) {
       var sec = el._sec || '', last = a.length ? a[a.length - 1]._sec : '';

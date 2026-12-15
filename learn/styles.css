@@ -546,3 +546,6 @@ th:hover .thf,.thf:focus-visible,.thf.on{opacity:1}
 .menu .sw::after{content:'';position:absolute;top:2px;inset-inline-start:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
 .menu .sw.on{background:var(--primary)}
 .menu .sw.on::after{inset-inline-start:18px}
+
+/* bridge the gap between the Platforms item and its flyout so the pointer can cross it */
+.fly::before{content:'';position:absolute;top:-6px;bottom:-6px;inset-inline-start:-12px;width:12px}
