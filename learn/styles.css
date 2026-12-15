@@ -262,7 +262,7 @@ tbody tr:last-child td{border-bottom:0}
 .toast{background:var(--text);color:var(--bg);padding:11px 16px;border-radius:var(--r2);max-width:360px;box-shadow:0 14px 34px -12px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;animation:slidein .3s cubic-bezier(0,0,.2,1) both}
 .toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
 .toast.e::before{background:var(--bad)}
-.menu{position:absolute;right:0;top:46px;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);min-width:200px;z-index:20;overflow:hidden;box-shadow:var(--shadow);animation:pop .15s cubic-bezier(0,0,.2,1);transform-origin:top right}
+.menu{position:absolute;inset-inline-end:0;top:46px;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);min-width:200px;z-index:20;overflow:hidden;box-shadow:var(--shadow);animation:pop .15s cubic-bezier(0,0,.2,1);transform-origin:top right}
 .menu button{display:block;width:100%;text-align:start;background:none;border:0;padding:11px 14px;cursor:pointer}
 .menu button:hover{background:var(--tint)}
 .vbar{position:sticky;top:-20px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f5b53c;color:#2a1a00;border-radius:var(--r2);padding:9px 14px;margin-bottom:16px;font-weight:600;font-size:13px;box-shadow:0 8px 22px -10px #f5b53c}
@@ -539,3 +539,10 @@ th:hover .thf,.thf:focus-visible,.thf.on{opacity:1}
 .tleg{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted);margin-bottom:6px}.tleg span{display:inline-flex;align-items:center;gap:6px}
 .tsw{width:12px;height:12px;border-radius:3px;display:inline-block;background:#8d9bb0}.tsw.top{background:var(--text)}.tsw.mid{background:#e08a2c}.tsw.unl{background:transparent;border:1.5px dashed var(--muted)}
 .tloose h3{margin:0 0 2px}.tlrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+
+/* account menu toggles */
+.menu button.trow{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line)}
+.menu .sw{position:relative;flex:none;width:36px;height:20px;border-radius:999px;background:var(--line);transition:background .15s}
+.menu .sw::after{content:'';position:absolute;top:2px;inset-inline-start:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+.menu .sw.on{background:var(--primary)}
+.menu .sw.on::after{inset-inline-start:18px}

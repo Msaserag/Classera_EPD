@@ -264,7 +264,7 @@
     var menu = null;
     var chip = h('div', { class: 'chip', onclick: function () {
       if (menu) { menu.remove(); menu = null; return; }
-      menu = h('div', { class: 'menu' }, h('div', { class: 'mhead' }, h('b', {}, S.user.name || S.user.username), h('small', {}, S.user.email || ''), h('span', { class: 'mrole' }, S.user.role)), h('button', { onclick: function () { passwordDialog(false); } }, t('changepw')), h('button', { onclick: function () { menu.remove(); menu = null; startTour(true); } }, (TOUR_TXT[S.lang] || TOUR_TXT.en).menu), h('button', { onclick: function () { feedbackDialog(); } }, S.lang === 'ar' ? 'قيّم تجربتك' : 'Rate your experience'), h('button', { onclick: function () { doLogout(); } }, t('logout'))); chip.appendChild(menu);
+      menu = h('div', { class: 'menu' }, h('div', { class: 'mhead' }, h('b', {}, S.user.name || S.user.username), h('small', {}, S.user.email || ''), h('span', { class: 'mrole' }, S.user.role)), h('button', { class: 'trow', role: 'switch', 'aria-checked': String(S.lang === 'ar'), onclick: toggleLang }, h('span', {}, S.lang === 'ar' ? 'اللغة العربية' : 'Arabic language'), h('i', { class: 'sw' + (S.lang === 'ar' ? ' on' : '') })), h('button', { class: 'trow', role: 'switch', 'aria-checked': String(S.theme === 'dark'), onclick: function () { toggleTheme(); render(true); } }, h('span', {}, S.lang === 'ar' ? 'الوضع الداكن' : 'Dark mode'), h('i', { class: 'sw' + (S.theme === 'dark' ? ' on' : '') })), h('button', { onclick: function () { passwordDialog(false); } }, t('changepw')), h('button', { onclick: function () { menu.remove(); menu = null; startTour(true); } }, (TOUR_TXT[S.lang] || TOUR_TXT.en).menu), h('button', { onclick: function () { feedbackDialog(); } }, S.lang === 'ar' ? 'قيّم تجربتك' : 'Rate your experience'), h('button', { onclick: function () { doLogout(); } }, t('logout'))); chip.appendChild(menu);
     } }, h('div', { class: 'av' }, (S.user.name || '?').charAt(0).toUpperCase()), h('span', { class: 'cname' }, String(S.user.name || S.user.username || '').split(' ')[0]));
     chip.title = (S.user.name || S.user.username || '') + ' · ' + S.user.role;
     var q = h('input', { id: 'gsearch', placeholder: t('search'), 'aria-label': t('search'), onkeydown: function (e) { if (e.key === 'Enter' && q.value.trim()) { S.search = q.value.trim(); location.hash = '#/academies/accreditation'; render(); } } });
@@ -273,8 +273,7 @@
       h('div', { class: 'brand' }, logoImg()),
       h('div', { class: 'title' }, 'PS Training HUB'), h('label', { class: 'sbox' }, q, h('kbd', {}, '/')),
       bellChip(), onlineChip(),
-      h('button', { class: 'pill', onclick: toggleLang }, S.lang === 'en' ? 'AR' : 'EN'),
-      h('button', { class: 'pill', title: 'Theme', 'aria-label': 'Theme', onclick: function () { toggleTheme(); render(true); } }, svgIcon(S.theme === 'dark' ? 'sun' : 'moon')), chip);
+      chip);
     var main = h('main', { class: 'main', id: 'main' }); if (!S.cache.notif) setTimeout(loadNotif, 2500); // v3.12: let the page data go first
     side.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) { var sh = document.querySelector('.shell'); if (sh) sh.classList.remove('navopen'); } });
     if (S.real && (LEVEL[S.real.role] || 0) >= 80) top.insertBefore(viewAsControl(), chip);
