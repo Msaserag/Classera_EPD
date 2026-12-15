@@ -66,13 +66,21 @@ a{color:var(--primary)}
 .top .brand b{font-size:17px}.top .title{flex:1;font-weight:600;color:var(--muted);padding-left:14px}
 [dir=rtl] .top .title{padding-left:0;padding-right:14px}
 .sbox{position:relative;display:block}
-.sbox input{background:var(--input);border:1px solid var(--line);border-radius:var(--r2);padding:8px 40px 8px 12px;width:280px;outline:0;transition:border-color .15s,box-shadow .15s,width .2s}
+.sbox input{background:var(--input);border:1px solid var(--line);border-radius:var(--r2);padding:8px 40px 8px 12px;width:260px;outline:0;transition:border-color .15s,box-shadow .15s,width .2s}
 .sbox input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--tint);width:340px}
 .sbox kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:inherit;font-size:11px;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:0 6px;background:var(--card);pointer-events:none}
 [dir=rtl] .sbox input{padding:8px 12px 8px 40px}[dir=rtl] .sbox kbd{right:auto;left:10px}
 .pill{border:1px solid var(--line);background:var(--input);border-radius:var(--r2);padding:7px 12px;cursor:pointer;min-width:38px}
 .pill svg{width:16px;height:16px;display:block;margin:auto}
-.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--r2);padding:4px 10px 4px 5px;background:var(--input);cursor:pointer;position:relative;max-width:300px}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--r2);padding:4px 10px 4px 5px;background:var(--input);cursor:pointer;position:relative;max-width:160px}
+.chip::after{content:'';width:6px;height:6px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg) translateY(-2px);flex:none}
+.top select.viewas.vtop{width:148px;max-width:148px;min-width:0;flex:none;text-overflow:ellipsis}
+.top .title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1200px){.top .title{display:none}.top{flex-wrap:nowrap}}
+@media(max-width:1000px){.top{gap:8px;padding:0 12px}.sbox input{width:150px}.sbox input:focus{width:200px}}
+.menu .mhead{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-width:230px}
+.menu .mhead small{color:var(--muted);font-size:12px;word-break:break-all}
+.menu .mhead .mrole{align-self:flex-start;margin-top:6px;font-size:11px;font-weight:600;color:var(--primary);background:var(--tint);border-radius:999px;padding:2px 8px}
 .chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{width:28px;height:28px;border-radius:8px;background:linear-gradient(145deg,#3b78f0,#1d3f9e);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
 .side{background:var(--side);border-right:1px solid var(--line);padding:14px 10px;overflow:auto;display:flex;flex-direction:column;gap:2px}
@@ -300,7 +308,7 @@ html.theme-anim *{transition:background-color .22s,color .22s,border-color .22s!
   .shell.navopen .side{transform:none}
   .top{gap:8px;padding:0 10px}.top .brand>div:last-child{display:none}.top select.viewas{max-width:128px;min-width:0}.top .pill{min-width:34px;padding:7px 8px}
   .sbox,.top .title,.top .brand small{display:none}
-  .chip>span{display:none}.chip{padding:4px}
+  .chip>span,.chip::after{display:none}.chip{padding:4px}
   .main{padding:16px 14px 40px}
   .hbody{grid-template-columns:1fr}.donut{width:210px;height:210px}
   .ph h2{font-size:22px}.fly{display:none!important}
