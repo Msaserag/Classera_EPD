@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261215-1244-cd4e018",
+   "at": "2026-12-15T10:44:20.152Z",
+   "sha": "cd4e018",
+   "title": "Top bar: compact account chip, shorter View as and search",
+   "files": [
+    {
+     "src": "shots/20261215-1244-cd4e018/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261215-1244-cd4e018/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261215-1244-cd4e018/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261215-1244-cd4e018/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261215-1244-cd4e018/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261214-2318-b7b539d",
    "at": "2026-12-14T21:18:48.160Z",
    "sha": "b7b539d",
@@ -822,43 +865,7 @@
    "at": "2026-12-10T15:21:35.476Z",
    "sha": "20928f8",
    "title": "Accreditation, eLearning and Enrichment: period cards, trends, funnel, expiry filter (includes #34)",
-   "files": [
-    {
-     "src": "shots/20261210-1721-20928f8/01-requests.jpg",
-     "caption": {
-      "en": "Training Requests page",
-      "ar": "صفحة طلبات التدريب"
-     }
-    },
-    {
-     "src": "shots/20261210-1721-20928f8/02-new-request.jpg",
-     "caption": {
-      "en": "New request form",
-      "ar": "نموذج طلب جديد"
-     }
-    },
-    {
-     "src": "shots/20261210-1721-20928f8/03-request-detail.jpg",
-     "caption": {
-      "en": "Request details and session record",
-      "ar": "تفاصيل الطلب وسجل الجلسة"
-     }
-    },
-    {
-     "src": "shots/20261210-1721-20928f8/04-trainer-checklist.jpg",
-     "caption": {
-      "en": "Trainer checklist",
-      "ar": "قائمة مراجعة المدرب"
-     }
-    },
-    {
-     "src": "shots/20261210-1721-20928f8/05-guide.jpg",
-     "caption": {
-      "en": "Guide page",
-      "ar": "صفحة الدليل"
-     }
-    }
-   ]
+   "files": []
   },
   {
    "id": "20261210-1444-b0ac4ef",
