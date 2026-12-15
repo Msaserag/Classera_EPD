@@ -659,7 +659,7 @@
   }
   function platformPage(box, key) {
     var nm = PLAT[key]; S.plat = S.plat || {}; var ps = S.plat[key] = S.plat[key] || { ay: '', f: {} };
-    box.appendChild(head(t('academies') + ' · ' + nm, 'Enrollment summary for the ' + nm + ' platform. It comes from the weekly export, so it shows counts by group, not individual learners.', [h('button', { class: 'btn', onclick: function () { Object.keys(S.cache).forEach(function (k) { if (k === 'perf' || k.indexOf('pf:') === 0) S.cache[k] = null; }); render(); } }, t('refresh'))]));
+    box.appendChild(head(t('academies') + ' · ' + nm, 'Enrollment summary for the ' + nm + ' platform. It comes from the weekly export. The tables show groups, and the Schools table appears when the selection has up to 40 groups.', [h('button', { class: 'btn', onclick: function () { Object.keys(S.cache).forEach(function (k) { if (k === 'perf' || k.indexOf('pf:') === 0) S.cache[k] = null; }); render(); } }, t('refresh'))]));
     var ph = skeleton(); box.appendChild(ph);
     load('perf', 'perf').then(function (P) {
       var D = platData(P, nm), isSup = !P.totals || !P.totals.length;
@@ -713,10 +713,40 @@
         parts.push(card('By role', rol, 'Role', key + '-by-role'));
         var gcols = cols('Group'); gcols.splice(1, 0, { h: 'Country', f: function (r) { return gi(r.key)[1]; } }, { h: 'Supervisor', f: function (r) { return gi(r.key)[2]; } });
         parts.push(card('School groups', grs, 'Group', key + '-by-group', gcols));
+        var sbox = h('div', { style: 'margin-top:14px' }); parts.push(sbox);
         if (!active() && crs.length) parts.push(h('div', { class: 'card', style: 'margin-top:14px' }, h('div', { class: 'hd', style: 'display:flex;justify-content:space-between;align-items:center' }, h('h3', {}, 'Courses'), dlButtons(function () { return crs.map(function (r) { return { Course: r.course, Category: r.category, Enrollments: r.enrollments, Users: r.users, Certified: r.certified, Passed: r.passed, 'In progress': r.in_progress, Inactive: r.inactive, 'Not started': r.not_started }; }); }, key + '-courses')),
           table([{ h: 'Course', k: 'course' }, { h: 'Category', k: 'category' }, { h: 'Enrollments', f: function (r) { return num(r.enrollments); } }, { h: 'Users', f: function (r) { return num(r.users); } }, { h: 'Certified', f: function (r) { return num(r.certified); } }, { h: 'Certified %', f: function (r) { return pct(r.enrollments ? r.certified / r.enrollments : 0); } }, { h: 'In progress', f: function (r) { return num(r.in_progress); } }, { h: 'Not started', f: function (r) { return num(r.not_started); } }], crs.slice().sort(function (a, b) { return b.enrollments - a.enrollments; }))));
         else if (active()) parts.push(h('div', { class: 'card', style: 'margin-top:14px' }, h('h3', {}, 'Courses'), h('p', { class: 'sub' }, 'The weekly summary does not split courses by group, month or role, so the course table shows only when no filter is set. Reset the filters to see it.')));
         area.replaceChildren.apply(area, parts);
+        schoolsCard(sbox, Object.keys(gset).sort(), list, grs);
+        /** v3.31: schools inside the selected groups (the backend serves up to 40 groups per request and keeps the current academic year only) */
+        function schoolsCard(sb, gids, lst) {
+          var token = sb._t = {}, title = h('h3', {}, 'Schools');
+          function note(msg) { sb.replaceChildren(h('div', { class: 'card' }, title, h('p', { class: 'sub' }, msg))); }
+          if (ay === 'All') return note('School figures are kept for the current academic year only. Pick the current year above to see schools.');
+          if (!gids.length) return;
+          if (gids.length > 40) return note('Schools show for up to 40 groups at a time. ' + num(gids.length) + ' groups match now, so narrow it with the Supervisor, Country or Group filter.');
+          note('Loading schools...');
+          load('sf:' + nm + ':' + ay + ':' + gids.join(','), 'schoolfact', { platform: nm, ay: ay, gids: gids }).then(function (SF) {
+            if (sb._t !== token) return;
+            var sq = '', box2 = h('div');
+            var srows = SF.rows.map(function (r) { return { ym: r[0], sid: String(r[1]), gid: String(r[2]), role: r[3], certified: r[4], passed: r[5], in_progress: r[6], inactive: r[7], not_started: r[8] }; }).filter(function (r) { return (!f.from || r.ym >= f.from) && (!f.to || r.ym <= f.to) && mi(f.role, r.role); });
+            if (!srows.length) return note('No school level data for this selection. Schools are filled when the weekly build runs for this platform (current academic year only).');
+            var noMonthRole = !f.from && !f.to && !(f.role && f.role.length);
+            function sname(r) { return (SF.schools[r.key] || ['School ' + r.key])[0]; }
+            function draw2() {
+              var qq = sq.trim().toLowerCase(), rs = groupRows(srows, function (r) { return r.sid; }, function (r) { return (SF.schools[r.sid] || ['School ' + r.sid])[0]; }).filter(function (r) { return !qq || r.name.toLowerCase().indexOf(qq) >= 0; });
+              var sg = {}; srows.forEach(function (r) { sg[r.sid] = r.gid; });
+              var cs = cols('School'); cs.splice(1, 0, { h: 'Group', f: function (r) { return gi(sg[r.key])[0]; } }, { h: 'Country', f: function (r) { return (SF.schools[r.key] || [])[2] || ''; } });
+              if (noMonthRole) cs.push({ h: 'Users', f: function (r) { return num((SF.users || {})[r.key] || 0); } });
+              var flatS = function () { return rs.map(function (r) { var o = { School: r.name, 'School ID': r.key, Group: gi(sg[r.key])[0], Country: (SF.schools[r.key] || [])[2] || '', Enrollments: r.enrollments, Certified: r.certified, Passed: r.passed, 'In progress': r.in_progress, Inactive: r.inactive, 'Not started': r.not_started }; if (noMonthRole) o.Users = (SF.users || {})[r.key] || 0; return o; }); };
+              box2.replaceChildren(h('p', { class: 'sub', style: 'margin:0 0 8px' }, num(rs.length) + ' schools in ' + num(gids.length) + ' groups. Enrollments follow the month and role filters above.' + (noMonthRole ? '' : ' Users are shown when no month or role filter is set.')), table(cs, rs));
+              return flatS;
+            }
+            var flatRef = draw2(), q2 = h('input', { type: 'text', placeholder: 'School name', oninput: function () { sq = q2.value; clearTimeout(q2._t); q2._t = setTimeout(function () { flatRef = draw2(); }, 200); } });
+            sb.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'hd', style: 'display:flex;justify-content:space-between;align-items:center;gap:10px' }, title, h('label', { class: 'ff', style: 'margin:0;flex:0 1 240px' }, q2), dlButtons(function () { return flatRef(); }, key + '-by-school')), box2));
+          }).catch(function (e) { if (sb._t === token) note('Schools could not be loaded: ' + (e.message || e)); });
+        }
       }
       if (!f.country) { f.country = []; f.supervisor = []; f.role = []; }
       paint();
@@ -2393,9 +2423,15 @@
         var out = [], gid = (p.gids || [])[0] || '1001', nm = ['Al Noor Boys', 'Al Noor Girls', 'Al Noor Primary', 'Al Noor Secondary', 'Al Noor International']; nm.forEach(function (n, i) { out.push({ sid: String(gid * 10 + i), name: n + ' School', gid: String(gid), group: 'Demo group', country: 'Saudi Arabia' }); }); return { schools: out };
       },
       schoolfact: function () {
-        var ids = (p.sids && p.sids.length ? p.sids : [0, 1, 2, 3, 4].map(function (i) { return String((p.gids || ['1001'])[0] * 10 + i); })), rows = [], schools = {}, mons = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'], f = p.platform === 'Accreditation' ? 0.2 : p.platform === 'Enrichment' ? 1.4 : 1;
-        ids.forEach(function (sid, si) { schools[sid] = ['Demo school ' + (si + 1), String((p.gids || ['1001'])[0]), 'Saudi Arabia']; mons.forEach(function (m, mi) { ['Teacher', 'Admin'].forEach(function (role, ri) { var tot = Math.round((40 + mi * 12) * f * (5 - si) / (ri + 1)); rows.push([m, sid, String((p.gids || ['1001'])[0]), role, Math.round(tot * .2), Math.round(tot * .1), Math.round(tot * .4), Math.round(tot * .1), tot - Math.round(tot * .8)]); }); }); });
-        return { platform: p.platform, ay: p.ay || '2026-27', rows: rows, schools: schools, users: {} };
+        var gl = (p.gids && p.gids.length ? p.gids : ['1001']), rows = [], schools = {}, users = {}, mons = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'], f = p.platform === 'Accreditation' ? 0.2 : p.platform === 'Enrichment' ? 1.4 : 1, ctry = { '1001': 'Saudi Arabia', '1002': 'Egypt', '1003': 'Kuwait', '1004': 'UAE' };
+        gl.forEach(function (g, gx) { [0, 1, 2].forEach(function (si) { var sid = String(g * 10 + si); if (p.sids && p.sids.length && p.sids.indexOf(sid) < 0) return; schools[sid] = ['Demo school ' + (gx + 1) + '.' + (si + 1), String(g), ctry[g] || 'Saudi Arabia']; users[sid] = Math.round(300 * f / (si + 1));
+          mons.forEach(function (m, mi) { ['Teacher', 'Admin'].forEach(function (role, ri) { var tot = Math.round((40 + mi * 12) * f * (3 - si) / (ri + 1)), c = Math.round(tot * 0.26), ps = Math.round(tot * 0.08), ip = Math.round(tot * 0.38), ia = Math.round(tot * 0.07); rows.push([m, sid, String(g), role, c, ps, ip, ia, Math.max(tot - c - ps - ip - ia, 0)]); }); }); }); });
+        return { platform: p.platform, ay: p.ay || '2026-27', rows: rows, schools: schools, users: users };
+      },
+      perf: function () {
+        var sh = [['1001', 'Al Noor Schools', 'Saudi Arabia', sup[0]], ['1002', 'Future Academy', 'Egypt', sup[1]], ['1003', 'Bright Minds', 'Kuwait', sup[0]], ['1004', 'Horizon Group', 'UAE', sup[2]]], fact = [], groups = [], totals = [], courses = [];
+        ['eLearning', 'Enrichment'].forEach(function (pl) { fact.push([pl, '2026-27', '2026-12', 'x', 'Teacher', 1, 1, 1, 1, 1]); sh.forEach(function (g, i) { groups.push([pl, '2026-27', g[0], g[1], g[2], g[3], 900 - i * 150, 3]); }); totals.push({ platform: pl, ay: '2026-27', enrollments: 3500, users: 2700, schools: 12, groups: 4, certified: 900, completed: 1200 }); courses.push([pl, '2026-27', pl + ' course A', 'General', 300, 100, 400, 50, 50, 900, 700]); });
+        return { asOf: '2026-12-13', inactiveMonths: 6, aggAsOf: '2026-12-13', aggTo: { eLearning: '2026-12-13', Enrichment: '2026-12-13', Accreditation: '2026-12-13' }, fact: fact, groups: groups, courses: courses, totals: totals };
       },
       clientPop: function () {
         if (!S.mockPop) { var gn = ['Al Noor Schools', 'Future Leaders Group', 'Nile Academy', 'Horizon Schools']; S.mockPop = []; for (var i = 0; i < 28; i++) { var g = 1 + (i % 4), st = 400 + (i * 137) % 900, te = Math.round(st / 12); S.mockPop.push({ projectId: 'PRJ-DEMO' + (100 + i), name: gn[g - 1] + ' - Campus ' + (Math.floor(i / 4) + 1), gid: String(g), supervisor: sup[i % 4], country: i % 2 ? 'Egypt' : 'Saudi Arabia', status: 'In Progress', plan: 'Classera Pro', schools: 1, crm: { students: st, teachers: te, admins: 3, others: 0 }, eff: { students: st, teachers: te, admins: 3, others: 0 }, edited: false, updatedBy: '', updatedAt: '', canEdit: true }); } }
