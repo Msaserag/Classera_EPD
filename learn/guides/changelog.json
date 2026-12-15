@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261215-1349-29e0bba",
+   "at": "2026-12-15T11:49:54.917Z",
+   "sha": "29e0bba",
+   "title": "PDF export: landscape 16:9 pages built in the Hub",
+   "files": [
+    {
+     "src": "shots/20261215-1349-29e0bba/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261215-1349-29e0bba/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261215-1349-29e0bba/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261215-1349-29e0bba/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261215-1349-29e0bba/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261215-1244-cd4e018",
    "at": "2026-12-15T10:44:20.152Z",
    "sha": "cd4e018",
@@ -822,43 +865,7 @@
    "at": "2026-12-10T19:32:31.305Z",
    "sha": "b4c166b",
    "title": "Hub assistant (Spark): embedded AI help with escalation",
-   "files": [
-    {
-     "src": "shots/20261210-2132-b4c166b/01-requests.jpg",
-     "caption": {
-      "en": "Training Requests page",
-      "ar": "صفحة طلبات التدريب"
-     }
-    },
-    {
-     "src": "shots/20261210-2132-b4c166b/02-new-request.jpg",
-     "caption": {
-      "en": "New request form",
-      "ar": "نموذج طلب جديد"
-     }
-    },
-    {
-     "src": "shots/20261210-2132-b4c166b/03-request-detail.jpg",
-     "caption": {
-      "en": "Request details and session record",
-      "ar": "تفاصيل الطلب وسجل الجلسة"
-     }
-    },
-    {
-     "src": "shots/20261210-2132-b4c166b/04-trainer-checklist.jpg",
-     "caption": {
-      "en": "Trainer checklist",
-      "ar": "قائمة مراجعة المدرب"
-     }
-    },
-    {
-     "src": "shots/20261210-2132-b4c166b/05-guide.jpg",
-     "caption": {
-      "en": "Guide page",
-      "ar": "صفحة الدليل"
-     }
-    }
-   ]
+   "files": []
   },
   {
    "id": "20261210-1721-20928f8",
