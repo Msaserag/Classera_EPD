@@ -720,12 +720,13 @@
         area.replaceChildren.apply(area, parts);
         schoolsCard(sbox, Object.keys(gset).sort(), list, grs);
         /** v3.31: schools inside the selected groups (the backend serves up to 40 groups per request and keeps the current academic year only) */
-        function schoolsCard(sb, gids, lst) {
+        function schoolsCard(sb, gids, lst, grs) {
           var token = sb._t = {}, title = h('h3', {}, 'Schools');
           function note(msg) { sb.replaceChildren(h('div', { class: 'card' }, title, h('p', { class: 'sub' }, msg))); }
           if (ay === 'All') return note('School figures are kept for the current academic year only. Pick the current year above to see schools.');
           if (!gids.length) return;
-          if (gids.length > 40) return note('Schools show for up to 40 groups at a time. ' + num(gids.length) + ' groups match now, so narrow it with the Supervisor, Country or Group filter.');
+          var total = gids.length, capped = total > 40;
+          if (capped) gids = grs.slice().sort(function (a, b) { return b.enrollments - a.enrollments; }).slice(0, 40).map(function (r) { return String(r.key); });
           note('Loading schools...');
           load('sf:' + nm + ':' + ay + ':' + gids.join(','), 'schoolfact', { platform: nm, ay: ay, gids: gids }).then(function (SF) {
             if (sb._t !== token) return;
@@ -740,7 +741,7 @@
               var cs = cols('School'); cs.splice(1, 0, { h: 'Group', f: function (r) { return gi(sg[r.key])[0]; } }, { h: 'Country', f: function (r) { return (SF.schools[r.key] || [])[2] || ''; } });
               if (noMonthRole) cs.push({ h: 'Users', f: function (r) { return num((SF.users || {})[r.key] || 0); } });
               var flatS = function () { return rs.map(function (r) { var o = { School: r.name, 'School ID': r.key, Group: gi(sg[r.key])[0], Country: (SF.schools[r.key] || [])[2] || '', Enrollments: r.enrollments, Certified: r.certified, Passed: r.passed, 'In progress': r.in_progress, Inactive: r.inactive, 'Not started': r.not_started }; if (noMonthRole) o.Users = (SF.users || {})[r.key] || 0; return o; }); };
-              box2.replaceChildren(h('p', { class: 'sub', style: 'margin:0 0 8px' }, num(rs.length) + ' schools in ' + num(gids.length) + ' groups. Enrollments follow the month and role filters above.' + (noMonthRole ? '' : ' Users are shown when no month or role filter is set.')), table(cs, rs));
+              box2.replaceChildren(h('p', { class: 'sub', style: 'margin:0 0 8px' }, (capped ? 'Top schools: ' : '') + num(rs.length) + ' schools in ' + (capped ? 'the ' + num(gids.length) + ' largest groups by enrollments (of ' + num(total) + ' matching). Narrow with the Supervisor, Country or Group filter to see the others. ' : num(gids.length) + ' groups. ') + 'Enrollments follow the month and role filters above.' + (noMonthRole ? '' : ' Users are shown when no month or role filter is set.')), table(cs, rs));
               return flatS;
             }
             var flatRef = draw2(), q2 = h('input', { type: 'text', placeholder: 'School name', oninput: function () { sq = q2.value; clearTimeout(q2._t); q2._t = setTimeout(function () { flatRef = draw2(); }, 200); } });
