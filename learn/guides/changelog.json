@@ -1,6 +1,49 @@
 {
  "entries": [
   {
+   "id": "20261221-1400-7245890",
+   "at": "2026-12-21T12:00:21.142Z",
+   "sha": "7245890",
+   "title": "Platform pages: row count under each table",
+   "files": [
+    {
+     "src": "shots/20261221-1400-7245890/01-requests.jpg",
+     "caption": {
+      "en": "Training Requests page",
+      "ar": "صفحة طلبات التدريب"
+     }
+    },
+    {
+     "src": "shots/20261221-1400-7245890/02-new-request.jpg",
+     "caption": {
+      "en": "New request form",
+      "ar": "نموذج طلب جديد"
+     }
+    },
+    {
+     "src": "shots/20261221-1400-7245890/03-request-detail.jpg",
+     "caption": {
+      "en": "Request details and session record",
+      "ar": "تفاصيل الطلب وسجل الجلسة"
+     }
+    },
+    {
+     "src": "shots/20261221-1400-7245890/04-trainer-checklist.jpg",
+     "caption": {
+      "en": "Trainer checklist",
+      "ar": "قائمة مراجعة المدرب"
+     }
+    },
+    {
+     "src": "shots/20261221-1400-7245890/05-guide.jpg",
+     "caption": {
+      "en": "Guide page",
+      "ar": "صفحة الدليل"
+     }
+    }
+   ]
+  },
+  {
    "id": "20261221-1249-2a1c556",
    "at": "2026-12-21T10:49:33.519Z",
    "sha": "2a1c556",
@@ -822,43 +865,7 @@
    "at": "2026-12-10T21:43:12.916Z",
    "sha": "ced7fb4",
    "title": "Assistant v1.2: editable suggested questions",
-   "files": [
-    {
-     "src": "shots/20261210-2343-ced7fb4/01-requests.jpg",
-     "caption": {
-      "en": "Training Requests page",
-      "ar": "صفحة طلبات التدريب"
-     }
-    },
-    {
-     "src": "shots/20261210-2343-ced7fb4/02-new-request.jpg",
-     "caption": {
-      "en": "New request form",
-      "ar": "نموذج طلب جديد"
-     }
-    },
-    {
-     "src": "shots/20261210-2343-ced7fb4/03-request-detail.jpg",
-     "caption": {
-      "en": "Request details and session record",
-      "ar": "تفاصيل الطلب وسجل الجلسة"
-     }
-    },
-    {
-     "src": "shots/20261210-2343-ced7fb4/04-trainer-checklist.jpg",
-     "caption": {
-      "en": "Trainer checklist",
-      "ar": "قائمة مراجعة المدرب"
-     }
-    },
-    {
-     "src": "shots/20261210-2343-ced7fb4/05-guide.jpg",
-     "caption": {
-      "en": "Guide page",
-      "ar": "صفحة الدليل"
-     }
-    }
-   ]
+   "files": []
   },
   {
    "id": "20261210-2254-2b3f71d",
